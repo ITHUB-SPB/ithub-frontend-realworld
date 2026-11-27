@@ -9,10 +9,12 @@
   },
   "scripts": {
     "dev:frontend": "npm run dev --workspace @repo/frontend",
-    "dev:storybook": "npm run storybook --workspace @repo/ui"
+    "dev:storybook": "npm run storybook --workspace @repo/ui",
+    "dev:backend": "npm run dev --workspace @repo/backend"
   },
   "workspaces": [
     "apps/frontend",
+    "apps/backend",
     "packages/ui"
   ]
 }
