@@ -1,4 +1,4 @@
-import classes from './input.module.css'
+import classes from "./input.module.css";
 
 // export interface InputProps {
 //     type: 'text' | 'email' | 'password';
@@ -7,15 +7,11 @@ import classes from './input.module.css'
 // }
 
 export interface InputProps extends Partial<
-    Pick<React.HTMLProps<HTMLInputElement>, 'type' | 'disabled' | 'placeholder'>
-> { }
+  Pick<React.HTMLProps<HTMLInputElement>, "type" | "disabled" | "placeholder">
+> {}
 
-export default function Input({
-    placeholder = '',
-    disabled = false,
-    type = 'text',
-}: InputProps) {
-    return (
-        <input type={type} className={classes.input} disabled={disabled} placeholder={placeholder} />
-    )
+export default function Input({ placeholder = "", disabled = false, type = "text" }: InputProps) {
+  return (
+    <input type={type} className={classes.input} disabled={disabled} placeholder={placeholder} />
+  );
 }

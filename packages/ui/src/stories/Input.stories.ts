@@ -1,17 +1,17 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import Input from '../components/input';
+import Input from "../components/input";
 
 const meta = {
-  title: 'UI/Input',
+  title: "UI/Input",
   component: Input,
   parameters: {
-    layout: 'centered',
+    layout: "centered",
   },
-  tags: ['autodocs'],
+  tags: ["autodocs"],
   argTypes: {},
   args: {
-    placeholder: 'This is text'
+    placeholder: "This is text",
   },
 } satisfies Meta<typeof Input>;
 
@@ -19,4 +19,3 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const TextInput: Story = {};
-

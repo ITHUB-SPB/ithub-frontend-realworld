@@ -1,17 +1,17 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import Typography from '../components/typography';
+import Typography from "../components/typography";
 
 const meta = {
-  title: 'UI/Typography',
+  title: "UI/Typography",
   component: Typography,
   parameters: {
-    layout: 'centered',
+    layout: "centered",
   },
-  tags: ['autodocs'],
+  tags: ["autodocs"],
   argTypes: {},
   args: {
-    text: 'This is text'
+    text: "This is text",
   },
 } satisfies Meta<typeof Typography>;
 

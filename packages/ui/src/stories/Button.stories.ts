@@ -1,19 +1,19 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-import { fn } from 'storybook/test';
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { fn } from "storybook/test";
 
-import { Button } from '../components/button/Button';
+import { Button } from "../components/button/Button";
 
 const meta = {
-  title: 'UI/Button',
+  title: "UI/Button",
   component: Button,
   parameters: {
-    layout: 'centered',
+    layout: "centered",
   },
-  tags: ['autodocs'],
+  tags: ["autodocs"],
   argTypes: {},
   args: {
     onClick: fn(),
-    label: 'Button'
+    label: "Button",
   },
 } satisfies Meta<typeof Button>;
 
@@ -35,14 +35,14 @@ export const PrimaryLarge: Story = {
 
 export const Outlined: Story = {
   args: {
-    kind: 'outlined',
+    kind: "outlined",
   },
 };
 
 export const OutlinedLarge: Story = {
   args: {
-    kind: 'outlined',
-    size: 'large',
+    kind: "outlined",
+    size: "large",
   },
 };
 

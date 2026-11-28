@@ -1,27 +1,25 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import Form from '../components/form';
-import Input from '../components/input';
-import Typography from '../components/typography';
+import Form from "../components/form";
+import Input from "../components/input";
+import Typography from "../components/typography";
 
 const meta = {
-  title: 'UI/Form',
+  title: "UI/Form",
   component: Form,
   parameters: {
-    layout: 'centered',
+    layout: "centered",
   },
-  tags: ['autodocs'],
+  tags: ["autodocs"],
   argTypes: {},
-  args: {
-
-  },
+  args: {},
   render: (props) => {
     return (
-      <Form {...props} header={<Typography variant='h2' text='Sign In' />}>
-        <Input placeholder='Login' />
-        <Input placeholder='Password' type="password" />
+      <Form {...props} header={<Typography variant="h2" text="Sign In" />}>
+        <Input placeholder="Login" />
+        <Input placeholder="Password" type="password" />
       </Form>
-    )
+    );
   },
 } satisfies Meta<typeof Form>;
 

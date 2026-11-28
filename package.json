@@ -8,6 +8,7 @@
     "url": "git+https://github.com/ITHUB-SPB/ithub-frontend-realworld.git"
   },
   "scripts": {
+    "format": "npm run format --workspace @repo/frontend --workspace @repo/ui",
     "dev:frontend": "npm run dev --workspace @repo/frontend",
     "dev:storybook": "npm run storybook --workspace @repo/ui",
     "dev:backend": "npm run dev --workspace @repo/backend",

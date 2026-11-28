@@ -1,9 +1,10 @@
 {
   "name": "@repo/ui",
-  "private": true,
   "version": "0.0.0",
+  "private": true,
   "type": "module",
   "scripts": {
+    "format": "oxfmt",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"
   },
@@ -12,21 +13,22 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@storybook/addon-a11y": "^10.6.6",
+    "@storybook/addon-docs": "^10.6.6",
+    "@storybook/addon-vitest": "^10.6.6",
+    "@storybook/react-vite": "^10.6.6",
     "@types/node": "^24.19.2",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
-    "oxlint": "^1.90.0",
-    "typescript": "~7.0.2",
-    "vite": "^8.3.6",
-    "storybook": "^10.6.6",
-    "@storybook/react-vite": "^10.6.6",
-    "@storybook/addon-vitest": "^10.6.6",
-    "@storybook/addon-a11y": "^10.6.6",
-    "@storybook/addon-docs": "^10.6.6",
-    "vitest": "latest",
     "@vitest/browser-playwright": "latest",
     "@vitest/coverage-v8": "latest",
-    "playwright": "latest"
+    "oxfmt": "^0.80.0",
+    "oxlint": "^1.90.0",
+    "playwright": "latest",
+    "storybook": "^10.6.6",
+    "typescript": "~7.0.2",
+    "vite": "^8.3.6",
+    "vitest": "latest"
   }
 }
