@@ -1,12 +1,12 @@
-import { test, expect } from '@playwright/test';
-import { register, generateUniqueUser } from './helpers/auth';
-import { createArticle, generateUniqueArticle } from './helpers/articles';
-import { followUser, unfollowUser } from './helpers/profile';
-import { registerUserViaAPI, createArticleViaAPI } from './helpers/api';
-import { createUserInIsolation } from './helpers/setup';
-import { EXTERNAL_API } from './helpers/config';
+import { test, expect } from "@playwright/test";
+import { register, generateUniqueUser } from "./helpers/auth";
+import { createArticle, generateUniqueArticle } from "./helpers/articles";
+import { followUser, unfollowUser } from "./helpers/profile";
+import { registerUserViaAPI, createArticleViaAPI } from "./helpers/api";
+import { createUserInIsolation } from "./helpers/setup";
+import { EXTERNAL_API } from "./helpers/config";
 
-test.describe('Social Features', () => {
+test.describe("Social Features", () => {
   test.afterEach(async ({ context }) => {
     // Close the browser context to ensure complete isolation between tests.
     // This releases browser instances, network connections, and other resources.
@@ -16,10 +16,10 @@ test.describe('Social Features', () => {
     // due to resource exhaustion (network connections, file descriptors, etc).
     // This timing issue manifests as timeouts when loading article pages.
     // This will be investigated and fixed later.
-    await new Promise(resolve => setTimeout(resolve, 500));
+    await new Promise((resolve) => setTimeout(resolve, 500));
   });
 
-  test('should follow and unfollow a user', async ({ page, request, browser }) => {
+  test("should follow and unfollow a user", async ({ page, request, browser }) => {
     // Register our test user
     const user = generateUniqueUser();
     await register(page, user.username, user.email, user.password);
@@ -28,7 +28,7 @@ test.describe('Social Features', () => {
     // Fullstack mode: create a second user via UI in an isolated browser context
     let targetUsername: string;
     if (EXTERNAL_API) {
-      targetUsername = 'johndoe';
+      targetUsername = "johndoe";
     } else {
       const otherUser = generateUniqueUser();
       await createUserInIsolation(browser, otherUser);
@@ -42,7 +42,7 @@ test.describe('Social Features', () => {
     await expect(page.locator('button:has-text("Follow")')).toBeVisible();
   });
 
-  test('should view own profile', async ({ page }) => {
+  test("should view own profile", async ({ page }) => {
     const user = generateUniqueUser();
     await register(page, user.username, user.email, user.password);
 
@@ -50,16 +50,18 @@ test.describe('Social Features', () => {
     await page.click(`a[href="/profile/${user.username}"]`);
 
     // Should show user information
-    await expect(page.locator('h4')).toHaveText(user.username);
+    await expect(page.locator("h4")).toHaveText(user.username);
 
     // Should see Edit Profile Settings button (own profile)
-    await expect(page.locator('a[href="/settings"]').filter({ hasText: 'Edit Profile Settings' })).toBeVisible();
+    await expect(
+      page.locator('a[href="/settings"]').filter({ hasText: "Edit Profile Settings" }),
+    ).toBeVisible();
 
     // Should not see Follow button (can't follow yourself)
     await expect(page.locator('button:has-text("Follow")')).not.toBeVisible();
   });
 
-  test('should view other user profile', async ({ page, request, browser }) => {
+  test("should view other user profile", async ({ page, request, browser }) => {
     // Register our test user
     const user = generateUniqueUser();
     await register(page, user.username, user.email, user.password);
@@ -68,7 +70,7 @@ test.describe('Social Features', () => {
     // Fullstack mode: create a second user with an article via UI
     let targetUsername: string;
     if (EXTERNAL_API) {
-      targetUsername = 'johndoe';
+      targetUsername = "johndoe";
     } else {
       const otherUser = generateUniqueUser();
       const ctx = await browser.newContext();
@@ -76,25 +78,25 @@ test.describe('Social Features', () => {
       await register(otherPage, otherUser.username, otherUser.email, otherUser.password);
       await createArticle(otherPage, {
         title: `Article by ${otherUser.username}`,
-        description: 'A test article',
-        body: 'Body content',
+        description: "A test article",
+        body: "Body content",
       });
       await ctx.close();
       targetUsername = otherUser.username;
     }
 
-    await page.goto(`/profile/${targetUsername}`, { waitUntil: 'load' });
-    await page.waitForSelector('h4', { timeout: 10000 });
+    await page.goto(`/profile/${targetUsername}`, { waitUntil: "load" });
+    await page.waitForSelector("h4", { timeout: 10000 });
 
-    await expect(page.locator('h4')).toHaveText(targetUsername);
+    await expect(page.locator("h4")).toHaveText(targetUsername);
     await expect(page.locator('button:has-text("Follow")')).toBeVisible();
     await expect(
-      page.locator('.user-info a[href="/settings"]').filter({ hasText: 'Edit Profile Settings' }),
+      page.locator('.user-info a[href="/settings"]').filter({ hasText: "Edit Profile Settings" }),
     ).not.toBeVisible();
-    await expect(page.locator('.article-preview').first()).toBeVisible();
+    await expect(page.locator(".article-preview").first()).toBeVisible();
   });
 
-  test('should display user articles on profile', async ({ page }) => {
+  test("should display user articles on profile", async ({ page }) => {
     const user = generateUniqueUser();
     await register(page, user.username, user.email, user.password);
 
@@ -112,25 +114,27 @@ test.describe('Social Features', () => {
     await expect(page.locator(`h1:has-text("${article2.title}")`).first()).toBeVisible();
   });
 
-  test('should display favorited articles on profile', async ({ page }) => {
+  test("should display favorited articles on profile", async ({ page }) => {
     const user = generateUniqueUser();
     await register(page, user.username, user.email, user.password);
 
     // Go to global feed to find an existing article (can't favorite own articles)
-    await page.goto('/', { waitUntil: 'load' });
+    await page.goto("/", { waitUntil: "load" });
 
     // Wait for articles to load
-    await page.waitForSelector('.article-preview', { timeout: 10000 });
+    await page.waitForSelector(".article-preview", { timeout: 10000 });
 
     // Get the title of the first article in the feed
-    const firstArticleTitle = await page.locator('.article-preview h1').first().textContent();
+    const firstArticleTitle = await page.locator(".article-preview h1").first().textContent();
 
     // Click on first article to go to its detail page
-    await page.click('.article-preview h1:first-child');
+    await page.click(".article-preview h1:first-child");
     await page.waitForURL(/\/article\/.+/, { timeout: 10000 });
 
     // Wait for article page to load
-    await page.waitForSelector('button:has-text("Favorite"), button:has-text("Unfavorite")', { timeout: 10000 });
+    await page.waitForSelector('button:has-text("Favorite"), button:has-text("Unfavorite")', {
+      timeout: 10000,
+    });
 
     // Check if already favorited, if not favorite it
     const isFavorited = (await page.locator('button:has-text("Unfavorite")').count()) > 0;
@@ -141,16 +145,16 @@ test.describe('Social Features', () => {
     }
 
     // Go to profile and click Favorited tab
-    await page.goto(`/profile/${user.username}`, { waitUntil: 'load' });
+    await page.goto(`/profile/${user.username}`, { waitUntil: "load" });
     await page.waitForSelector('a:has-text("Favorited")', { timeout: 3000 });
     await page.click('a:has-text("Favorited")');
 
     // Wait for URL to change then for articles to load
     await expect(page).toHaveURL(`/profile/${user.username}/favorites`);
-    await expect(page.locator('.article-preview').first()).toBeVisible({ timeout: 3000 });
+    await expect(page.locator(".article-preview").first()).toBeVisible({ timeout: 3000 });
   });
 
-  test('should display followed users articles in feed', async ({ page, request, browser }) => {
+  test("should display followed users articles in feed", async ({ page, request, browser }) => {
     // Register our test user
     const user = generateUniqueUser();
     await register(page, user.username, user.email, user.password);
@@ -159,7 +163,7 @@ test.describe('Social Features', () => {
     // Fullstack mode: create a second user with an article via UI
     let targetUsername: string;
     if (EXTERNAL_API) {
-      targetUsername = 'johndoe';
+      targetUsername = "johndoe";
     } else {
       const otherUser = generateUniqueUser();
       const ctx = await browser.newContext();
@@ -167,8 +171,8 @@ test.describe('Social Features', () => {
       await register(otherPage, otherUser.username, otherUser.email, otherUser.password);
       await createArticle(otherPage, {
         title: `Feed article by ${otherUser.username}`,
-        description: 'Should appear in feed',
-        body: 'Body content',
+        description: "Should appear in feed",
+        body: "Body content",
       });
       await ctx.close();
       targetUsername = otherUser.username;
@@ -176,12 +180,12 @@ test.describe('Social Features', () => {
     await followUser(page, targetUsername);
 
     // Go to home and click "Your Feed"
-    await page.goto('/', { waitUntil: 'load' });
-    await page.waitForSelector('.feed-toggle', { timeout: 10000 });
+    await page.goto("/", { waitUntil: "load" });
+    await page.waitForSelector(".feed-toggle", { timeout: 10000 });
     await page.click('a:has-text("Your Feed")');
 
     // Wait for articles to load
-    await page.waitForSelector('.article-preview', { timeout: 10000 });
-    await expect(page.locator('.article-preview').first()).toBeVisible();
+    await page.waitForSelector(".article-preview", { timeout: 10000 });
+    await expect(page.locator(".article-preview").first()).toBeVisible();
   });
 });

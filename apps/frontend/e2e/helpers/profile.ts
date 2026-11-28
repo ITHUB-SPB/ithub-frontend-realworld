@@ -1,8 +1,8 @@
-import { Page } from '@playwright/test';
-import { BROWSER_API } from './config';
+import { Page } from "@playwright/test";
+import { BROWSER_API } from "./config";
 
 export async function followUser(page: Page, username: string) {
-  await page.goto(`/profile/${username}`, { waitUntil: 'load' });
+  await page.goto(`/profile/${username}`, { waitUntil: "load" });
   // Wait for profile page to load and Follow button to appear
   await page.waitForSelector('button:has-text("Follow")', { timeout: 10000 });
   await page.click('button:has-text("Follow")');
@@ -11,7 +11,7 @@ export async function followUser(page: Page, username: string) {
 }
 
 export async function unfollowUser(page: Page, username: string) {
-  await page.goto(`/profile/${username}`, { waitUntil: 'load' });
+  await page.goto(`/profile/${username}`, { waitUntil: "load" });
   // Wait for profile page to load and Unfollow button to appear
   await page.waitForSelector('button:has-text("Unfollow")', { timeout: 10000 });
   await page.click('button:has-text("Unfollow")');
@@ -29,7 +29,7 @@ export async function updateProfile(
     password?: string;
   },
 ) {
-  await page.goto('/settings', { waitUntil: 'load' });
+  await page.goto("/settings", { waitUntil: "load" });
 
   if (updates.image !== undefined) {
     await page.fill('input[name="image"]', updates.image);
@@ -50,14 +50,16 @@ export async function updateProfile(
   if (BROWSER_API) {
     // Click submit and wait for API call to complete, then navigation
     await Promise.all([
-      page.waitForResponse(response => response.url().includes('/user') && response.request().method() === 'PUT'),
-      page.waitForURL(url => !url.toString().includes('/settings')),
+      page.waitForResponse(
+        (response) => response.url().includes("/user") && response.request().method() === "PUT",
+      ),
+      page.waitForURL((url) => !url.toString().includes("/settings")),
       page.click('button[type="submit"]'),
     ]);
   } else {
     // Click submit and wait for navigation away from settings
     await Promise.all([
-      page.waitForURL(url => !url.toString().includes('/settings')),
+      page.waitForURL((url) => !url.toString().includes("/settings")),
       page.click('button[type="submit"]'),
     ]);
   }

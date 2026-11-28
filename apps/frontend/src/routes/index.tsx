@@ -1,53 +1,51 @@
-import { forwardRef } from 'react'
-import { createFileRoute, createLink, redirect, type LinkComponent } from '@tanstack/react-router'
+import { forwardRef } from "react";
+import { createFileRoute, createLink, redirect, type LinkComponent } from "@tanstack/react-router";
 
-import apiClient from '#/api/client'
-import useQuery from '#/hooks/use-query'
+import apiClient from "#/api/client";
+import useQuery from "#/hooks/use-query";
 
-import * as types from '#/types'
+import * as types from "#/types";
 
-
-export const Route = createFileRoute('/')({
+export const Route = createFileRoute("/")({
   beforeLoad: async ({ context }) => {
     if (!context.accessToken) {
-      throw redirect({ to: '/login' })
+      throw redirect({ to: "/login" });
     }
 
     if (!context.username) {
       try {
-        const { username } = await apiClient.auth.me({ accessToken: context.accessToken })
-        return { ...context, username }
+        const { username } = await apiClient.auth.me({ accessToken: context.accessToken });
+        return { ...context, username };
       } catch {
-        context.setAccessToken(null)
-        throw redirect({ to: '/login' })
+        context.setAccessToken(null);
+        throw redirect({ to: "/login" });
       }
     }
   },
   validateSearch: (search: Record<string, unknown>): types.UserSearch => ({
-    username: (search?.username as string) || undefined
+    username: (search?.username as string) || undefined,
   }),
-  component: Home
-})
+  component: Home,
+});
 
 // TODO: добавлять фильтрацию в адрес
 
-
-interface BaseRecordLinkProps extends React.TableHTMLAttributes<HTMLTableRowElement> { }
+interface BaseRecordLinkProps extends React.TableHTMLAttributes<HTMLTableRowElement> {}
 
 const BaseRecordLink = forwardRef<HTMLTableRowElement, BaseRecordLinkProps>((props, ref) => {
-  return <tr ref={ref} {...props}></tr>
-})
+  return <tr ref={ref} {...props}></tr>;
+});
 
-const CreatedRecordLink = createLink(BaseRecordLink)
+const CreatedRecordLink = createLink(BaseRecordLink);
 
 const RecordLink: LinkComponent<typeof BaseRecordLink> = (props) => {
   // @ts-expect-error // TODO: narrow children types
-  return <CreatedRecordLink {...props} style={{ cursor: "pointer" }} />
-}
+  return <CreatedRecordLink {...props} style={{ cursor: "pointer" }} />;
+};
 
 function Home() {
-  const { accessToken, username } = Route.useRouteContext()
-  const q = Route.useSearch()
+  const { accessToken, username } = Route.useRouteContext();
+  const q = Route.useSearch();
 
   const {
     data: records,
@@ -58,9 +56,9 @@ function Home() {
     queryFn: apiClient.records.all,
     queryParams: {
       accessToken,
-      authorId: username
-    }
-  })
+      authorId: username,
+    },
+  });
 
   // const [search, setSearch] = useState<string | null>(q.username ?? null)
 
@@ -74,7 +72,7 @@ function Home() {
         <h1 className="text-4xl font-bold">FastAPI Integration</h1>
         <p>Ошибка: {error.message} </p>
       </div>
-    )
+    );
   }
 
   return (
@@ -110,13 +108,12 @@ function Home() {
             </tr>
           </thead>
           <tbody>
-            {!records?.length
-              ? (
-                <tr>
-                  <td colSpan={3}>Записей пока нет</td>
-                </tr>
-              )
-              : records.map(({ id, course, created_at, author }) => (
+            {!records?.length ? (
+              <tr>
+                <td colSpan={3}>Записей пока нет</td>
+              </tr>
+            ) : (
+              records.map(({ id, course, created_at, author }) => (
                 <RecordLink to="/records/$id" params={{ id }} key={id}>
                   <>
                     <td>№ {id}</td>
@@ -126,10 +123,10 @@ function Home() {
                   </>
                 </RecordLink>
               ))
-            }
+            )}
           </tbody>
         </table>
       )}
     </div>
-  )
+  );
 }

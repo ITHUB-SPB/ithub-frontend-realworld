@@ -1,4 +1,4 @@
-import { Page } from '@playwright/test';
+import { Page } from "@playwright/test";
 
 /**
  * Debug interface helpers for e2e tests.
@@ -19,7 +19,7 @@ import { Page } from '@playwright/test';
  * ```
  */
 
-export type AuthState = 'authenticated' | 'unauthenticated' | 'unavailable' | 'loading';
+export type AuthState = "authenticated" | "unauthenticated" | "unavailable" | "loading";
 
 export interface User {
   username: string;
@@ -63,7 +63,11 @@ export async function waitForAuthState(
   options: { timeout?: number } = {},
 ): Promise<void> {
   const timeout = options.timeout ?? 5000;
-  await page.waitForFunction(state => window.__conduit_debug__?.getAuthState() === state, expectedState, { timeout });
+  await page.waitForFunction(
+    (state) => window.__conduit_debug__?.getAuthState() === state,
+    expectedState,
+    { timeout },
+  );
 }
 
 /**
@@ -71,5 +75,5 @@ export async function waitForAuthState(
  * Can be used to skip tests if implementation doesn't support it.
  */
 export async function isDebugInterfaceAvailable(page: Page): Promise<boolean> {
-  return page.evaluate(() => typeof window.__conduit_debug__ !== 'undefined');
+  return page.evaluate(() => typeof window.__conduit_debug__ !== "undefined");
 }

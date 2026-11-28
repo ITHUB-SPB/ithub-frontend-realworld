@@ -7,10 +7,10 @@
   },
   "scripts": {
     "dev": "vite dev --port 3000",
+    "format": "oxfmt",
     "generate-routes": "tsr generate",
     "test:e2e": "playwright test --ui",
-    "build": "vite build",
-    "preview": "vite preview"
+    "build": "vite build"
   },
   "dependencies": {
     "@tanstack/react-devtools": "0.10.13",
@@ -28,6 +28,7 @@
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^6.0.1",
+    "oxfmt": "^0.80.0",
     "typescript": "^6.0.2",
     "vite": "^8.0.0"
   }

@@ -1,4 +1,4 @@
-import { type PlaywrightTestConfig, devices } from '@playwright/test';
+import { type PlaywrightTestConfig, devices } from "@playwright/test";
 
 /**
  * Base Playwright configuration for RealWorld e2e tests.
@@ -22,18 +22,18 @@ import { type PlaywrightTestConfig, devices } from '@playwright/test';
  * ```
  */
 export const baseConfig: PlaywrightTestConfig = {
-  testDir: './e2e',
+  testDir: "./e2e",
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 1,
   workers: 1,
-  reporter: 'html',
+  reporter: "html",
 
   timeout: 15_000,
 
   use: {
-    trace: 'on-first-retry',
-    screenshot: 'only-on-failure',
+    trace: "on-first-retry",
+    screenshot: "only-on-failure",
     actionTimeout: 5_000,
     navigationTimeout: 10_000,
   },
@@ -44,8 +44,8 @@ export const baseConfig: PlaywrightTestConfig = {
 
   projects: [
     {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      name: "chromium",
+      use: { ...devices["Desktop Chrome"] },
     },
   ],
 };

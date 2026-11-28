@@ -1,7 +1,7 @@
-import { test, expect } from '@playwright/test';
-import { register, generateUniqueUser } from './helpers/auth';
-import { getToken, getCurrentUser } from './helpers/debug';
-import { BROWSER_API } from './helpers/config';
+import { test, expect } from "@playwright/test";
+import { register, generateUniqueUser } from "./helpers/auth";
+import { getToken, getCurrentUser } from "./helpers/debug";
+import { BROWSER_API } from "./helpers/config";
 
 /**
  * Tests for the settings/profile update feature.
@@ -11,18 +11,18 @@ import { BROWSER_API } from './helpers/config';
  * Fullstack mode: form submits via POST, verifies via rendered profile page.
  */
 
-test.describe('Settings - Profile Updates', () => {
+test.describe("Settings - Profile Updates", () => {
   test.afterEach(async ({ context }) => {
     await context.close();
-    await new Promise(resolve => setTimeout(resolve, 500));
+    await new Promise((resolve) => setTimeout(resolve, 500));
   });
 
-  test('should update bio only', async ({ page }) => {
+  test("should update bio only", async ({ page }) => {
     const user = generateUniqueUser();
     await register(page, user.username, user.email, user.password);
 
     // Go to settings
-    await page.goto('/settings');
+    await page.goto("/settings");
     await expect(page.locator('input[name="username"]')).toHaveValue(user.username);
 
     // Update bio
@@ -32,7 +32,7 @@ test.describe('Settings - Profile Updates', () => {
     if (BROWSER_API) {
       // Submit and wait for API response
       const responsePromise = page.waitForResponse(
-        res => res.url().includes('/user') && res.request().method() === 'PUT',
+        (res) => res.url().includes("/user") && res.request().method() === "PUT",
       );
       await page.click('button[type="submit"]');
       const response = await responsePromise;
@@ -61,24 +61,24 @@ test.describe('Settings - Profile Updates', () => {
       await Promise.all([page.waitForURL(/\/profile\//), page.click('button[type="submit"]')]);
 
       await expect(page).toHaveURL(new RegExp(`/profile/${user.username}`));
-      await expect(page.locator('.user-info')).toContainText(newBio);
+      await expect(page.locator(".user-info")).toContainText(newBio);
     }
   });
 
-  test('should update image only', async ({ page }) => {
+  test("should update image only", async ({ page }) => {
     const user = generateUniqueUser();
     await register(page, user.username, user.email, user.password);
 
-    await page.goto('/settings');
+    await page.goto("/settings");
     await expect(page.locator('input[name="username"]')).toHaveValue(user.username);
 
     // Update image
-    const newImage = 'https://api.realworld.io/images/smiley-cyrus.jpeg';
+    const newImage = "https://api.realworld.io/images/smiley-cyrus.jpeg";
     await page.fill('input[name="image"]', newImage);
 
     if (BROWSER_API) {
       const responsePromise = page.waitForResponse(
-        res => res.url().includes('/user') && res.request().method() === 'PUT',
+        (res) => res.url().includes("/user") && res.request().method() === "PUT",
       );
       await page.click('button[type="submit"]');
       const response = await responsePromise;
@@ -104,21 +104,21 @@ test.describe('Settings - Profile Updates', () => {
     }
   });
 
-  test('should update bio and image together', async ({ page }) => {
+  test("should update bio and image together", async ({ page }) => {
     const user = generateUniqueUser();
     await register(page, user.username, user.email, user.password);
 
-    await page.goto('/settings');
+    await page.goto("/settings");
 
     // Update both fields
     const newBio = `Multi-update bio ${Date.now()}`;
-    const newImage = 'https://api.realworld.io/images/smiley-cyrus.jpeg';
+    const newImage = "https://api.realworld.io/images/smiley-cyrus.jpeg";
     await page.fill('textarea[name="bio"]', newBio);
     await page.fill('input[name="image"]', newImage);
 
     if (BROWSER_API) {
       const responsePromise = page.waitForResponse(
-        res => res.url().includes('/user') && res.request().method() === 'PUT',
+        (res) => res.url().includes("/user") && res.request().method() === "PUT",
       );
       await page.click('button[type="submit"]');
       const response = await responsePromise;
@@ -142,23 +142,25 @@ test.describe('Settings - Profile Updates', () => {
       await Promise.all([page.waitForURL(/\/profile\//), page.click('button[type="submit"]')]);
 
       await expect(page).toHaveURL(new RegExp(`/profile/${user.username}`));
-      await expect(page.locator('.user-info')).toContainText(newBio);
+      await expect(page.locator(".user-info")).toContainText(newBio);
       await expect(page.locator(`.user-img[src="${newImage}"]`)).toBeVisible();
     }
   });
 
-  test('should display updated bio on profile page', async ({ page }) => {
+  test("should display updated bio on profile page", async ({ page }) => {
     const user = generateUniqueUser();
     await register(page, user.username, user.email, user.password);
 
-    await page.goto('/settings');
+    await page.goto("/settings");
 
     const newBio = `Visible bio ${Date.now()}`;
     await page.fill('textarea[name="bio"]', newBio);
 
     if (BROWSER_API) {
       await Promise.all([
-        page.waitForResponse(res => res.url().includes('/user') && res.request().method() === 'PUT'),
+        page.waitForResponse(
+          (res) => res.url().includes("/user") && res.request().method() === "PUT",
+        ),
         page.click('button[type="submit"]'),
       ]);
     } else {
@@ -169,21 +171,23 @@ test.describe('Settings - Profile Updates', () => {
     await expect(page).toHaveURL(new RegExp(`/profile/${user.username}`));
 
     // Verify bio is displayed on profile
-    await expect(page.locator('.user-info')).toContainText(newBio);
+    await expect(page.locator(".user-info")).toContainText(newBio);
   });
 
-  test('should display updated image on profile page', async ({ page }) => {
+  test("should display updated image on profile page", async ({ page }) => {
     const user = generateUniqueUser();
     await register(page, user.username, user.email, user.password);
 
-    await page.goto('/settings');
+    await page.goto("/settings");
 
-    const newImage = 'https://api.realworld.io/images/smiley-cyrus.jpeg';
+    const newImage = "https://api.realworld.io/images/smiley-cyrus.jpeg";
     await page.fill('input[name="image"]', newImage);
 
     if (BROWSER_API) {
       await Promise.all([
-        page.waitForResponse(res => res.url().includes('/user') && res.request().method() === 'PUT'),
+        page.waitForResponse(
+          (res) => res.url().includes("/user") && res.request().method() === "PUT",
+        ),
         page.click('button[type="submit"]'),
       ]);
     } else {
@@ -197,21 +201,23 @@ test.describe('Settings - Profile Updates', () => {
     await expect(page.locator(`.user-img[src="${newImage}"]`)).toBeVisible();
   });
 
-  test('should preserve username in navbar after update', async ({ page }) => {
+  test("should preserve username in navbar after update", async ({ page }) => {
     const user = generateUniqueUser();
     await register(page, user.username, user.email, user.password);
 
     // Verify navbar shows username before update
     await expect(page.locator(`nav a[href="/profile/${user.username}"]`)).toBeVisible();
 
-    await page.goto('/settings');
+    await page.goto("/settings");
 
     const newBio = `Navbar test ${Date.now()}`;
     await page.fill('textarea[name="bio"]', newBio);
 
     if (BROWSER_API) {
       await Promise.all([
-        page.waitForResponse(res => res.url().includes('/user') && res.request().method() === 'PUT'),
+        page.waitForResponse(
+          (res) => res.url().includes("/user") && res.request().method() === "PUT",
+        ),
         page.click('button[type="submit"]'),
       ]);
     } else {
@@ -222,18 +228,20 @@ test.describe('Settings - Profile Updates', () => {
     await expect(page.locator(`nav a[href="/profile/${user.username}"]`)).toBeVisible();
   });
 
-  test('should allow navigation to settings again after update', async ({ page }) => {
+  test("should allow navigation to settings again after update", async ({ page }) => {
     const user = generateUniqueUser();
     await register(page, user.username, user.email, user.password);
 
-    await page.goto('/settings');
+    await page.goto("/settings");
 
     const bio1 = `First update ${Date.now()}`;
     await page.fill('textarea[name="bio"]', bio1);
 
     if (BROWSER_API) {
       await Promise.all([
-        page.waitForResponse(res => res.url().includes('/user') && res.request().method() === 'PUT'),
+        page.waitForResponse(
+          (res) => res.url().includes("/user") && res.request().method() === "PUT",
+        ),
         page.click('button[type="submit"]'),
       ]);
     } else {
@@ -243,7 +251,7 @@ test.describe('Settings - Profile Updates', () => {
     await expect(page).toHaveURL(new RegExp(`/profile/${user.username}`));
 
     // Go back to settings
-    await page.goto('/settings');
+    await page.goto("/settings");
     await expect(page.locator('input[name="username"]')).toHaveValue(user.username);
 
     // Verify previous update persisted
@@ -255,7 +263,9 @@ test.describe('Settings - Profile Updates', () => {
 
     if (BROWSER_API) {
       await Promise.all([
-        page.waitForResponse(res => res.url().includes('/user') && res.request().method() === 'PUT'),
+        page.waitForResponse(
+          (res) => res.url().includes("/user") && res.request().method() === "PUT",
+        ),
         page.click('button[type="submit"]'),
       ]);
 
@@ -265,7 +275,7 @@ test.describe('Settings - Profile Updates', () => {
       await Promise.all([page.waitForURL(/\/profile\//), page.click('button[type="submit"]')]);
 
       await expect(page).toHaveURL(new RegExp(`/profile/${user.username}`));
-      await expect(page.locator('.user-info')).toContainText(bio2);
+      await expect(page.locator(".user-info")).toContainText(bio2);
     }
   });
 });

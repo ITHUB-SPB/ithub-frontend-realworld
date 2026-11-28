@@ -1,5 +1,5 @@
-import { APIRequestContext } from '@playwright/test';
-import { API_BASE } from './config';
+import { APIRequestContext } from "@playwright/test";
+import { API_BASE } from "./config";
 
 export interface UserCredentials {
   email: string;
@@ -7,7 +7,10 @@ export interface UserCredentials {
   username: string;
 }
 
-export async function registerUserViaAPI(request: APIRequestContext, user: UserCredentials): Promise<string> {
+export async function registerUserViaAPI(
+  request: APIRequestContext,
+  user: UserCredentials,
+): Promise<string> {
   const response = await request.post(`${API_BASE}/users`, {
     data: {
       user: {
@@ -24,7 +27,11 @@ export async function registerUserViaAPI(request: APIRequestContext, user: UserC
   return data.user.token;
 }
 
-export async function loginUserViaAPI(request: APIRequestContext, email: string, password: string): Promise<string> {
+export async function loginUserViaAPI(
+  request: APIRequestContext,
+  email: string,
+  password: string,
+): Promise<string> {
   const response = await request.post(`${API_BASE}/users/login`, {
     data: {
       user: {
@@ -87,7 +94,7 @@ export async function createManyArticles(
   request: APIRequestContext,
   token: string,
   count: number,
-  tag: string = 'paginationtest',
+  tag: string = "paginationtest",
 ): Promise<string[]> {
   const slugs: string[] = [];
   const uniqueId = `${Date.now()}${Math.random().toString(36).substring(2, 8)}`;
@@ -100,7 +107,7 @@ export async function createManyArticles(
     });
     slugs.push(slug);
     // Small pause between articles to avoid rate limits
-    await new Promise(resolve => setTimeout(resolve, 100));
+    await new Promise((resolve) => setTimeout(resolve, 100));
   }
   return slugs;
 }

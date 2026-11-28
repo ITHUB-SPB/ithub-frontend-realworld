@@ -36,16 +36,18 @@
  * the deprecated `API_MODE` export aliases BROWSER_API.
  */
 
-export type TestMode = 'spa' | 'ssr' | 'fullstack';
+export type TestMode = "spa" | "ssr" | "fullstack";
 
 function resolveMode(): TestMode {
   const mode = process.env.TEST_MODE?.toLowerCase();
-  if (mode === 'spa' || mode === 'ssr' || mode === 'fullstack') return mode;
+  if (mode === "spa" || mode === "ssr" || mode === "fullstack") return mode;
   if (mode) {
-    throw new Error(`Unknown TEST_MODE "${process.env.TEST_MODE}" (expected spa | ssr | fullstack)`);
+    throw new Error(
+      `Unknown TEST_MODE "${process.env.TEST_MODE}" (expected spa | ssr | fullstack)`,
+    );
   }
   // legacy boolean: API_MODE=false meant fullstack, anything else spa
-  return process.env.API_MODE?.toLowerCase() === 'false' ? 'fullstack' : 'spa';
+  return process.env.API_MODE?.toLowerCase() === "false" ? "fullstack" : "spa";
 }
 
 export const TEST_MODE: TestMode = resolveMode();
@@ -55,15 +57,15 @@ export const TEST_MODE: TestMode = resolveMode();
  * client-side. Enables `page.route()` interception, `localStorage` token
  * injection, and waiting on browser API responses.
  */
-export const BROWSER_API = TEST_MODE === 'spa';
+export const BROWSER_API = TEST_MODE === "spa";
 
 /**
  * A known external API that the test runner can call directly for setup,
  * with seeded demo users (e.g. `johndoe`) for cross-user scenarios.
  */
-export const EXTERNAL_API = TEST_MODE !== 'fullstack';
+export const EXTERNAL_API = TEST_MODE !== "fullstack";
 
 /** @deprecated gate on BROWSER_API (or EXTERNAL_API) instead */
 export const API_MODE = BROWSER_API;
 
-export const API_BASE = process.env.API_BASE || 'https://api.realworld.show/api';
+export const API_BASE = process.env.API_BASE || "https://api.realworld.show/api";
