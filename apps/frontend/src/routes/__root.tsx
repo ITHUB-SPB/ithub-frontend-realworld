@@ -20,6 +20,14 @@ export const Route = createRootRouteWithContext<UserContext>()({
         rel: "stylesheet",
         href: picoCss,
       },
+      {
+        rel: "stylesheet",
+        href: "https://cdnjs.cloudflare.com/ajax/libs/ionicons/2.0.1/css/ionicons.min.css",
+      },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,600,700|Lora:400,700",
+      },
     ],
   }),
 });
