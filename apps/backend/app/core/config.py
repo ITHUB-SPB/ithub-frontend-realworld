@@ -1,4 +1,3 @@
-import os
 import secrets
 from typing import Any
 
@@ -14,11 +13,11 @@ class Settings(BaseSettings):
     JWT_SECRET_KEY: str = secrets.token_urlsafe(32)
     JWT_EXPIRE: int = 60 * 24 * 8
 
-    DB_HOST: str = "localhost"
-    DB_PORT: int = 5433
-    DB_DATABASE: str = "main"
-    DB_USERNAME: str = "main"
-    DB_PASSWORD: str = "main"
+    DB_HOST: str
+    DB_PORT: int
+    DB_DATABASE: str
+    DB_USERNAME: str
+    DB_PASSWORD: str
     DATABASE_URL: PostgresDsn | None = None
     DATABASE_RO_URL: PostgresDsn | None = None
 
@@ -36,12 +35,12 @@ class Settings(BaseSettings):
 
 
 class SettingsReadOnly(BaseSettings):
-    DB_HOST: str = "localhost"
-    DB_RO_HOST: str | None = None
-    DB_PORT: int = 5433
-    DB_DATABASE: str = "main"
-    DB_USERNAME: str = "main"
-    DB_PASSWORD: str = "main"
+    DB_HOST: str
+    DB_RO_HOST: str
+    DB_PORT: int
+    DB_DATABASE: str
+    DB_USERNAME: str
+    DB_PASSWORD: str
     DATABASE_RO_URL: PostgresDsn | None = None
 
     @field_validator("DATABASE_RO_URL")
@@ -54,10 +53,7 @@ class SettingsReadOnly(BaseSettings):
 {info.data["DB_HOST"] or info.data["DB_RO_HOST"]}:{info.data["DB_PORT"]}/{info.data["DB_DATABASE"]}"""
         )
 
-    model_config = SettingsConfigDict(
-        env_file=(".env.testing" if os.getenv("PYTHON_ENVIRONNEMENT") == "testing" else ".env"),
-        extra="allow",
-    )
+    model_config = SettingsConfigDict(extra="allow")
 
 
 settings = Settings()
