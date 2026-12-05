@@ -2,7 +2,48 @@ https://docs.realworld.show/introduction/
 
 https://www.figma.com/design/XsMtCsBgjaxrEkhqvFLfw7/Conduit--Community-?node-id=28-21&p=f&t=vnvwZ3X9x2aURBAs-0
 
-# RealWorld E2E Test Selectors Contract
+**Realworld** - социальная блоггинг-платформа (клон Medium.com). Базовая функциональность:
+
+- аутентификация через JWT (страницы логина и регистрации + кнопка выхода на странице настроек);
+- CRU-функционал для пользователей (удаление не требуется);
+- CRUD-функционал для статей;
+- CR-D-функционал для комментариев к статьям (обновление не требуется)
+- пагинированный вывод списка статей;
+- функционал любимых статей; 
+- функционал подписки на пользователей.
+
+## Страницы
+
+### Главная страница (URL: `/`)
+
+Содержит:
+  - список тегов;
+  - список статей (все статьи, все статьи по тегу либо персонифицированная лента);
+  - пагинация.
+
+### Страницы логина и регистрации (URL: `/login`, `/register`)
+
+По умолчанию используют JWT-стратегию (токен хранится в localStorage), но по согласованию с бэкендом она может быть заменена на стратегию сессионных кук.
+
+### Страница настроек (URL: `/settings`)
+
+### Страницы создания и редактирования статей авторами (URL: `/editor`, `/editor/article-slug-here` )
+
+### Страница статьи (URL: `/article/article-slug-here` )
+
+Содержит:
+  - кнопку удаления статьи (только для автора статьи);
+  - отрендеренный markdown, получаемый с бэкенда;
+  - секцию с комментариями;
+  - кнопку удаления комментария (только для авторов комментариев).
+
+### Страница профиля (URL: `/profile/:username`, `/profile/:username/favorites`)
+
+Содержит:  
+  - базовую информацию о пользователе; 
+  - список созданных автором статей или список любимых статей пользователя.
+
+## RealWorld E2E Test Selectors Contract
 
 This document lists every CSS class, HTML attribute, text label, route, and
 interface that the shared e2e tests depend on. Any RealWorld implementation
@@ -10,7 +51,7 @@ that wants to use these tests **must** provide all of the selectors below.
 
 ---
 
-## Form Inputs (`name` attributes)
+### Form Inputs (`name` attributes)
 
 Inputs are located via the standard HTML `name` attribute.
 
@@ -29,9 +70,9 @@ Inputs are located via the standard HTML `name` attribute.
 
 ---
 
-## CSS Classes
+### CSS Classes
 
-### Layout & Navigation
+#### Layout & Navigation
 
 | Class           | Element | Purpose               |
 | --------------- | ------- | --------------------- |
@@ -41,7 +82,7 @@ Inputs are located via the standard HTML `name` attribute.
 | `.banner`       | `div`   | Home page hero banner |
 | `.container`    | `div`   | Page width container  |
 
-### Feed & Articles
+#### Feed & Articles
 
 | Class                 | Element | Purpose                             |
 | --------------------- | ------- | ----------------------------------- |
@@ -54,7 +95,7 @@ Inputs are located via the standard HTML `name` attribute.
 | `.author`             | `a`     | Author name in article meta         |
 | `.empty-feed-message` | `div`   | "No articles here" placeholder      |
 
-### Tags
+#### Tags
 
 | Class          | Element | Purpose                 |
 | -------------- | ------- | ----------------------- |
@@ -63,7 +104,7 @@ Inputs are located via the standard HTML `name` attribute.
 | `.tag-default` | `span`  | Base tag class          |
 | `.tag-pill`    | `span`  | Pill-shaped tag         |
 
-### Comments
+#### Comments
 
 | Class                 | Element | Purpose                                   |
 | --------------------- | ------- | ----------------------------------------- |
@@ -76,7 +117,7 @@ Inputs are located via the standard HTML `name` attribute.
 
 Tests select posted comments with `.card:not(.comment-form) .card-block`.
 
-### Profile
+#### Profile
 
 | Class           | Element | Purpose                       |
 | --------------- | ------- | ----------------------------- |
@@ -85,14 +126,14 @@ Tests select posted comments with `.card:not(.comment-form) .card-block`.
 | `.user-img`     | `img`   | Large avatar on profile page  |
 | `.user-pic`     | `img`   | Small avatar in the navbar    |
 
-### Pagination
+#### Pagination
 
 | Class         | Element   | Purpose                        |
 | ------------- | --------- | ------------------------------ |
 | `.pagination` | `nav/div` | Pagination container           |
 | `.page-item`  | `li/div`  | Individual page button wrapper |
 
-### Buttons
+#### Buttons
 
 | Class                  | Element  | Purpose                        |
 | ---------------------- | -------- | ------------------------------ |
@@ -100,7 +141,7 @@ Tests select posted comments with `.card:not(.comment-form) .card-block`.
 | `.btn-primary`         | `button` | Unfavorite (already favorited) |
 | `.btn-outline-danger`  | `button` | Destructive action (logout)    |
 
-### Errors
+#### Errors
 
 | Class             | Element | Purpose                     |
 | ----------------- | ------- | --------------------------- |
@@ -108,11 +149,11 @@ Tests select posted comments with `.card:not(.comment-form) .card-block`.
 
 ---
 
-## Required Text Content
+### Required Text Content
 
 Buttons and links are located by visible text via `:has-text()`.
 
-### Buttons
+#### Buttons
 
 | Text                      | Element  | Context                  |
 | ------------------------- | -------- | ------------------------ |
@@ -125,7 +166,7 @@ Buttons and links are located by visible text via `:has-text()`.
 | `Favorite` / `Unfavorite` | `button` | Article detail           |
 | `Favorite Article`        | `button` | Article detail (variant) |
 
-### Headings & Links
+#### Headings & Links
 
 | Text                    | Element      | Context               |
 | ----------------------- | ------------ | --------------------- |
@@ -140,9 +181,9 @@ Buttons and links are located by visible text via `:has-text()`.
 
 ---
 
-## Routes
+### Routes
 
-### Pages
+#### Pages
 
 | Route                          | Page                      |
 | ------------------------------ | ------------------------- |
@@ -160,7 +201,7 @@ Buttons and links are located by visible text via `:has-text()`.
 | `/profile/:username/favorites` | User's favorited articles |
 | `/article/:slug`               | Article detail            |
 
-### API Endpoints (used in route interception)
+#### API Endpoints (used in route interception)
 
 | Endpoint                           | Methods          |
 | ---------------------------------- | ---------------- |
@@ -178,7 +219,7 @@ Buttons and links are located by visible text via `:has-text()`.
 
 ---
 
-## Debug Interface (`window.__conduit_debug__`)
+### Debug Interface (`window.__conduit_debug__`)
 
 Implementations **must** expose this on `window.__conduit_debug__`:
 
@@ -194,7 +235,7 @@ See `helpers/debug.ts` for the full contract and implementation guide.
 
 ---
 
-## LocalStorage
+### LocalStorage
 
 | Key        | Value      | Purpose              |
 | ---------- | ---------- | -------------------- |
@@ -202,7 +243,7 @@ See `helpers/debug.ts` for the full contract and implementation guide.
 
 ---
 
-## Default Avatar
+### Default Avatar
 
 When a user's `image` is `null` or empty, the `src` attribute of avatar
 images (`.user-img`, `.user-pic`, `.comment-author-img`, `.article-meta img`)
@@ -210,7 +251,7 @@ must contain `default-avatar.svg`.
 
 ---
 
-## Button State Conventions
+### Button State Conventions
 
 - **Favorite**: Uses `.btn-outline-primary` when not favorited, switches to `.btn-primary` when favorited.
 - **Follow**: Button text toggles between `Follow {username}` and `Unfollow {username}`.
