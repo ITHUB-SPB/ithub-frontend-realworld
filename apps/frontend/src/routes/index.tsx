@@ -10,7 +10,7 @@ import { useQuery } from "@tanstack/react-query";
 import apiClient from "#/api/client";
 // import useQuery from "#/hooks/use-query";
 
-import * as types from "#/types";
+import * as types from "@repo/contract";
 
 export const Route = createFileRoute("/")({
   // beforeLoad: async ({ context }) => {
@@ -28,9 +28,9 @@ export const Route = createFileRoute("/")({
   //     }
   //   }
   // },
-  validateSearch: (search: Record<string, unknown>): types.UserSearch => ({
-    username: (search?.username as string) || undefined,
-  }),
+  // validateSearch: (search: Record<string, unknown>): types.UserSearch => ({
+  //   username: (search?.username as string) || undefined,
+  // }),
   component: Home,
 });
 
@@ -55,22 +55,22 @@ function Home() {
   const { accessToken, username } = Route.useRouteContext();
   const q = Route.useSearch();
 
-  // const {
-  //   data: records,
-  //   isLoading,
-  //   error,
-  // } = useQuery<types.RecordItem[], types.RecordQueryParams>({
-  //   initialData: [],
-  //   queryFn: apiClient.records.all,
-  //   queryParams: {
-  //     accessToken,
-  //     authorId: username,
-  //   },
-  // });
-
-  const { data, error, isPending } = useQuery<types.ArticleAll>({
+  const {
+    data: articlesData,
+    error: articleError,
+    isPending: articlesPending,
+  } = useQuery<types.MultipleArticlesResponse>({
     queryFn: apiClient.articles.all,
     queryKey: ["article", "all"],
+  });
+
+  const {
+    data: tagsData,
+    error: tagsError,
+    isPending: tagsPending,
+  } = useQuery<types.TagsResponse>({
+    queryFn: apiClient.tags.all,
+    queryKey: ["tags", "all"],
   });
 
   // const [search, setSearch] = useState<string | null>(q.username ?? null)
@@ -79,11 +79,11 @@ function Home() {
   //   loadRecords()
   // }, [search])
 
-  if (error) {
+  if (articleError || tagsError) {
     return (
       <div className="p-8">
         <h1 className="text-4xl font-bold">FastAPI Integration</h1>
-        <p>Ошибка: {error.message} </p>
+        <p>Ошибка</p>
       </div>
     );
   }
@@ -96,18 +96,22 @@ function Home() {
 
       <h1 className="text-4xl font-bold">FastAPI Integration</h1>
 
-      {/* <input
-        className="border"
-        type="text"
-        name="search"
-        placeholder='Поиск...'
-        value={search ?? ""}
-        onChange={e => setSearch(e.target.value)}
-      /> */}
-
-      {isPending ? (
+      {tagsPending ? (
         <div className="p-8">
-          <h1 className="text-4xl font-bold">FastAPI Integration</h1>
+          <p>Загрузка...</p>
+        </div>
+      ) : (
+        <div>
+          {tagsData?.tags?.map((tag) => (
+            <a href="a" key={tag}>
+              <td>{tag}</td>
+            </a>
+          ))}
+        </div>
+      )}
+
+      {articlesPending ? (
+        <div className="p-8">
           <p>Загрузка...</p>
         </div>
       ) : (
@@ -120,12 +124,12 @@ function Home() {
             </tr>
           </thead>
           <tbody>
-            {!data.articles?.length ? (
+            {!articlesData.articles?.length ? (
               <tr>
                 <td colSpan={3}>Записей пока нет</td>
               </tr>
             ) : (
-              data.articles.map(({ slug, title }) => (
+              articlesData.articles.map(({ slug, title }) => (
                 // <RecordLink to="/records/$id" params={{ id }} key={id}>
                 <>
                   <tr>
