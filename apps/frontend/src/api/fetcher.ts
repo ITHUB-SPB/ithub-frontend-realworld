@@ -25,7 +25,9 @@ export default async <ResultType = void>({
   searchParams = {},
 }: FetcherOptions): Promise<ResultType> => {
   try {
-    const url = new URL(path, baseUrl);
+    const url = new URL(`/api${path}`, baseUrl);
+
+    console.log(path, baseUrl, url.toString())
 
     for (const [param, value] of Object.entries(searchParams)) {
       url.searchParams.append(param, String(value));

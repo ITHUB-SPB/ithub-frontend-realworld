@@ -1,36 +1,35 @@
 import { forwardRef } from "react";
 import { createFileRoute, createLink, redirect, type LinkComponent } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 
 import apiClient from "#/api/client";
-import useQuery from "#/hooks/use-query";
+// import useQuery from "#/hooks/use-query";
 
-import * as types from "#/types";
+import * as types from "@repo/contract";
 
 export const Route = createFileRoute("/")({
-  beforeLoad: async ({ context }) => {
-    if (!context.accessToken) {
-      throw redirect({ to: "/login" });
-    }
+  // beforeLoad: async ({ context }) => {
+  //   if (!context.accessToken) {
+  //     throw redirect({ to: "/login" });
+  //   }
 
-    if (!context.username) {
-      try {
-        const { username } = await apiClient.auth.me({ accessToken: context.accessToken });
-        return { ...context, username };
-      } catch {
-        context.setAccessToken(null);
-        throw redirect({ to: "/login" });
-      }
-    }
-  },
-  validateSearch: (search: Record<string, unknown>): types.UserSearch => ({
-    username: (search?.username as string) || undefined,
-  }),
+  //   if (!context.username) {
+  //     try {
+  //       const { username } = await apiClient.auth.me({ accessToken: context.accessToken });
+  //       return { ...context, username };
+  //     } catch {
+  //       context.setAccessToken(null);
+  //       throw redirect({ to: "/login" });
+  //     }
+  //   }
+  // },
+  // validateSearch: (search: Record<string, unknown>): types.UserSearch => ({
+  //   username: (search?.username as string) || undefined,
+  // }),
   component: Home,
 });
 
-// TODO: добавлять фильтрацию в адрес
-
-interface BaseRecordLinkProps extends React.TableHTMLAttributes<HTMLTableRowElement> {}
+interface BaseRecordLinkProps extends React.TableHTMLAttributes<HTMLTableRowElement> { }
 
 const BaseRecordLink = forwardRef<HTMLTableRowElement, BaseRecordLinkProps>((props, ref) => {
   return <tr ref={ref} {...props}></tr>;
@@ -47,18 +46,23 @@ function Home() {
   const { accessToken, username } = Route.useRouteContext();
   const q = Route.useSearch();
 
-  const {
-    data: records,
-    isLoading,
-    error,
-  } = useQuery<types.RecordItem[], types.RecordQueryParams>({
-    initialData: [],
-    queryFn: apiClient.records.all,
-    queryParams: {
-      accessToken,
-      authorId: username,
-    },
-  });
+  // const {
+  //   data: records,
+  //   isLoading,
+  //   error,
+  // } = useQuery<types.RecordItem[], types.RecordQueryParams>({
+  //   initialData: [],
+  //   queryFn: apiClient.records.all,
+  //   queryParams: {
+  //     accessToken,
+  //     authorId: username,
+  //   },
+  // });
+
+  const { data, error, isPending } = useQuery<types.MultipleArticlesResponse>({
+    queryFn: apiClient.articles.all,
+    queryKey: ['article', 'all'] // TODO: не забыть об изменяемых параметрах типа фильтров и пагинаций
+  })
 
   // const [search, setSearch] = useState<string | null>(q.username ?? null)
 
@@ -92,7 +96,7 @@ function Home() {
         onChange={e => setSearch(e.target.value)}
       /> */}
 
-      {isLoading ? (
+      {isPending ? (
         <div className="p-8">
           <h1 className="text-4xl font-bold">FastAPI Integration</h1>
           <p>Загрузка...</p>
@@ -101,27 +105,23 @@ function Home() {
         <table>
           <thead>
             <tr>
-              <td>№</td>
-              <td>Курс</td>
-              <td>Создан</td>
-              {/* <td>Пользователь</td> */}
+              <td>ID</td>
+              <td>Название</td>
             </tr>
           </thead>
           <tbody>
-            {!records?.length ? (
+            {!data.articles?.length ? (
               <tr>
                 <td colSpan={3}>Записей пока нет</td>
               </tr>
             ) : (
-              records.map(({ id, course, created_at, author }) => (
-                <RecordLink to="/records/$id" params={{ id }} key={id}>
-                  <>
-                    <td>№ {id}</td>
-                    <td>{course.title}</td>
-                    {/* <td>{author.username}</td> */}
-                    <td>{created_at}</td>
-                  </>
-                </RecordLink>
+              data.articles.map(({ slug, title }) => (
+                // <RecordLink to="/records/$id" params={{ id }} key={id}>
+                <tr>
+                  <td>{slug}</td>
+                  <td>{title}</td>
+                </tr>
+                // </RecordLink>
               ))
             )}
           </tbody>

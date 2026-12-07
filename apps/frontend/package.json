@@ -13,7 +13,9 @@
     "build": "vite build"
   },
   "dependencies": {
+    "@repo/contract": "^0.0.0",
     "@tanstack/react-devtools": "0.10.13",
+    "@tanstack/react-query": "^5.108.6",
     "@tanstack/react-router": "1.170.44",
     "@tanstack/react-router-devtools": "1.167.2",
     "react": "^19.2.0",

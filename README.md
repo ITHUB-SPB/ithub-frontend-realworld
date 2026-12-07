@@ -840,3 +840,22 @@ must contain `default-avatar.svg`.
 - **Favorite**: Uses `.btn-outline-primary` when not favorited, switches to `.btn-primary` when favorited.
 - **Follow**: Button text toggles between `Follow {username}` and `Unfollow {username}`.
 - **Pagination active**: The current page's `.page-item` has the CSS class `active`.
+
+---
+
+Ашуров 2
+Гаврилов 2
+Ганин 2
+Глушков 1
+Жуковский 2
+Заречный 2
+Иванов 0
+Ковалев 0
+Лахтионов 2
+Луковников 2
+Макаров 2
+Махамаджанов 1
+Пак 2
+Пан 2
+Ревенок 1
+Сергеева 2
