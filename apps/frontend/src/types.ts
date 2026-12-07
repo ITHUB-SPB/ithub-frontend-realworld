@@ -1,19 +1,10 @@
-export type RecordItem = {
-  id: string;
-  course: {
-    id: string;
-    title: string;
-  };
-  author: {
-    username: string;
-    role: "user";
-  };
-  created_at: string;
+export type ArticleItem = {
+  title: string;
+  slug: string;
 };
 
-export type RecordsAll = {
-  data: RecordItem[];
-  data_count: number;
+export type ArticleAll = {
+  articles: ArticleItem[];
 };
 
 export type RecordQueryParams = {
