@@ -46,24 +46,35 @@ function Home() {
   const { accessToken, username } = Route.useRouteContext();
   const q = Route.useSearch();
 
-  const { data: articlesData, error: articlesError, isPending: articlesPending } = useQuery<types.MultipleArticlesResponse>({
+  // const {
+  //   data: records,
+  //   isLoading,
+  //   error,
+  // } = useQuery<types.RecordItem[], types.RecordQueryParams>({
+  //   initialData: [],
+  //   queryFn: apiClient.records.all,
+  //   queryParams: {
+  //     accessToken,
+  //     authorId: username,
+  //   },
+  // });
+
+  const { data, error, isPending } = useQuery<types.MultipleArticlesResponse>({
     queryFn: apiClient.articles.all,
     queryKey: ['article', 'all'] // TODO: не забыть об изменяемых параметрах типа фильтров и пагинаций
   })
 
-  const { data: tagsData, error: tagsError, isPending: tagsPending } = useQuery<types.TagsResponse>({
-    queryFn: apiClient.tags.all,
-    queryKey: ['tag', 'all'] // TODO: не забыть об изменяемых параметрах типа фильтров и пагинаций
-  })
-
-
   // const [search, setSearch] = useState<string | null>(q.username ?? null)
 
-  if (articlesError || tagsError) {
+  // useEffect(() => {
+  //   loadRecords()
+  // }, [search])
+
+  if (error) {
     return (
       <div className="p-8">
         <h1 className="text-4xl font-bold">FastAPI Integration</h1>
-        <p>Ошибка</p>
+        <p>Ошибка: {error.message} </p>
       </div>
     );
   }
@@ -76,18 +87,18 @@ function Home() {
 
       <h1 className="text-4xl font-bold">FastAPI Integration</h1>
 
-      {tagsPending ? (
-        <div className="p-8">
-          <p>Загрузка...</p>
-        </div>
-      ) : (
-        <div>
-          {tagsData?.tags?.map((tag) => <a href="#" key={tag}>{tag}</a>)}
-        </div>
-      )}
+      {/* <input
+        className="border"
+        type="text"
+        name="search"
+        placeholder='Поиск...'
+        value={search ?? ""}
+        onChange={e => setSearch(e.target.value)}
+      /> */}
 
-      {articlesPending ? (
+      {isPending ? (
         <div className="p-8">
+          <h1 className="text-4xl font-bold">FastAPI Integration</h1>
           <p>Загрузка...</p>
         </div>
       ) : (
@@ -99,16 +110,18 @@ function Home() {
             </tr>
           </thead>
           <tbody>
-            {!articlesData.articles?.length ? (
+            {!data.articles?.length ? (
               <tr>
                 <td colSpan={3}>Записей пока нет</td>
               </tr>
             ) : (
-              articlesData.articles.map(({ slug, title }) => (
+              data.articles.map(({ slug, title }) => (
+                // <RecordLink to="/records/$id" params={{ id }} key={id}>
                 <tr>
                   <td>{slug}</td>
                   <td>{title}</td>
                 </tr>
+                // </RecordLink>
               ))
             )}
           </tbody>
