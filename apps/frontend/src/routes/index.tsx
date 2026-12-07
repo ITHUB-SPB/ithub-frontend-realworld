@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import apiClient from "#/api/client";
 // import useQuery from "#/hooks/use-query";
 
-import * as types from "#/types";
+import * as types from "@repo/contract";
 
 export const Route = createFileRoute("/")({
   // beforeLoad: async ({ context }) => {
@@ -23,9 +23,9 @@ export const Route = createFileRoute("/")({
   //     }
   //   }
   // },
-  validateSearch: (search: Record<string, unknown>): types.UserSearch => ({
-    username: (search?.username as string) || undefined,
-  }),
+  // validateSearch: (search: Record<string, unknown>): types.UserSearch => ({
+  //   username: (search?.username as string) || undefined,
+  // }),
   component: Home,
 });
 
@@ -59,7 +59,7 @@ function Home() {
   //   },
   // });
 
-  const { data, error, isPending } = useQuery<types.ArticlesAll>({
+  const { data, error, isPending } = useQuery<types.MultipleArticlesResponse>({
     queryFn: apiClient.articles.all,
     queryKey: ["article", "all"]
   })
