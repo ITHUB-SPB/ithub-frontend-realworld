@@ -46,35 +46,24 @@ function Home() {
   const { accessToken, username } = Route.useRouteContext();
   const q = Route.useSearch();
 
-  // const {
-  //   data: records,
-  //   isLoading,
-  //   error,
-  // } = useQuery<types.RecordItem[], types.RecordQueryParams>({
-  //   initialData: [],
-  //   queryFn: apiClient.records.all,
-  //   queryParams: {
-  //     accessToken,
-  //     authorId: username,
-  //   },
-  // });
-
-  const { data, error, isPending } = useQuery<types.MultipleArticlesResponse>({
+  const { data: articlesData, error: articlesError, isPending: articlesPending } = useQuery<types.MultipleArticlesResponse>({
     queryFn: apiClient.articles.all,
     queryKey: ['article', 'all'] // TODO: не забыть об изменяемых параметрах типа фильтров и пагинаций
   })
 
+  const { data: tagsData, error: tagsError, isPending: tagsPending } = useQuery<types.TagsResponse>({
+    queryFn: apiClient.tags.all,
+    queryKey: ['tag', 'all'] // TODO: не забыть об изменяемых параметрах типа фильтров и пагинаций
+  })
+
+
   // const [search, setSearch] = useState<string | null>(q.username ?? null)
 
-  // useEffect(() => {
-  //   loadRecords()
-  // }, [search])
-
-  if (error) {
+  if (articlesError || tagsError) {
     return (
       <div className="p-8">
         <h1 className="text-4xl font-bold">FastAPI Integration</h1>
-        <p>Ошибка: {error.message} </p>
+        <p>Ошибка</p>
       </div>
     );
   }
@@ -87,18 +76,18 @@ function Home() {
 
       <h1 className="text-4xl font-bold">FastAPI Integration</h1>
 
-      {/* <input
-        className="border"
-        type="text"
-        name="search"
-        placeholder='Поиск...'
-        value={search ?? ""}
-        onChange={e => setSearch(e.target.value)}
-      /> */}
-
-      {isPending ? (
+      {tagsPending ? (
         <div className="p-8">
-          <h1 className="text-4xl font-bold">FastAPI Integration</h1>
+          <p>Загрузка...</p>
+        </div>
+      ) : (
+        <div>
+          {tagsData?.tags?.map((tag) => <a href="#" key={tag}>{tag}</a>)}
+        </div>
+      )}
+
+      {articlesPending ? (
+        <div className="p-8">
           <p>Загрузка...</p>
         </div>
       ) : (
@@ -110,18 +99,16 @@ function Home() {
             </tr>
           </thead>
           <tbody>
-            {!data.articles?.length ? (
+            {!articlesData.articles?.length ? (
               <tr>
                 <td colSpan={3}>Записей пока нет</td>
               </tr>
             ) : (
-              data.articles.map(({ slug, title }) => (
-                // <RecordLink to="/records/$id" params={{ id }} key={id}>
+              articlesData.articles.map(({ slug, title }) => (
                 <tr>
                   <td>{slug}</td>
                   <td>{title}</td>
                 </tr>
-                // </RecordLink>
               ))
             )}
           </tbody>
