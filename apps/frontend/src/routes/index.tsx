@@ -117,10 +117,10 @@ function Home() {
             ) : (
               data.articles.map(({ slug, title }) => (
                 // <RecordLink to="/records/$id" params={{ id }} key={id}>
-                  <>
-                    <td>{slug}</td>
-                    <td>{title}</td>
-                  </>
+                <tr>
+                  <td>{slug}</td>
+                  <td>{title}</td>
+                </tr>
                 // </RecordLink>
               ))
             )}
