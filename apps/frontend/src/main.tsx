@@ -1,8 +1,11 @@
 import ReactDOM from "react-dom/client";
 import { useState, useEffect } from "react";
 import { RouterProvider, createRouter } from "@tanstack/react-router";
+import{QueryClient, QueryClientProvider} from "@tanstack/react-query";
 import { routeTree } from "./routeTree.gen";
 import apiClient from "#/api/client";
+
+const queryClient = new QueryClient();
 
 const router = createRouter({
   routeTree,
@@ -49,7 +52,11 @@ const Wrapper = () => {
     }
   }, [accessToken]);
 
-  return <RouterProvider router={router} context={{ accessToken, username, setAccessToken }} />;
+  return (
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} context={{ accessToken, username, setAccessToken }} />
+    </QueryClientProvider>
+  );
 };
 
 if (!rootElement.innerHTML) {

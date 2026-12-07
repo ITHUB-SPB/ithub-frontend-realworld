@@ -1,27 +1,28 @@
 import { forwardRef } from "react";
 import { createFileRoute, createLink, redirect, type LinkComponent } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 
 import apiClient from "#/api/client";
-import useQuery from "#/hooks/use-query";
+// import useQuery from "#/hooks/use-query";
 
 import * as types from "#/types";
 
 export const Route = createFileRoute("/")({
-  beforeLoad: async ({ context }) => {
-    if (!context.accessToken) {
-      throw redirect({ to: "/login" });
-    }
+  // beforeLoad: async ({ context }) => {
+  //   if (!context.accessToken) {
+  //     throw redirect({ to: "/login" });
+  //   }
 
-    if (!context.username) {
-      try {
-        const { username } = await apiClient.auth.me({ accessToken: context.accessToken });
-        return { ...context, username };
-      } catch {
-        context.setAccessToken(null);
-        throw redirect({ to: "/login" });
-      }
-    }
-  },
+  //   if (!context.username) {
+  //     try {
+  //       const { username } = await apiClient.auth.me({ accessToken: context.accessToken });
+  //       return { ...context, username };
+  //     } catch {
+  //       context.setAccessToken(null);
+  //       throw redirect({ to: "/login" });
+  //     }
+  //   }
+  // },
   validateSearch: (search: Record<string, unknown>): types.UserSearch => ({
     username: (search?.username as string) || undefined,
   }),
@@ -47,20 +48,25 @@ function Home() {
   const { accessToken, username } = Route.useRouteContext();
   const q = Route.useSearch();
 
-  const {
-    data: records,
-    isLoading,
-    error,
-  } = useQuery<types.RecordItem[], types.RecordQueryParams>({
-    initialData: [],
-    queryFn: apiClient.records.all,
-    queryParams: {
-      accessToken,
-      authorId: username,
-    },
-  });
+  // const {
+  //   data: records,
+  //   isLoading,
+  //   error,
+  // } = useQuery<types.RecordItem[], types.RecordQueryParams>({
+  //   initialData: [],
+  //   queryFn: apiClient.records.all,
+  //   queryParams: {
+  //     accessToken,
+  //     authorId: username,
+  //   },
+  // });
+const { data, isPending, error } = useQuery<types.ArticleItem[]>({
+   queryFn: apiClient.articles.all,
+   queryKey: ['articles', 'all'],
+});
+ 
 
-  // const [search, setSearch] = useState<string | null>(q.username ?? null)
+// const [search, setSearch] = useState<string | null>(q.username ?? null)
 
   // useEffect(() => {
   //   loadRecords()
@@ -92,7 +98,7 @@ function Home() {
         onChange={e => setSearch(e.target.value)}
       /> */}
 
-      {isLoading ? (
+      {isPending ? (
         <div className="p-8">
           <h1 className="text-4xl font-bold">FastAPI Integration</h1>
           <p>Загрузка...</p>
@@ -101,27 +107,23 @@ function Home() {
         <table>
           <thead>
             <tr>
-              <td>№</td>
-              <td>Курс</td>
-              <td>Создан</td>
-              {/* <td>Пользователь</td> */}
+              <td>ID</td>
+              <td>Название</td>
             </tr>
           </thead>
           <tbody>
-            {!records?.length ? (
+            {!data.articles?.length ? (
               <tr>
                 <td colSpan={3}>Записей пока нет</td>
               </tr>
             ) : (
-              records.map(({ id, course, created_at, author }) => (
-                <RecordLink to="/records/$id" params={{ id }} key={id}>
+              data.articles.map(({ slug, title }: types.ArticleItem) => (
+                // <RecordLink to="/records/$id" params={{ id }} key={id}>
                   <>
-                    <td>№ {id}</td>
-                    <td>{course.title}</td>
-                    {/* <td>{author.username}</td> */}
-                    <td>{created_at}</td>
+                    <td>№ {slug}</td>
+                    <td>{title}</td>
                   </>
-                </RecordLink>
+                // </RecordLink>
               ))
             )}
           </tbody>
