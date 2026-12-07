@@ -1,32 +1,15 @@
 import fetcher from "./fetcher";
-import type { RecordsAll, LoginResultData, GetMeResultData } from "#/types";
+import type { ArticlesAll, LoginResultData, GetMeResultData } from "#/types";
 
-const allRecordsFn = async ({
-  accessToken,
-  authorId,
-}: {
-  accessToken: string | null;
-  authorId: string | null;
-}) => {
+const allArticlesFn = async () =>{
   const headers = {
     "Content-Type": "application/json",
   } as const;
-
-  if (accessToken) {
-    Object.assign(headers, { Authorization: `Bearer ${accessToken}` });
-  }
-
-  const searchParams = {};
-
-  if (authorId) {
-    Object.assign(searchParams, { author_id: authorId });
-  }
-
-  return fetcher<RecordsAll>({
-    path: "/records",
+ 
+  return fetcher<ArticlesAll>({
+    path: "/articles",
     headers,
     method: "get",
-    searchParams,
   });
 };
 
@@ -77,8 +60,13 @@ const loginFn = async ({
 };
 
 export default {
+  articles: {
+    all: allArticlesFn,
+    create: null,
+    delete: null,
+  },
   records: {
-    all: allRecordsFn,
+    all: allArticlesFn,
     create: null,
     delete: null,
   },
