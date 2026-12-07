@@ -1,12 +1,13 @@
 import fetcher from "./fetcher";
 import type { ArticlesAll, LoginResultData, GetMeResultData } from "#/types";
+import * as types from '@repo/contract'
 
 const allArticlesFn = async () =>{
   const headers = {
     "Content-Type": "application/json",
   } as const;
  
-  return fetcher<ArticlesAll>({
+  return fetcher<types.MultipleArticlesResponse>({
     path: "/articles",
     headers,
     method: "get",
