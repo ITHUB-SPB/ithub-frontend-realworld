@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { routeTree } from "./routeTree.gen";
 import apiClient from "#/api/client";
 
-const queryClient = new QueryClient();  
+const queryClient = new QueryClient();
 
 const router = createRouter({
   routeTree,
@@ -54,7 +54,10 @@ const Wrapper = () => {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} context={{ accessToken, username, setAccessToken }} />
+      <RouterProvider
+        router={router}
+        context={{ accessToken, username, setAccessToken }}
+      />
     </QueryClientProvider>
   );
 };

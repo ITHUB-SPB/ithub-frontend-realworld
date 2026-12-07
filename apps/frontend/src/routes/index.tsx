@@ -1,7 +1,11 @@
 import { forwardRef } from "react";
-import { createFileRoute, createLink, redirect, type LinkComponent } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";  
-
+import {
+  createFileRoute,
+  createLink,
+  redirect,
+  type LinkComponent,
+} from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 
 import apiClient from "#/api/client";
 // import useQuery from "#/hooks/use-query";
@@ -10,19 +14,19 @@ import * as types from "@repo/contract";
 
 export const Route = createFileRoute("/")({
   // beforeLoad: async ({ context }) => {
-    // if (!context.accessToken) {
-    //   throw redirect({ to: "/login" });
-    // }
+  //   if (!context.accessToken) {
+  //     throw redirect({ to: "/login" });
+  //   }
 
-    // if (!context.username) {
-    //   try {
-    //     const { username } = await apiClient.auth.me({ accessToken: context.accessToken });
-    //     return { ...context, username };
-    //   } catch {
-    //     context.setAccessToken(null);
-    //     throw redirect({ to: "/login" });
-    //   }
-    // }
+  //   if (!context.username) {
+  //     try {
+  //       const { username } = await apiClient.auth.me({ accessToken: context.accessToken });
+  //       return { ...context, username };
+  //     } catch {
+  //       context.setAccessToken(null);
+  //       throw redirect({ to: "/login" });
+  //     }
+  //   }
   // },
   // validateSearch: (search: Record<string, unknown>): types.UserSearch => ({
   //   username: (search?.username as string) || undefined,
@@ -34,9 +38,11 @@ export const Route = createFileRoute("/")({
 
 interface BaseRecordLinkProps extends React.TableHTMLAttributes<HTMLTableRowElement> {}
 
-const BaseRecordLink = forwardRef<HTMLTableRowElement, BaseRecordLinkProps>((props, ref) => {
-  return <tr ref={ref} {...props}></tr>;
-});
+const BaseRecordLink = forwardRef<HTMLTableRowElement, BaseRecordLinkProps>(
+  (props, ref) => {
+    return <tr ref={ref} {...props}></tr>;
+  },
+);
 
 const CreatedRecordLink = createLink(BaseRecordLink);
 
@@ -49,34 +55,35 @@ function Home() {
   const { accessToken, username } = Route.useRouteContext();
   const q = Route.useSearch();
 
-  // const {
-  //   data: records,
-  //   isLoading,
-  //   error,
-  // } = useQuery<types.RecordItem[], types.RecordQueryParams>({
-  //   initialData: [],
-  //   queryFn: apiClient.records.all,
-  //   queryParams: {
-  //     accessToken,
-  //     authorId: username,
-  //   },
-  // });
-
-  const { data, isPending, error } = useQuery<types.MultipleArticlesResponse>({
-    queryFn:  apiClient.articles.all,
+  const {
+    data: articlesData,
+    error: articleError,
+    isPending: articlesPending,
+  } = useQuery<types.MultipleArticlesResponse>({
+    queryFn: apiClient.articles.all,
     queryKey: ["article", "all"],
   });
+
+  const {
+    data: tagsData,
+    error: tagsError,
+    isPending: tagsPending,
+  } = useQuery<types.TagsResponse>({
+    queryFn: apiClient.tags.all,
+    queryKey: ["tags", "all"],
+  });
+
   // const [search, setSearch] = useState<string | null>(q.username ?? null)
 
   // useEffect(() => {
   //   loadRecords()
   // }, [search])
 
-  if (error) {
+  if (articleError || tagsError) {
     return (
       <div className="p-8">
         <h1 className="text-4xl font-bold">FastAPI Integration</h1>
-        <p>Ошибка: {error.message} </p>
+        <p>Ошибка</p>
       </div>
     );
   }
@@ -89,18 +96,22 @@ function Home() {
 
       <h1 className="text-4xl font-bold">FastAPI Integration</h1>
 
-      {/* <input
-        className="border"
-        type="text"
-        name="search"
-        placeholder='Поиск...'
-        value={search ?? ""}
-        onChange={e => setSearch(e.target.value)}
-      /> */}
-
-      {isPending ? (
+      {tagsPending ? (
         <div className="p-8">
-          <h1 className="text-4xl font-bold">FastAPI Integration</h1>
+          <p>Загрузка...</p>
+        </div>
+      ) : (
+        <div>
+          {tagsData?.tags?.map((tag) => (
+            <a href="a" key={tag}>
+              <td>{tag}</td>
+            </a>
+          ))}
+        </div>
+      )}
+
+      {articlesPending ? (
+        <div className="p-8">
           <p>Загрузка...</p>
         </div>
       ) : (
@@ -109,21 +120,23 @@ function Home() {
             <tr>
               <td>№</td>
               <td>Название</td>
+              {/* <td>Пользователь</td> */}
             </tr>
           </thead>
           <tbody>
-            {!data.articles?.length ? (
+            {!articlesData.articles?.length ? (
               <tr>
                 <td colSpan={3}>Записей пока нет</td>
               </tr>
             ) : (
-              data.articles.map(({ slug, title}) => (
+              articlesData.articles.map(({ slug, title }) => (
                 // <RecordLink to="/records/$id" params={{ id }} key={id}>
-                  <>
-                    <td>№ {slug}</td>
+                <>
+                  <tr>
+                    <td>{slug}</td>
                     <td>{title}</td>
-                    {/* <td>{author.username}</td> */}
-                  </>
+                  </tr>
+                </>
                 // </RecordLink>
               ))
             )}
