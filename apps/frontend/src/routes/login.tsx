@@ -1,12 +1,18 @@
-import type { SubmitEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import apiClient from "#/api/client";
-import useMutation from "#/hooks/use-mutation";
-import * as types from "#/types";
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod'
+import {useMutation} from "@tanstack/react-query";
+import * as types from "@repo/contract";
 
-export const Route = createFileRoute("/login")({
+export const Route = createFileRoute("/register")({
   component: Login,
-});
+}); 
+
+function Login() {
+const { login, formState, handleSubmit } = useForm({
+    resolver: zodResolver(types.NewUser)
+  })
 
 function Login() {
   const { setAccessToken } = Route.useRouteContext();
@@ -32,14 +38,16 @@ function Login() {
     mutate({ password, username });
   };
 
-  return isLoading ? (
+  return isPending ? (
     <p>Загрузка...</p>
   ) : (
-    <form method="post" onSubmit={handleSubmit}>
-      {error ? <p>Ошибка: {error.message}</p> : null}
+    <form method="post" onSubmit={handleSubmit(data =>{mutate(data)} )}>
+      {error ? <p>Ошибка: {error.detail?.at(0)?.msg ?? ""}</p> : null}
 
-      <input type="text" name="username" placeholder="Логин" required />
-      <input type="password" name="password" placeholder="Пароль" required />
+      <input type="text" placeholder="Логин" {...login('username')} />
+      <p>{formState.errors.username?.message ?? ""}</p>
+      
+      <input type="password"  placeholder="Пароль" {...login('password')} />
       <button type="submit">Войти</button>
     </form>
   );
