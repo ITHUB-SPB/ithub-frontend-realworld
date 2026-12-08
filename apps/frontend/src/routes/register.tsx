@@ -22,7 +22,7 @@ function Register() {
   const { error, isPending, mutate } = useMutation<
     types.UserResponse,
     types.HTTPValidationError,
-    types.NewUserRequest
+    types.NewUser
   >({
     mutationFn: apiClient.auth.register,
     onSuccess: (result) => {
@@ -31,14 +31,14 @@ function Register() {
     },
   });
 
-  const onSubmit = (e: SubmitEvent) => {
-    e.preventDefault();
-    const formData = new FormData(e.target);
-    const username = formData.get("username") as string;
-    const password = formData.get("password") as string;
+  // const onSubmit = (e: SubmitEvent) => {
+  //   e.preventDefault();
+  //   const formData = new FormData(e.target);
+  //   const username = formData.get("username") as string;
+  //   const password = formData.get("password") as string;
 
-    mutate({ password, username });
-  };
+  //   mutate({ password, username });
+  // };
 
   return isPending ? (
     <p>Загрузка...</p>
@@ -46,7 +46,11 @@ function Register() {
     <form
       method="post"
       onSubmit={handleSubmit((data) => {
-        console.log(data);
+        mutate({
+          username: data.username,
+          email: data.email,
+          password: data.password,
+        })
       })}
     >
       {error ? <p>Ошибка: {error.detail?.at(0)?.msg}</p> : null}

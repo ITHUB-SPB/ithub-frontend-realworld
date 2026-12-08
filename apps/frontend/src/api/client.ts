@@ -46,16 +46,16 @@ const getMeFn = async ({
   });
 };
 
-const registerFn = async ({ email, username, password }: types.NewUserRequest) => {
+const registerFn = async ({ email, username, password }: types.NewUser) => {
   const headers = {
     "Content-Type": "application/json",
   } as const;
 
   return fetcher<types.UserResponse>({
-    path: "/auth/register",
+    path: "/users",
     headers,
     body: JSON.stringify({ user: { email, username, password } }),
-    method: "get",
+    method: "post",
   });
 };
 
