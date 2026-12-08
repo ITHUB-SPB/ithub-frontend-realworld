@@ -15,7 +15,7 @@ type FetcherOptions = {
   method: "get" | "post";
   body?: string | URLSearchParams;
   searchParams?: SearchParams;
-};
+}; 
 
 export default async <ResultType = void>({
   path,

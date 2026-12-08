@@ -3,7 +3,7 @@ export type ArticleItem = {
   slug: string;
 };
 
-export type ArticleAll = {
+export type ArticlesAll = {
   articles: ArticleItem[];
 };
 

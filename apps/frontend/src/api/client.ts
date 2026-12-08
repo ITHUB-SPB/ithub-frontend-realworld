@@ -1,28 +1,33 @@
 import fetcher from "./fetcher";
-import type { ArticleAll, LoginResultData, GetMeResultData } from "#/types";
-import * as types from "@repo/contract";
-
-const allTagsFn = async () => {
-  const headers = {
-    "Content-Type": "application/json",
-  } as const;
-
-  return fetcher<types.TagsResponse>({
-    path: "/tags",
-    headers,
-    method: "get",
-  });
-};
+import type { ArticlesAll, LoginResultData, GetMeResultData } from "#/types";
+import * as types from '@repo/contract'
 
 const allArticlesFn = async () => {
   const headers = {
     "Content-Type": "application/json",
   } as const;
 
-  return fetcher<types.MultipleArticlesResponse>({
+  return fetcher<ArticlesAll>({
     path: "/articles",
     headers,
     method: "get",
+  });
+};
+
+const registerFn = async ({
+  email, username, password
+}: types.NewUser) => {
+  const headers = {
+    "Content-Type": "application/json",
+  } as const;
+
+  return fetcher<types.UserResponse>({
+    path: "/users",
+    headers,
+    body: JSON.stringify({
+      user: { email, username, password }
+    }),
+    method: "post",
   });
 };
 
@@ -73,9 +78,6 @@ const loginFn = async ({
 };
 
 export default {
-  tags: {
-    all: allTagsFn,
-  },
   articles: {
     all: allArticlesFn,
   },
@@ -85,7 +87,7 @@ export default {
   },
   auth: {
     login: loginFn,
-    register: null,
+    register: registerFn,
     me: getMeFn,
   },
 };

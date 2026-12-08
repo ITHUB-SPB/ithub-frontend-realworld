@@ -25,6 +25,7 @@ function Login() {
 
   const handleSubmit = (e: SubmitEvent) => {
     e.preventDefault();
+
     const formData = new FormData(e.target);
     const username = formData.get("username") as string;
     const password = formData.get("password") as string;

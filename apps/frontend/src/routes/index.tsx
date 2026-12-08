@@ -104,7 +104,7 @@ function Home() {
         <div>
           {tagsData?.tags?.map((tag) => (
             <a href="a" key={tag}>
-              <td>{tag}</td>
+              {tag}
             </a>
           ))}
         </div>
