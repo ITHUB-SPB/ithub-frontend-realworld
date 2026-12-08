@@ -1,5 +1,5 @@
 import fetcher from "./fetcher";
-import type { LoginResultData, GetMeResultData } from "#/types";
+import type { GetMeResultData } from "#/types";
 import * as types from "@repo/contract";
 
 const allTagsFn = async () => {
@@ -14,6 +14,7 @@ const allTagsFn = async () => {
   });
 };
 
+
 const registerFn = async ({
   email, username, password,
 }: types.NewUser) => {
@@ -22,12 +23,14 @@ const registerFn = async ({
   } as const;
 
   return fetcher<types.UserResponse>({
-    path: "/auth",
+    path: "/users",
     headers,
     body: JSON.stringify({
-      email,
-      username,
-      password,
+      user: {
+        email,
+        username,
+        password,
+      }
     }),
     method: "post",
   });
@@ -66,30 +69,29 @@ const getMeFn = async ({
 };
 
 const loginFn = async ({
-  username,
-  password,
-}: {
-  username: string;
-  password: string;
-}): Promise<LoginResultData> => {
-  const result = await fetcher<LoginResultData>({
-    path: "/auth/login",
-    method: "post",
-    headers: {
-      "Content-Type": "application/x-www-form-urlencoded",
-    },
-    body: new URLSearchParams({
-      username,
-      password,
-    }),
-  });
+    email,
+    password
+}: types.LoginUser) => {
+    try {
+        const response = await fetcher<types.UserResponse>({
+            path: "/users/login",
+            method: "post",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              user: {
+                email,
+                password
+              }
+            })
+        });
 
-  if (!result.data.access_token) {
-    throw new Error("No access token provided");
-  }
-
-  return result;
-};
+        return response
+    } catch (error: any) {
+        throw new Error('Неверное имя пользователя или пароль');
+    }
+}
 
 export default {
   tags: {

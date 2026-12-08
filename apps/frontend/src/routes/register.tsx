@@ -44,10 +44,7 @@ function Register() {
   ) : (
     <form
       method="post"
-      onSubmit={handleSubmit((data) => {
-        console.log(data);
-      })}
-    >
+      onSubmit={handleSubmit((data) => { mutate(data)})}>
       {error ? (
         <p>Ошибка: {error.detail?.at(0)?.msg ?? "Неизвестная ошибка"}</p>
       ) : null}
