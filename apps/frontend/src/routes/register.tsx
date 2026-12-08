@@ -1,0 +1,58 @@
+import type { SubmitEvent } from "react";
+import { createFileRoute } from "@tanstack/react-router";
+import { useMutation } from "@tanstack/react-query";
+import { useForm } from 'react-hook-form'
+import { zodResolver } from "@hookform/resolvers/zod";
+import apiClient from "#/api/client";
+import * as types from "@repo/contract";
+
+export const Route = createFileRoute("/register")({
+  component: Register,
+});
+
+function Register() {
+  const { register, formState, handleSubmit } = useForm({
+    resolver: zodResolver(types.NewUser)
+  })
+
+  const { setAccessToken } = Route.useRouteContext();
+  const navigate = Route.useNavigate();
+
+  const { error, isPending, mutate } = useMutation<
+    types.UserResponse,
+    types.HTTPValidationError,
+    types.NewUser
+  >({
+    mutationFn: apiClient.auth.register,
+    onSuccess: (result) => {
+      setAccessToken(result.user.token);
+      navigate({ to: "/" });
+    },
+  });
+
+  // const onSubmit = (e: SubmitEvent) => {
+  // e.preventDefault();
+  // const formData = new FormData(e.target);
+  // const username = formData.get("username") as string;
+  // const password = formData.get("password") as string;
+
+  // mutate({ password, username });
+  // };
+
+  return isPending ? (
+    <p>Загрузка...</p>
+  ) : (
+    <form method="post" onSubmit={handleSubmit(data => { console.log(data) })}>
+      {error ? <p>Ошибка {error.detail?.at(0)?.msg ?? ""}</p> : null}
+
+      <input type="text" placeholder="Логин" {...register('username')} />
+      <p>{formState.errors.username?.message ?? ""}</p>
+
+      <input type="email" placeholder="Почта" {...register('email')} />
+
+      <input type="password" placeholder="Пароль" {...register('password')} />
+
+      <button type="submit">Войти</button>
+    </form>
+  );
+}

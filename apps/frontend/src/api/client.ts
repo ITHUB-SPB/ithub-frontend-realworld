@@ -1,5 +1,6 @@
 import fetcher from "./fetcher";
 import type { ArticlesAll, LoginResultData, GetMeResultData } from "#/types";
+import * as types from '@repo/contract'
 
 const allArticlesFn = async () => {
   const headers = {
@@ -10,6 +11,23 @@ const allArticlesFn = async () => {
     path: "/articles",
     headers,
     method: "get",
+  });
+};
+
+const registerFn = async ({
+  email, username, password
+}: types.NewUser) => {
+  const headers = {
+    "Content-Type": "application/json",
+  } as const;
+
+  return fetcher<types.UserResponse>({
+    path: "/auth",
+    headers,
+    body: JSON.stringify({
+      user: { email, username, password }
+    }),
+    method: "post",
   });
 };
 
@@ -69,7 +87,7 @@ export default {
   },
   auth: {
     login: loginFn,
-    register: null,
+    register: registerFn,
     me: getMeFn,
   },
 };
