@@ -22,7 +22,7 @@ const registerFn = async ({
   } as const;
 
   return fetcher<types.UserResponse>({
-    path: "/auth",
+    path: "/users",
     headers,
     body: JSON.stringify({
       user: { email, username, password }

@@ -1,4 +1,3 @@
-import type { SubmitEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
 import { useForm } from 'react-hook-form'
@@ -30,29 +29,22 @@ function Register() {
     },
   });
 
-  // const onSubmit = (e: SubmitEvent) => {
-  // e.preventDefault();
-  // const formData = new FormData(e.target);
-  // const username = formData.get("username") as string;
-  // const password = formData.get("password") as string;
-
-  // mutate({ password, username });
-  // };
-
   return isPending ? (
     <p>Загрузка...</p>
   ) : (
-    <form method="post" onSubmit={handleSubmit(data => { console.log(data) })}>
+    <form method="post" onSubmit={handleSubmit(data => { mutate(data) })}>
       {error ? <p>Ошибка {error.detail?.at(0)?.msg ?? ""}</p> : null}
 
       <input type="text" placeholder="Логин" {...register('username')} />
       <p>{formState.errors.username?.message ?? ""}</p>
 
       <input type="email" placeholder="Почта" {...register('email')} />
+      <p>{formState.errors.email?.message ?? ""}</p>
 
       <input type="password" placeholder="Пароль" {...register('password')} />
+      <p>{formState.errors.password?.message ?? ""}</p>
 
-      <button type="submit">Войти</button>
+      <button type="submit">Зарегистрироваться</button>
     </form>
   );
 }
