@@ -60,25 +60,19 @@ const registerFn = async ({ email, username, password }: types.NewUser) => {
 };
 
 const loginFn = async ({
-  username,
+  email,
   password,
-}: {
-  username: string;
-  password: string;
-}): Promise<LoginResultData> => {
-  const result = await fetcher<LoginResultData>({
-    path: "/auth/login",
+}: types.LoginUser) => {
+  const result = await fetcher<types.UserResponse>({
+    path: "/users/login",
     method: "post",
     headers: {
-      "Content-Type": "application/x-www-form-urlencoded",
+      "Content-Type": "application/json",
     },
-    body: new URLSearchParams({
-      username,
-      password,
-    }),
+    body: JSON.stringify({ user: { email, password } }),
   });
 
-  if (!result.data.access_token) {
+  if (!result.user.token) {
     throw new Error("No access token provided");
   }
 
