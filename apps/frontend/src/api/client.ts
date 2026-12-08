@@ -1,5 +1,7 @@
 import fetcher from "./fetcher";
-import type { ArticlesAll, LoginResultData, GetMeResultData } from "#/types";
+import type { ArticlesAll } from "#/types";
+
+import type * as types from "@repo/contract";
 
 const allArticlesFn = async () => {
   const headers = {
@@ -13,51 +15,52 @@ const allArticlesFn = async () => {
   });
 };
 
-const getMeFn = async ({
-  accessToken,
-}: {
-  accessToken: string | null;
-}): Promise<GetMeResultData> => {
+//Регистрация
+const registerFn = async ({ email, username, password }: types.NewUser) => {
   const headers = {
     "Content-Type": "application/json",
   } as const;
 
-  if (accessToken) {
-    Object.assign(headers, { Authorization: `Bearer ${accessToken}` });
-  }
-
-  return fetcher<GetMeResultData>({
-    path: "/auth/me",
+  return fetcher<types.UserResponse>({
+    path: "/users",
     headers,
-    method: "get",
+    body: JSON.stringify({
+      user: { email, username, password },
+    }),
+    method: "post",
   });
 };
 
-const loginFn = async ({
-  username,
-  password,
-}: {
-  username: string;
-  password: string;
-}): Promise<LoginResultData> => {
-  const result = await fetcher<LoginResultData>({
-    path: "/auth/login",
-    method: "post",
-    headers: {
-      "Content-Type": "application/x-www-form-urlencoded",
-    },
-    body: new URLSearchParams({
-      username,
-      password,
-    }),
+const getMeFn = async ({ accessToken }: { accessToken: string | null }) => {
+  const { user } = await fetcher<types.UserResponse>({
+    path: "/user",
+    headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
+    method: "get",
   });
 
-  if (!result.data.access_token) {
-    throw new Error("No access token provided");
-  }
+  return user;
+};
+
+//Вход
+
+const loginFn = async ({ email, password }: types.LoginUser) => {
+  const headers = {
+    "Content-Type": "application/json",
+  } as const;
+
+  const result = await fetcher<types.UserResponse>({
+    path: "/users/login",
+    headers,
+    body: JSON.stringify({
+      user: { email, password },
+    }),
+    method: "post",
+  });
 
   return result;
 };
+
+
 
 export default {
   articles: {
@@ -69,7 +72,7 @@ export default {
   },
   auth: {
     login: loginFn,
-    register: null,
+    register: registerFn,
     me: getMeFn,
   },
 };

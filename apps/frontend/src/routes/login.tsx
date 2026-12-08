@@ -1,46 +1,79 @@
-import type { SubmitEvent } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import * as types from "@repo/contract";
+import { useForm } from "react-hook-form";
 import apiClient from "#/api/client";
-import useMutation from "#/hooks/use-mutation";
-import * as types from "#/types";
 
 export const Route = createFileRoute("/login")({
   component: Login,
 });
 
 function Login() {
+  const {
+    register,
+    formState: { errors },
+    handleSubmit,
+  } = useForm({
+    resolver: zodResolver(types.LoginUser),
+  });
+
   const { setAccessToken } = Route.useRouteContext();
   const navigate = Route.useNavigate();
 
-  const { error, isLoading, mutate } = useMutation<
-    types.LoginResultData,
-    types.LoginMutationParams
+  const { error, isPending, mutate } = useMutation<
+    types.UserResponse,
+    Error,
+    types.LoginUser
   >({
     mutationFn: apiClient.auth.login,
     onSuccess: (result) => {
-      setAccessToken(result.data.access_token);
+      setAccessToken(result.user.token);
       navigate({ to: "/" });
     },
   });
 
-  const handleSubmit = (e: SubmitEvent) => {
-    e.preventDefault();
-    const formData = new FormData(e.target);
-    const username = formData.get("username") as string;
-    const password = formData.get("password") as string;
+  return (
+    <form method="post" noValidate onSubmit={handleSubmit((data) => mutate(data))}>
+      {error ? (
+        <p className="error-messages" role="alert">
+          Ошибка: {error.message}
+        </p>
+      ) : null}
 
-    mutate({ password, username });
-  };
+      <input
+        type="email"
+        autoComplete="username"
+        placeholder="Email"
+        aria-label="Email"
+        aria-invalid={errors.email ? true : undefined}
+        aria-describedby={errors.email ? "login-email-error" : undefined}
+        {...register("email")}
+      />
+      {errors.email ? (
+        <small id="login-email-error" role="alert">
+          Введите корректный email.
+        </small>
+      ) : null}
 
-  return isLoading ? (
-    <p>Загрузка...</p>
-  ) : (
-    <form method="post" onSubmit={handleSubmit}>
-      {error ? <p>Ошибка: {error.message}</p> : null}
+      <input
+        type="password"
+        autoComplete="current-password"
+        placeholder="Пароль"
+        aria-label="Пароль"
+        aria-invalid={errors.password ? true : undefined}
+        aria-describedby={errors.password ? "login-password-error" : undefined}
+        {...register("password")}
+      />
+      {errors.password ? (
+        <small id="login-password-error" role="alert">
+          Введите пароль.
+        </small>
+      ) : null}
 
-      <input type="text" name="username" placeholder="Логин" required />
-      <input type="password" name="password" placeholder="Пароль" required />
-      <button type="submit">Войти</button>
+      <button type="submit" disabled={isPending}>
+        {isPending ? "Загрузка..." : "Войти"}
+      </button>
     </form>
   );
 }
