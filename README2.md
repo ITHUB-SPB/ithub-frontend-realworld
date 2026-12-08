@@ -1,3 +1,5 @@
+**Первый день**
+
 Мы настроили Docker, и подключили библиотеку tanstack. 
 **DB_RO_HOST: database**
 **npm i @tanstack/react-query --workspace @repo/frontend**
@@ -64,3 +66,6 @@ const { data, isPending, isError } = useQuery({
     </div>
   );
 ```
+
+**Второй день**
+

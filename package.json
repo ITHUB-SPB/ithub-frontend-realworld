@@ -20,9 +20,5 @@
     "apps/backend",
     "packages/contract",
     "packages/ui"
-  ],
-  "dependencies": {
-    "@repo/frontend": "*",
-    "@tanstack/react-query": "^5.108.6"
-  }
+  ]
 }
