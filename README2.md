@@ -1,8 +1,13 @@
 **Первый день**
 
 Мы настроили Docker, и подключили библиотеку tanstack. 
-**DB_RO_HOST: database**
-**npm i @tanstack/react-query --workspace @repo/frontend**
+```
+DB_RO_HOST: database
+```
+
+```
+npm i @tanstack/react-query --workspace @repo/frontend
+```
 
 Далее обработали клиентский запрос, и обернули все в провайдеры для работы с кэшем и маршрутизации
 ```tsx
