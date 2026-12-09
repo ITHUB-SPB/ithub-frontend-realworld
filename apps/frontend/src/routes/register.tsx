@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import apiClient from "#/api/client";
+import { useAuth } from "#/auth";
 import * as types from "@repo/contract";
 
 export const Route = createFileRoute("/register")({
@@ -22,7 +23,7 @@ function Register() {
     resolver: zodResolver(types.NewUser),
   });
 
-  const { auth } = Route.useRouteContext();
+  const auth = useAuth();
   const navigate = Route.useNavigate();
 
   const { error, isPending, mutate } = useMutation<
@@ -36,15 +37,6 @@ function Register() {
       navigate({ to: "/" });
     },
   });
-
-  // const onSubmit = (e: SubmitEvent) => {
-  //   e.preventDefault();
-  //   const formData = new FormData(e.target);
-  //   const username = formData.get("username") as string;
-  //   const password = formData.get("password") as string;
-
-  //   mutate({ password, username });
-  // };
 
   return isPending ? (
     <p>Загрузка...</p>

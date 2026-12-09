@@ -1,9 +1,8 @@
-import { forwardRef } from "react";
-import { createFileRoute, createLink, redirect, useNavigate, type LinkComponent } from "@tanstack/react-router";
+import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 
-import apiClient from "#/api/client";
 import { useAuth } from "#/auth";
+import apiClient from "#/api/client";
 
 import * as types from "@repo/contract";
 
@@ -18,23 +17,9 @@ export const Route = createFileRoute("/")({
   },
 });
 
-interface BaseRecordLinkProps extends React.TableHTMLAttributes<HTMLTableRowElement> {}
-
-const BaseRecordLink = forwardRef<HTMLTableRowElement, BaseRecordLinkProps>((props, ref) => {
-  return <tr ref={ref} {...props}></tr>;
-});
-
-const CreatedRecordLink = createLink(BaseRecordLink);
-
-const RecordLink: LinkComponent<typeof BaseRecordLink> = (props) => {
-  // @ts-expect-error // TODO: narrow children types
-  return <CreatedRecordLink {...props} style={{ cursor: "pointer" }} />;
-};
-
 function Home() {
   const auth = useAuth();
-  const navigate = useNavigate()
-  const q = Route.useSearch();
+  const navigate = useNavigate();
 
   const {
     data: articlesData,
@@ -53,8 +38,6 @@ function Home() {
     queryFn: apiClient.tags.all,
     queryKey: ["tag", "all"],
   });
-
-  // const [search, setSearch] = useState<string | null>(q.username ?? null)
 
   if (articlesError || tagsError) {
     return (
