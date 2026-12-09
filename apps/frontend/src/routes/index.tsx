@@ -1,5 +1,5 @@
 import { forwardRef } from "react";
-import { createFileRoute, createLink, redirect, type LinkComponent } from "@tanstack/react-router";
+import { createFileRoute, createLink, redirect, useNavigate, type LinkComponent } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 
 import apiClient from "#/api/client";
@@ -33,6 +33,7 @@ const RecordLink: LinkComponent<typeof BaseRecordLink> = (props) => {
 
 function Home() {
   const auth = useAuth();
+  const navigate = useNavigate()
   const q = Route.useSearch();
 
   const {
@@ -68,6 +69,18 @@ function Home() {
     <div className="p-8">
       <nav>
         <span>{auth.user?.username}</span>
+
+        <a
+          href="#"
+          onClick={(event) => {
+            event.preventDefault();
+
+            auth.logout();
+            navigate({ to: "/login" });
+          }}
+        >
+          Logout
+        </a>
       </nav>
 
       <h1 className="text-4xl font-bold">FastAPI Integration</h1>
