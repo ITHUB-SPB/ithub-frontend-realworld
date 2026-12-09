@@ -14,7 +14,7 @@ function Login() {
     resolver: zodResolver(types.LoginUser),
   });
 
-  const { setAccessToken } = Route.useRouteContext();
+  const { auth } = Route.useRouteContext();
   const navigate = Route.useNavigate();
 
   const { error, isPending, mutate } = useMutation<
@@ -24,7 +24,7 @@ function Login() {
   >({
     mutationFn: apiClient.auth.login,
     onSuccess: (result) => {
-      setAccessToken(result.user.token);
+      auth.login(result.user);
       navigate({ to: "/" });
     },
   });
@@ -44,13 +44,13 @@ function Login() {
     <form
       method="post"
       onSubmit={handleSubmit((data) => {
-        console.log(data)
+        console.log(data);
         mutate({
           email: data.email,
           password: data.password,
-        })
-      })}>
-
+        });
+      })}
+    >
       {error ? <p>Ошибка: {error.detail?.at(0)?.msg}</p> : null}
 
       <input type="email" placeholder="Почта" {...register("email")} />
@@ -60,6 +60,6 @@ function Login() {
       <p>{formState.errors.password?.message ?? ""}</p>
 
       <button type="submit">Войти</button>
-    </form >
+    </form>
   );
 }

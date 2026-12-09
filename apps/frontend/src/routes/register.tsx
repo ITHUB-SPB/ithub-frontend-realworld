@@ -15,7 +15,7 @@ function Register() {
     resolver: zodResolver(types.NewUser),
   });
 
-  const { setAccessToken } = Route.useRouteContext();
+  const { auth } = Route.useRouteContext();
   const navigate = Route.useNavigate();
 
   const { error, isPending, mutate } = useMutation<
@@ -25,7 +25,7 @@ function Register() {
   >({
     mutationFn: apiClient.auth.register,
     onSuccess: (result) => {
-      setAccessToken(result.user.token);
+      auth.login(result.user);
       navigate({ to: "/" });
     },
   });
@@ -49,7 +49,7 @@ function Register() {
           username: data.username,
           email: data.email,
           password: data.password,
-        })
+        });
       })}
     >
       {error ? <p>Ошибка: {error.detail?.at(0)?.msg}</p> : null}

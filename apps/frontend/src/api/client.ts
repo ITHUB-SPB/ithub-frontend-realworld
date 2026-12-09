@@ -26,22 +26,13 @@ const allArticlesFn = async () => {
   });
 };
 
-const getMeFn = async ({
-  accessToken,
-}: {
-  accessToken: string | null;
-}): Promise<GetMeResultData> => {
-  const headers = {
-    "Content-Type": "application/json",
-  } as const;
-
-  if (accessToken) {
-    Object.assign(headers, { Authorization: `Bearer ${accessToken}` });
-  }
-
-  return fetcher<GetMeResultData>({
-    path: "/auth/me",
-    headers,
+const getMeFn = async ({ accessToken }: { accessToken: string }): Promise<types.UserResponse> => {
+  return fetcher<types.UserResponse>({
+    path: "/user",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${accessToken}`,
+    },
     method: "get",
   });
 };
@@ -59,10 +50,7 @@ const registerFn = async ({ email, username, password }: types.NewUser) => {
   });
 };
 
-const loginFn = async ({
-  email,
-  password,
-}: types.LoginUser) => {
+const loginFn = async ({ email, password }: types.LoginUser) => {
   const result = await fetcher<types.UserResponse>({
     path: "/users/login",
     method: "post",
