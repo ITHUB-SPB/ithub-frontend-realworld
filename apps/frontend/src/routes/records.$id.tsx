@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 
 type Record = {
   id: string;
@@ -9,6 +9,13 @@ type Record = {
 
 export const Route = createFileRoute("/records/$id")({
   component: RecordDetails,
+  beforeLoad: async ({ context }) => {
+    const user = await context.auth.ensureUser();
+
+    if (!user) {
+      throw redirect({ to: "/login" });
+    }
+  },
 });
 
 function RecordDetails() {

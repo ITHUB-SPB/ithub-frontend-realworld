@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect, Link } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -8,6 +8,13 @@ import * as types from "@repo/contract";
 
 export const Route = createFileRoute("/register")({
   component: Register,
+  beforeLoad: async ({ context }) => {
+    const user = await context.auth.ensureUser();
+
+    if (user) {
+      throw redirect({ to: "/" });
+    }
+  },
 });
 
 function Register() {
@@ -64,6 +71,10 @@ function Register() {
       <p>{formState.errors.email?.message ?? ""}</p>
 
       <button type="submit">Зарегистрироваться</button>
+
+      <p>
+        <Link to="/login">Уже есть аккаунт</Link>
+      </p>
     </form>
   );
 }

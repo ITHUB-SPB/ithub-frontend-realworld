@@ -1,12 +1,20 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect, Link } from "@tanstack/react-router";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import apiClient from "#/api/client";
 import { useMutation } from "@tanstack/react-query";
+
+import apiClient from "#/api/client";
 import * as types from "@repo/contract";
 
 export const Route = createFileRoute("/login")({
   component: Login,
+  beforeLoad: async ({ context }) => {
+    const user = await context.auth.ensureUser();
+
+    if (user) {
+      throw redirect({ to: "/" });
+    }
+  },
 });
 
 function Login() {
@@ -60,6 +68,10 @@ function Login() {
       <p>{formState.errors.password?.message ?? ""}</p>
 
       <button type="submit">Войти</button>
+
+      <p>
+        <Link to="/register">Еще не зарегистрирован</Link>
+      </p>
     </form>
   );
 }

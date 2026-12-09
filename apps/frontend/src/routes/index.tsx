@@ -1,5 +1,5 @@
 import { forwardRef } from "react";
-import { createFileRoute, createLink, type LinkComponent } from "@tanstack/react-router";
+import { createFileRoute, createLink, redirect, type LinkComponent } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 
 import apiClient from "#/api/client";
@@ -8,6 +8,13 @@ import * as types from "@repo/contract";
 
 export const Route = createFileRoute("/")({
   component: Home,
+  beforeLoad: async ({ context }) => {
+    const user = await context.auth.ensureUser();
+
+    if (!user) {
+      throw redirect({ to: "/login" });
+    }
+  },
 });
 
 interface BaseRecordLinkProps extends React.TableHTMLAttributes<HTMLTableRowElement> {}
@@ -59,6 +66,8 @@ function Home() {
   return (
     <div className="p-8">
       <nav>
+        {/* TODO - known bug: auth can be isLoading = true, so we sometimes cannot receive username */}
+        {/* i think we can fix that with useMemo and query cache in auth.tsx */}
         <span>{auth.user?.username}</span>
       </nav>
 

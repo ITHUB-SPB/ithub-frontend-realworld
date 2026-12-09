@@ -16,6 +16,7 @@ export type AuthState = {
   isLoading: boolean;
   login: (user: User) => void;
   logout: () => void;
+  ensureUser: () => Promise<User | null>;
 };
 
 type AuthProviderProps = {
@@ -26,7 +27,7 @@ const AuthContext = createContext<AuthState | null>(null);
 
 export function AuthProvider({ children }: AuthProviderProps) {
   const queryClient = useQueryClient();
-  
+
   const [accessToken, setAccessToken] = useState<string | null>(() =>
     localStorage.getItem(storageKey),
   );
@@ -54,6 +55,20 @@ export function AuthProvider({ children }: AuthProviderProps) {
     });
   };
 
+  const ensureUser = async (): Promise<User | null> => {
+    if (!accessToken) {
+      return null;
+    }
+
+    const result = await queryClient.query({
+      queryKey: [...authQueryKey, accessToken],
+      queryFn: () => apiClient.auth.me({ accessToken }),
+      staleTime: "static",
+    });
+
+    return result.user;
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -62,6 +77,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         isLoading: Boolean(accessToken) && isLoading,
         login,
         logout,
+        ensureUser,
       }}
     >
       {children}
