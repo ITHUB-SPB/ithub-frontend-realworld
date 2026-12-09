@@ -3,6 +3,7 @@ import { createFileRoute, createLink, redirect, type LinkComponent } from "@tans
 import { useQuery } from "@tanstack/react-query";
 
 import apiClient from "#/api/client";
+import { useAuth } from "#/auth";
 
 import * as types from "@repo/contract";
 
@@ -31,7 +32,7 @@ const RecordLink: LinkComponent<typeof BaseRecordLink> = (props) => {
 };
 
 function Home() {
-  const { auth } = Route.useRouteContext();
+  const auth = useAuth();
   const q = Route.useSearch();
 
   const {
@@ -66,8 +67,6 @@ function Home() {
   return (
     <div className="p-8">
       <nav>
-        {/* TODO - known bug: auth can be isLoading = true, so we sometimes cannot receive username */}
-        {/* i think we can fix that with useMemo and query cache in auth.tsx */}
         <span>{auth.user?.username}</span>
       </nav>
 
