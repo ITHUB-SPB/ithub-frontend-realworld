@@ -1,4 +1,3 @@
-import type { SubmitEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
@@ -14,7 +13,7 @@ export const Route = createFileRoute("/register")({
 function Register() {
   const { register, formState, handleSubmit } = useForm({
     resolver: zodResolver(types.NewUser),
-  });
+  }); 
   const { setAccessToken } = Route.useRouteContext();
   const navigate = Route.useNavigate();
 

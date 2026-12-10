@@ -6,10 +6,12 @@ import { TanStackDevtools } from "@tanstack/react-devtools";
 import "../styles.css";
 import picoCss from "../styles/pico.classless.css?url";
 
+import type { User } from "@repo/contract";
+
 type UserContext = {
   accessToken: string | null;
   setAccessToken: (token: string | null) => void;
-  username: string | null;
+  user: User | null;
 };
 
 export const Route = createRootRouteWithContext<UserContext>()({

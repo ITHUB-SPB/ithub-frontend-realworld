@@ -1,6 +1,6 @@
 import fetcher from "./fetcher";
-import type { ArticlesAll, LoginResultData, GetMeResultData } from "#/types";
-import * as types from '@repo/contract'
+import type { ArticlesAll, LoginResultData } from "#/types";
+import * as types from "@repo/contract";
 
 const allArticlesFn = async () => {
   const headers = {
@@ -14,9 +14,7 @@ const allArticlesFn = async () => {
   });
 };
 
-const registerFn = async ({
-  email, username, password
-}: types.NewUser) => {
+const registerFn = async ({ email, username, password }: types.NewUser) => {
   const headers = {
     "Content-Type": "application/json",
   } as const;
@@ -25,7 +23,7 @@ const registerFn = async ({
     path: "/users",
     headers,
     body: JSON.stringify({
-      user: { email, username, password }
+      user: { email, username, password },
     }),
     method: "post",
   });
@@ -35,7 +33,7 @@ const getMeFn = async ({
   accessToken,
 }: {
   accessToken: string | null;
-}): Promise<GetMeResultData> => {
+}): Promise<types.UserResponse> => {
   const headers = {
     "Content-Type": "application/json",
   } as const;
@@ -44,36 +42,27 @@ const getMeFn = async ({
     Object.assign(headers, { Authorization: `Bearer ${accessToken}` });
   }
 
-  return fetcher<GetMeResultData>({
-    path: "/auth/me",
+  return fetcher<types.UserResponse>({
+    path: "/user",
     headers,
     method: "get",
   });
 };
 
 const loginFn = async ({
-  username,
+  email,
   password,
-}: {
-  username: string;
-  password: string;
-}): Promise<LoginResultData> => {
-  const result = await fetcher<LoginResultData>({
-    path: "/auth/login",
+}: types.LoginUser): Promise<types.UserResponse> => {
+  const result = await fetcher<types.UserResponse>({
+    path: "/users/login",
     method: "post",
     headers: {
-      "Content-Type": "application/x-www-form-urlencoded",
+      "Content-Type": "application/json",
     },
-    body: new URLSearchParams({
-      username,
-      password,
+    body: JSON.stringify({
+      user: { email, password },
     }),
   });
-
-  if (!result.data.access_token) {
-    throw new Error("No access token provided");
-  }
-
   return result;
 };
 
