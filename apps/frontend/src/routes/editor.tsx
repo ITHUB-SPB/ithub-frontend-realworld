@@ -63,6 +63,10 @@ function Editor() {
     });
   };
 
+  if (tagsError) {
+    return <div>{tagsError.message}</div>;
+  }
+
   return (
     <div className="p-8">
       <h1>Новая статья</h1>

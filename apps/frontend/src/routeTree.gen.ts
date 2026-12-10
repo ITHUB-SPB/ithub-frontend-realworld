@@ -15,7 +15,6 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as ArticleSlugRouteImport } from './routes/article.$slug'
 import { Route as ProfileUsernameRouteImport } from './routes/profile.$username'
-import { Route as RecordsIdRouteImport } from './routes/records.$id'
 import { Route as ProfileUsernameFavoritesRouteImport } from './routes/profile.$username_.favorites'
 
 const IndexRoute = IndexRouteImport.update({
@@ -48,11 +47,6 @@ const ProfileUsernameRoute = ProfileUsernameRouteImport.update({
   path: '/profile/$username',
   getParentRoute: () => rootRouteImport,
 } as any)
-const RecordsIdRoute = RecordsIdRouteImport.update({
-  id: '/records/$id',
-  path: '/records/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ProfileUsernameFavoritesRoute =
   ProfileUsernameFavoritesRouteImport.update({
     id: '/profile/$username_/favorites',
@@ -67,7 +61,6 @@ export interface FileRoutesByFullPath {
   '/register': typeof RegisterRoute
   '/article/$slug': typeof ArticleSlugRoute
   '/profile/$username': typeof ProfileUsernameRoute
-  '/records/$id': typeof RecordsIdRoute
   '/profile/$username/favorites': typeof ProfileUsernameFavoritesRoute
 }
 export interface FileRoutesByTo {
@@ -77,7 +70,6 @@ export interface FileRoutesByTo {
   '/register': typeof RegisterRoute
   '/article/$slug': typeof ArticleSlugRoute
   '/profile/$username': typeof ProfileUsernameRoute
-  '/records/$id': typeof RecordsIdRoute
   '/profile/$username/favorites': typeof ProfileUsernameFavoritesRoute
 }
 export interface FileRoutesById {
@@ -88,7 +80,6 @@ export interface FileRoutesById {
   '/register': typeof RegisterRoute
   '/article/$slug': typeof ArticleSlugRoute
   '/profile/$username': typeof ProfileUsernameRoute
-  '/records/$id': typeof RecordsIdRoute
   '/profile/$username_/favorites': typeof ProfileUsernameFavoritesRoute
 }
 export interface FileRouteTypes {
@@ -100,7 +91,6 @@ export interface FileRouteTypes {
     | '/register'
     | '/article/$slug'
     | '/profile/$username'
-    | '/records/$id'
     | '/profile/$username/favorites'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -110,7 +100,6 @@ export interface FileRouteTypes {
     | '/register'
     | '/article/$slug'
     | '/profile/$username'
-    | '/records/$id'
     | '/profile/$username/favorites'
   id:
     | '__root__'
@@ -120,7 +109,6 @@ export interface FileRouteTypes {
     | '/register'
     | '/article/$slug'
     | '/profile/$username'
-    | '/records/$id'
     | '/profile/$username_/favorites'
   fileRoutesById: FileRoutesById
 }
@@ -131,7 +119,6 @@ export interface RootRouteChildren {
   RegisterRoute: typeof RegisterRoute
   ArticleSlugRoute: typeof ArticleSlugRoute
   ProfileUsernameRoute: typeof ProfileUsernameRoute
-  RecordsIdRoute: typeof RecordsIdRoute
   ProfileUsernameFavoritesRoute: typeof ProfileUsernameFavoritesRoute
 }
 
@@ -179,13 +166,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProfileUsernameRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/records/$id': {
-      id: '/records/$id'
-      path: '/records/$id'
-      fullPath: '/records/$id'
-      preLoaderRoute: typeof RecordsIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/profile/$username_/favorites': {
       id: '/profile/$username_/favorites'
       path: '/profile/$username/favorites'
@@ -203,7 +183,6 @@ const rootRouteChildren: RootRouteChildren = {
   RegisterRoute: RegisterRoute,
   ArticleSlugRoute: ArticleSlugRoute,
   ProfileUsernameRoute: ProfileUsernameRoute,
-  RecordsIdRoute: RecordsIdRoute,
   ProfileUsernameFavoritesRoute: ProfileUsernameFavoritesRoute,
 }
 export const routeTree = rootRouteImport
