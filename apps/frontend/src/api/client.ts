@@ -160,6 +160,43 @@ const getUserProfileFn = async ({ username }: { username: string }) => {
   return result;
 };
 
+const getMyProfileFn = async ({ accessToken }: { accessToken: string }) => {
+  const result = await fetcher<types.UserResponse>({
+    path: "/user",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${accessToken}`,
+    },
+    method: "get",
+  });
+
+  if (!result.user) {
+    throw new Error("No user received");
+  }
+
+  return result;
+};
+
+const profileUpdateFn = async ({ username, email, bio, image, token }: types.User) => {
+  const result = await fetcher<types.UserResponse>({
+    path: "/user",
+    method: "put",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({
+      user: { username, email, bio, image },
+    }),
+  });
+
+  if (!result.user) {
+    throw new Error("Not found");
+  }
+
+  return result;
+};
+
 export default {
   tags: {
     all: allTagsFn,
@@ -179,5 +216,7 @@ export default {
   },
   profile: {
     user: getUserProfileFn,
+    me: getMyProfileFn,
+    update: profileUpdateFn,
   },
 };
