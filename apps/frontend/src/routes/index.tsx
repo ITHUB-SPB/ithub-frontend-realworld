@@ -1,4 +1,4 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 
 import apiClient from "#/api/client";
@@ -34,7 +34,10 @@ function Home() {
   return (
     <div className="p-8">
       <nav>
-        <span>{user?.username}</span>
+        <Link to="/">Home</Link>{" "}
+        <Link to="/editor">New Article</Link>{" "}
+        <Link to="/settings">Settings</Link>{" "}
+        {user ? <Link to="/profile/$username" params={{ username: user.username }}>{user.username}</Link> : <Link to="/login">Sign in</Link>}
       </nav>
 
       <h1 className="text-4xl font-bold">FastAPI Integration</h1>

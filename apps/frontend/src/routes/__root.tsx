@@ -12,6 +12,7 @@ type UserContext = {
   accessToken: string | null;
   setAccessToken: (token: string | null) => void;
   user: User | null;
+  setUser: (user: User | null) => void;
 };
 
 export const Route = createRootRouteWithContext<UserContext>()({

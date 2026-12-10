@@ -13,7 +13,7 @@
     "build": "vite build"
   },
   "dependencies": {
-    "@hookform/resolvers": "^7.0.12",
+    "@hookform/resolvers": "^7.0.13",
     "@repo/contract": "^0.0.0",
     "@tanstack/react-devtools": "0.10.13",
     "@tanstack/react-query": "^5.108.6",
