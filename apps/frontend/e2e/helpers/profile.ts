@@ -1,4 +1,4 @@
-import { Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { BROWSER_API } from "./config";
 
 export async function followUser(page: Page, username: string) {

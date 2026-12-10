@@ -1,4 +1,4 @@
-import { test, expect, Page, Route } from "@playwright/test";
+import { test, expect, type Page, type Route } from "@playwright/test";
 import { BROWSER_API } from "./helpers/config";
 
 test.beforeEach(({}, testInfo) => {

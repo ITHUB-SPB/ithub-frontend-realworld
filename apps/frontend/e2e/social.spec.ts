@@ -2,7 +2,6 @@ import { test, expect } from "@playwright/test";
 import { register, generateUniqueUser } from "./helpers/auth";
 import { createArticle, generateUniqueArticle } from "./helpers/articles";
 import { followUser, unfollowUser } from "./helpers/profile";
-import { registerUserViaAPI, createArticleViaAPI } from "./helpers/api";
 import { createUserInIsolation } from "./helpers/setup";
 import { EXTERNAL_API } from "./helpers/config";
 
@@ -19,7 +18,7 @@ test.describe("Social Features", () => {
     await new Promise((resolve) => setTimeout(resolve, 500));
   });
 
-  test("should follow and unfollow a user", async ({ page, request, browser }) => {
+  test("should follow and unfollow a user", async ({ page, browser }) => {
     // Register our test user
     const user = generateUniqueUser();
     await register(page, user.username, user.email, user.password);
@@ -61,7 +60,7 @@ test.describe("Social Features", () => {
     await expect(page.locator('button:has-text("Follow")')).not.toBeVisible();
   });
 
-  test("should view other user profile", async ({ page, request, browser }) => {
+  test("should view other user profile", async ({ page, browser }) => {
     // Register our test user
     const user = generateUniqueUser();
     await register(page, user.username, user.email, user.password);
@@ -125,8 +124,6 @@ test.describe("Social Features", () => {
     await page.waitForSelector(".article-preview", { timeout: 10000 });
 
     // Get the title of the first article in the feed
-    const firstArticleTitle = await page.locator(".article-preview h1").first().textContent();
-
     // Click on first article to go to its detail page
     await page.click(".article-preview h1:first-child");
     await page.waitForURL(/\/article\/.+/, { timeout: 10000 });
@@ -154,7 +151,7 @@ test.describe("Social Features", () => {
     await expect(page.locator(".article-preview").first()).toBeVisible({ timeout: 3000 });
   });
 
-  test("should display followed users articles in feed", async ({ page, request, browser }) => {
+  test("should display followed users articles in feed", async ({ page, browser }) => {
     // Register our test user
     const user = generateUniqueUser();
     await register(page, user.username, user.email, user.password);

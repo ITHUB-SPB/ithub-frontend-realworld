@@ -1,4 +1,4 @@
-import { APIRequestContext } from "@playwright/test";
+import type { APIRequestContext } from "@playwright/test";
 import { API_BASE } from "./config";
 
 export interface UserCredentials {

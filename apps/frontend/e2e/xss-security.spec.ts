@@ -1,4 +1,4 @@
-import { test, expect, Page } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 import { generateUniqueUser, login } from "./helpers/auth";
 import { registerUserViaAPI, updateUserViaAPI, createArticleViaAPI } from "./helpers/api";
 import { BROWSER_API, EXTERNAL_API } from "./helpers/config";

@@ -1,4 +1,4 @@
-import { Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
 
 export async function register(page: Page, username: string, email: string, password: string) {
   await page.goto("/register", { waitUntil: "load" });

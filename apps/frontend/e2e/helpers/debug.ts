@@ -1,4 +1,4 @@
-import { Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
 
 /**
  * Debug interface helpers for e2e tests.
@@ -27,6 +27,16 @@ export interface User {
   bio: string | null;
   image: string | null;
   token: string;
+}
+
+declare global {
+  interface Window {
+    __conduit_debug__?: {
+      getToken: () => string | null;
+      getAuthState: () => AuthState;
+      getCurrentUser: () => User | null;
+    };
+  }
 }
 
 /**

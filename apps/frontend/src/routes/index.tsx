@@ -3,9 +3,8 @@ import { createFileRoute, createLink, redirect, type LinkComponent } from "@tans
 import { useQuery } from "@tanstack/react-query";
 
 import apiClient from "#/api/client";
-// import useQuery from "#/hooks/use-query";
 
-import * as types from "#/types";
+import * as types from "@repo/contract";
 
 export const Route = createFileRoute("/")({
   // beforeLoad: async ({ context }) => {
@@ -23,15 +22,13 @@ export const Route = createFileRoute("/")({
   //     }
   //   }
   // },
-  validateSearch: (search: Record<string, unknown>): types.UserSearch => ({
-    username: (search?.username as string) || undefined,
-  }),
+  // validateSearch: (search: Record<string, unknown>): types.UserSearch => ({
+  //   username: (search?.username as string) || undefined,
+  // }),
   component: Home,
 });
 
-// TODO: добавлять фильтрацию в адрес
-
-interface BaseRecordLinkProps extends React.TableHTMLAttributes<HTMLTableRowElement> {}
+interface BaseRecordLinkProps extends React.TableHTMLAttributes<HTMLTableRowElement> { }
 
 const BaseRecordLink = forwardRef<HTMLTableRowElement, BaseRecordLinkProps>((props, ref) => {
   return <tr ref={ref} {...props}></tr>;
@@ -45,32 +42,13 @@ const RecordLink: LinkComponent<typeof BaseRecordLink> = (props) => {
 };
 
 function Home() {
-  const { accessToken, username } = Route.useRouteContext();
-  const q = Route.useSearch();
+  const { user } = Route.useRouteContext();
+  // const q = Route.useSearch();
 
-  // const {
-  //   data: records,
-  //   isLoading,
-  //   error,
-  // } = useQuery<types.RecordItem[], types.RecordQueryParams>({
-  //   initialData: [],
-  //   queryFn: apiClient.records.all,
-  //   queryParams: {
-  //     accessToken,
-  //     authorId: username,
-  //   },
-  // });
-const { data, isPending, error } = useQuery<types.ArticleItem[]>({
-   queryFn: apiClient.articles.all,
-   queryKey: ['articles', 'all'],
-});
- 
-
-// const [search, setSearch] = useState<string | null>(q.username ?? null)
-
-  // useEffect(() => {
-  //   loadRecords()
-  // }, [search])
+  const { data, error, isPending } = useQuery<types.MultipleArticlesResponse>({
+    queryFn: apiClient.articles.all,
+    queryKey: ['article', 'all'] // TODO: не забыть об изменяемых параметрах типа фильтров и пагинаций
+  })
 
   if (error) {
     return (
@@ -84,7 +62,7 @@ const { data, isPending, error } = useQuery<types.ArticleItem[]>({
   return (
     <div className="p-8">
       <nav>
-        <span>{username}</span>
+        <span>{user?.username}</span>
       </nav>
 
       <h1 className="text-4xl font-bold">FastAPI Integration</h1>
@@ -117,12 +95,12 @@ const { data, isPending, error } = useQuery<types.ArticleItem[]>({
                 <td colSpan={3}>Записей пока нет</td>
               </tr>
             ) : (
-              data.articles.map(({ slug, title }: types.ArticleItem) => (
+              data.articles.map(({ slug, title }) => (
                 // <RecordLink to="/records/$id" params={{ id }} key={id}>
-                  <>
-                    <td>№ {slug}</td>
-                    <td>{title}</td>
-                  </>
+                <tr>
+                  <td>{slug}</td>
+                  <td>{title}</td>
+                </tr>
                 // </RecordLink>
               ))
             )}

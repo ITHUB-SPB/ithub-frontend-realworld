@@ -1,6 +1,6 @@
-import { Page, Browser, APIRequestContext } from "@playwright/test";
+import type { Page, Browser, APIRequestContext } from "@playwright/test";
 import { register, generateUniqueUser } from "./auth";
-import { registerUserViaAPI, createManyArticles as createManyArticlesViaAPI } from "./api";
+import { createManyArticles as createManyArticlesViaAPI } from "./api";
 import { EXTERNAL_API } from "./config";
 
 export interface UserCredentials {

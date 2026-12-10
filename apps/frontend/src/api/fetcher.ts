@@ -19,37 +19,35 @@ type FetcherOptions = {
 
 export default async <ResultType = void>({
   path,
-  headers,
+  headers = { },
   method,
   body,
   searchParams = {},
 }: FetcherOptions): Promise<ResultType> => {
-  try {
-    const url = new URL(`${path}`, baseUrl);
-
-    for (const [param, value] of Object.entries(searchParams)) {
-      url.searchParams.append(param, String(value));
-    }
-
-    const requestInit = {
-      credentials: "include",
-      method,
-      headers,
-    } as RequestInit;
-
-    if (body) {
-      Object.assign(requestInit, { body });
-    }
-
-    const response = await fetch(url.toString(), requestInit);
-
-    if (!response.ok) {
-      throw new Error("Сетевая ошибка");
-    }
-
-    return await response.json();
-  } catch (error) {
-    console.error(error);
-    throw error;
+  const url = new URL(`/api${path}`, baseUrl);
+  for (const [param, value] of Object.entries(searchParams)) {
+    url.searchParams.append(param, String(value));
   }
+
+  const headersMerged = {
+    "Content-Type": "application/json",
+    ...headers,
+  }
+
+  const response = await fetch(url, {
+    credentials: "include",
+    method,
+    headers: headersMerged,
+    body,
+  });
+
+  if (!response.ok) {
+    throw new Error(`Ошибка запроса: ${response.status} ${response.statusText}`);
+  }
+
+  if (response.status === 204) {
+    return undefined as ResultType;
+  }
+
+  return (await response.json()) as ResultType;
 };

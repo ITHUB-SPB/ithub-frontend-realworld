@@ -1,4 +1,4 @@
-import { Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
 
 export async function addComment(page: Page, commentText: string) {
   // Assumes we're on an article page - wait for comment form to be ready
