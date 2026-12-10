@@ -95,6 +95,24 @@ const getUserProfileFn = async ({ username }: { username: string }) => {
   return result;
 };
 
+type CreateArticleParams = types.NewArticle & {
+  accessToken: string;
+};
+
+const createArticleFn = async ({ title, description, body, tagList, accessToken }: CreateArticleParams) => {
+  const result = await fetcher<types.Article>({
+    path: "/articles",
+    method: "post",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${ accessToken }`,
+    },
+    body: JSON.stringify({ article: { title, description, body, tagList } })
+  })
+
+  return result
+}
+
 export default {
   tags: {
     all: allTagsFn,
@@ -102,6 +120,9 @@ export default {
   articles: {
     all: allArticlesFn,
     favorited: favoritedArticlesFn,
+    create: createArticleFn,
+    update: null,
+    delete: null,
   },
   records: {
     create: null,

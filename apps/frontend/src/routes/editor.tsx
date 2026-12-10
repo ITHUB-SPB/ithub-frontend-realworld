@@ -1,0 +1,104 @@
+import { createFileRoute, redirect } from "@tanstack/react-router";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation, useQuery } from "@tanstack/react-query";
+
+import apiClient from "#/api/client";
+import { useAuth } from "#/auth";
+
+import * as types from "@repo/contract";
+
+export const Route = createFileRoute("/editor")({
+  component: Editor,
+  beforeLoad: async ({ context }) => {
+    const user = await context.auth.ensureUser();
+
+    if (!user) {
+      throw redirect({ to: "/login" });
+    }
+  },
+});
+
+function Editor() {
+  const auth = useAuth();
+
+  const { register, formState, handleSubmit } = useForm({
+    resolver: zodResolver(types.NewArticle),
+    defaultValues: {
+      tagList: [],
+    },
+  });
+
+  const {
+    data: tagsData,
+    isPending: tagsPending,
+    error: tagsError,
+  } = useQuery<types.TagsResponse>({
+    queryFn: apiClient.tags.all,
+    queryKey: ["tag", "all"],
+  });
+
+  type CreateArticleInput = types.NewArticle & { accessToken: string };
+
+  const { error, isPending, mutate } = useMutation<
+    types.Article,
+    types.HTTPValidationError,
+    CreateArticleInput
+  >({
+    mutationFn: apiClient.articles.create,
+    onSuccess: (result) => {
+      console.log(result);
+    },
+  });
+
+  const onSubmit = (data: types.NewArticle) => {
+    mutate({
+      title: data.title,
+      description: data.description,
+      body: data.body,
+      tagList: data.tagList,
+      accessToken: auth.user!.token!,
+    });
+  };
+
+  return (
+    <div className="p-8">
+      <h1>Новая статья</h1>
+
+      {isPending ? (
+        <p>Создание статьи...</p>
+      ) : (
+        <form method="post" onSubmit={handleSubmit(onSubmit)}>
+          {error ? <p>Ошибка: {error.detail?.at(0)?.msg}</p> : null}
+
+          <input type="text" placeholder="Название" {...register("title")} />
+          <p>{formState.errors.title?.message ?? ""}</p>
+
+          <input type="text" placeholder="Краткое описание" {...register("description")} />
+          <p>{formState.errors.description?.message ?? ""}</p>
+
+          <textarea rows={8} placeholder="Текст статьи" {...register("body")} />
+          <p>{formState.errors.body?.message ?? ""}</p>
+
+          <label>
+            Теги (Удерживайте Ctrl для выбора нескольких):
+            {tagsPending ? (
+              <p>Загрузка тегов...</p>
+            ) : (
+              <select multiple size={6} {...register("tagList")}>
+                {tagsData?.tags?.map((tag) => (
+                  <option key={tag} value={tag}>
+                    {tag}
+                  </option>
+                ))}
+              </select>
+            )}
+          </label>
+          <p>{formState.errors.tagList?.message ?? ""}</p>
+
+          <button type="submit">Опубликовать статью</button>
+        </form>
+      )}
+    </div>
+  );
+}
