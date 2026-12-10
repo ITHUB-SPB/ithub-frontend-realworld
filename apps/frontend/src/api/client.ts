@@ -38,6 +38,22 @@ const favoritedArticlesFn = async ({ username }: { username: string }) => {
   });
 };
 
+const singleArticle = async ({ slug }: { slug: string }) => {
+  const result = await fetcher<types.SingleArticleResponse>({
+    path: `/articles/${slug}`,
+    headers: {
+      "Content-Type": "application/json",
+    },
+    method: "get",
+  });
+
+  if (!result.article) {
+    throw new Error("Not found");
+  }
+
+  return result;
+};
+
 const getMeFn = async ({ accessToken }: { accessToken: string }): Promise<types.UserResponse> => {
   return fetcher<types.UserResponse>({
     path: "/user",
@@ -123,6 +139,7 @@ export default {
     create: createArticleFn,
     update: null,
     delete: null,
+    single: singleArticle,
   },
   records: {
     create: null,
