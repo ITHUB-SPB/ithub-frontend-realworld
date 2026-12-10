@@ -1,5 +1,4 @@
 import fetcher from "./fetcher";
-import type { LoginResultData, GetMeResultData } from "#/types";
 import * as types from "@repo/contract";
 
 const allTagsFn = async () => {
@@ -23,6 +22,19 @@ const allArticlesFn = async () => {
     path: "/articles",
     headers,
     method: "get",
+  });
+};
+
+const favoritedArticlesFn = async ({ username }: { username: string }) => {
+  return fetcher<types.MultipleArticlesResponse>({
+    path: "/articles",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    method: "get",
+    searchParams: {
+      favorited: username,
+    },
   });
 };
 
@@ -67,12 +79,29 @@ const loginFn = async ({ email, password }: types.LoginUser) => {
   return result;
 };
 
+const getUserProfileFn = async ({ username }: { username: string }) => {
+  const result = await fetcher<types.ProfileResponse>({
+    path: `/profiles/${username}`,
+    headers: {
+      "Content-Type": "application/json",
+    },
+    method: "get",
+  });
+
+  if (!result.profile) {
+    throw new Error("No profile received");
+  }
+
+  return result;
+};
+
 export default {
   tags: {
     all: allTagsFn,
   },
   articles: {
     all: allArticlesFn,
+    favorited: favoritedArticlesFn,
   },
   records: {
     create: null,
@@ -82,5 +111,8 @@ export default {
     login: loginFn,
     register: registerFn,
     me: getMeFn,
+  },
+  profile: {
+    user: getUserProfileFn,
   },
 };
