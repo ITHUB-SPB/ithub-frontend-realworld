@@ -67,16 +67,72 @@ const loginFn = async ({
   });
 };
 
+const authHeaders = (
+  accessToken: string | null,
+): { Authorization?: `Bearer ${string}` } =>
+  accessToken
+    ? { Authorization: `Bearer ${accessToken}` as `Bearer ${string}` }
+    : {};
+
+const createArticleFn = async ({
+  article,
+  accessToken,
+}: {
+  article: types.NewArticle;
+  accessToken: string;
+}) => {
+  return fetcher<types.SingleArticleResponse>({
+    path: "/articles",
+    method: "post",
+    headers: authHeaders(accessToken),
+    body: JSON.stringify({ article }),
+  });
+};
+
+const updateCurrentUserFn = async ({
+  user,
+  accessToken,
+}: {
+  user: types.UpdateUser;
+  accessToken: string;
+}) => {
+  return fetcher<types.UserResponse>({
+    path: "/user",
+    method: "put",
+    headers: authHeaders(accessToken),
+    body: JSON.stringify({ user }),
+  });
+};
+
+const getProfileFn = async ({
+  username,
+  accessToken,
+}: {
+  username: string;
+  accessToken: string | null;
+}) => {
+  return fetcher<types.ProfileResponse>({
+    path: `/profiles/${username}` as `/${string}`,
+    method: "get",
+    headers: authHeaders(accessToken),
+  });
+};
+
 export default {
   tags: {
     all: allTagsFn,
   },
   articles: {
     all: allArticlesFn,
+    create: createArticleFn,
   },
   auth: {
     login: loginFn,
     register: registerFn,
     me: getMeFn,
+    update: updateCurrentUserFn,
+  },
+  profiles: {
+    get: getProfileFn,
   },
 };
