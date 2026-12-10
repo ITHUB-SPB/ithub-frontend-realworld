@@ -19,7 +19,7 @@ type FetcherOptions = {
 
 export default async <ResultType = void>({
   path,
-  headers,
+  headers = {},
   method,
   body,
   searchParams = {},
@@ -32,10 +32,15 @@ export default async <ResultType = void>({
       url.searchParams.append(param, String(value));
     }
 
+    const headersMerged = {
+      "Content-Type": "application/json",
+      ...headers
+    }
+
     const requestInit = {
       credentials: "include",
       method,
-      headers,
+      headers: headersMerged,
     } as RequestInit;
 
     if (body) {
