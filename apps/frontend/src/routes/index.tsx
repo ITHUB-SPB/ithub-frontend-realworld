@@ -78,7 +78,7 @@ function Home() {
         <table>
           <thead>
             <tr>
-              <td>ID</td>
+              <td>АЙДИ</td>
               <td>Название</td>
             </tr>
           </thead>
