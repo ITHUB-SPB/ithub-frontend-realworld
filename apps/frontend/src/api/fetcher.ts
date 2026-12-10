@@ -19,9 +19,9 @@ type FetcherOptions = {
 
 export default async <ResultType = void>({
   path,
-  headers,
   method,
   body,
+  headers = {},
   searchParams = {},
 }: FetcherOptions): Promise<ResultType> => {
   try {
@@ -33,10 +33,15 @@ export default async <ResultType = void>({
       url.searchParams.append(param, String(value));
     }
 
+    const headersMerged = {
+      "Content-Type": "application/json",
+      ...headers
+    }
+
     const requestInit = {
       credentials: "include",
       method,
-      headers,
+      headers: headersMerged,
     } as RequestInit;
 
     if (body) {

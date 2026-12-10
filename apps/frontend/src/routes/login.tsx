@@ -29,23 +29,18 @@ function Login() {
     },
   });
 
-  const handleSubmit = (e: SubmitEvent) => {
-    e.preventDefault();
-    const formData = new FormData(e.target);
-    const username = formData.get("username") as string;
-    const password = formData.get("password") as string;
-
-    mutate({ password, username });
-  };
-
-  return isLoading ? (
+  return isPending ? (
     <p>Загрузка...</p>
   ) : (
-    <form method="post" onSubmit={handleSubmit}>
-      {error ? <p>Ошибка: {error.message}</p> : null}
+    <form method="post" onSubmit={handleSubmit(data => { mutate(data) })}>
+      {error ? <p>Ошибка {error.detail?.at(0)?.msg ?? ""}</p> : null}
 
-      <input type="text" name="username" placeholder="Логин" required />
-      <input type="password" name="password" placeholder="Пароль" required />
+      <input type="email" placeholder="Email" {...register('email')} />
+      <p>{formState.errors.email?.message ?? ""}</p>
+
+      <input type="password" placeholder="Пароль" {...register('password')}/>
+      <p>{formState.errors.password?.message ?? ""}</p>
+
       <button type="submit">Войти</button>
     </form>
   );

@@ -45,7 +45,7 @@ const Wrapper = () => {
       apiClient.auth
         .me({ accessToken })
         .then((data) => {
-          setUser(data);
+          setUser(data.user);
         })
         .catch((_: unknown) => {
           setAccessToken(null);

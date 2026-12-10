@@ -1,15 +1,10 @@
 import fetcher from "./fetcher";
-import type { ArticlesAll, LoginResultData, GetMeResultData } from "#/types";
 import * as types from '@repo/contract'
 
 const allArticlesFn = async () => {
-  const headers = {
-    "Content-Type": "application/json",
-  } as const;
-
-  return fetcher<ArticlesAll>({
+  return fetcher<types.MultipleArticlesResponse>({
     path: "/articles",
-    headers,
+    headers: {} as const,
     method: "get",
   });
 };
@@ -17,13 +12,9 @@ const allArticlesFn = async () => {
 const registerFn = async ({
   email, username, password
 }: types.NewUser) => {
-  const headers = {
-    "Content-Type": "application/json",
-  } as const;
-
   return fetcher<types.UserResponse>({
     path: "/users",
-    headers,
+    headers: {} as const,
     body: JSON.stringify({
       user: { email, username, password }
     }),
@@ -36,17 +27,9 @@ const getMeFn = async ({
 }: {
   accessToken: string | null;
 }): Promise<types.UserResponse> => {
-  const headers = {
-    "Content-Type": "application/json",
-  } as const;
-
-  if (accessToken) {
-    Object.assign(headers, { Authorization: `Bearer ${accessToken}` });
-  }
-
   return fetcher<types.UserResponse>({
     path: "/user",
-    headers,
+    headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
     method: "get",
   });
 };
@@ -58,9 +41,7 @@ const loginFn = async ({
   return fetcher<types.UserResponse>({
     path: "/users/login",
     method: "post",
-    headers: {
-      "Content-Type": "application/json",
-    },
+    headers: {} as const,
     body: JSON.stringify({
       user: { email, password }
     }),
