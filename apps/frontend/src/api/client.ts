@@ -9,6 +9,25 @@ const allArticlesFn = async () => {
   });
 };
 
+const editorFn = async ({
+  title,
+  description,
+  body,
+  tagList,
+  token,
+}: types.NewArticle & { token: string }) => {
+  return fetcher<types.NewArticleRequest>({
+    path: "/articles",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    } as const,
+    body: JSON.stringify({
+      article: { title, description, body, tagList },
+    }),
+    method: "post",
+  });
+};
+
 const registerFn = async ({ email, username, password }: types.NewUser) => {
   return fetcher<types.UserResponse>({
     path: "/users",
@@ -42,6 +61,7 @@ const loginFn = async ({
     headers: {} as const,
     body: JSON.stringify({
       user: { email, password },
+      user: { email, password },
     }),
   });
 };
@@ -64,6 +84,7 @@ export default {
   articles: {
     all: allArticlesFn,
   },
+  editor: editorFn,
   auth: {
     login: loginFn,
     register: registerFn,
@@ -73,3 +94,4 @@ export default {
     profile: getProfileFn,
   },
 };
+
