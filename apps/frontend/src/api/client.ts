@@ -116,7 +116,7 @@ type CreateArticleParams = types.NewArticle & {
 };
 
 const createArticleFn = async ({ title, description, body, tagList, accessToken }: CreateArticleParams) => {
-  const result = await fetcher<types.Article>({
+  const result = await fetcher<types.SingleArticleResponse>({
     path: "/articles",
     method: "post",
     headers: {

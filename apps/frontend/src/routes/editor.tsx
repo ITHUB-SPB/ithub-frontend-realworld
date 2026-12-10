@@ -21,6 +21,7 @@ export const Route = createFileRoute("/editor")({
 
 function Editor() {
   const auth = useAuth();
+  const navigate = Route.useNavigate();
 
   const { register, formState, handleSubmit } = useForm({
     resolver: zodResolver(types.NewArticle),
@@ -41,13 +42,14 @@ function Editor() {
   type CreateArticleInput = types.NewArticle & { accessToken: string };
 
   const { error, isPending, mutate } = useMutation<
-    types.Article,
+    types.SingleArticleResponse,
     types.HTTPValidationError,
     CreateArticleInput
   >({
     mutationFn: apiClient.articles.create,
     onSuccess: (result) => {
       console.log(result);
+      navigate({ to: "/article/$slug", params: { slug: result.article.slug } });
     },
   });
 
