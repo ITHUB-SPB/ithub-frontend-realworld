@@ -92,13 +92,15 @@ const updateArticleFn = async ({
 }: UpdateArticleParams) => {
   const result = await fetcher<types.SingleArticleResponse>({
     path: `/articles/${slug}`,
-    method: 'post',
+    method: "put",
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${accessToken}`,
     },
-    body: JSON.stringify({ article: { title, description, body } })
+    body: JSON.stringify({ article: { title, description, body } }),
   });
+
+  return result;
 };
 
 const getMeFn = async ({ accessToken }: { accessToken: string }): Promise<types.UserResponse> => {
