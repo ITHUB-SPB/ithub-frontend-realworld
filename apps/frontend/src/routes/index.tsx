@@ -1,4 +1,4 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 
 import apiClient from "#/api/client";
@@ -17,9 +17,17 @@ function Home() {
 
   const { data, error, isPending } = useQuery<types.MultipleArticlesResponse>({
     queryFn: apiClient.articles.all,
-    queryKey: ['article', 'all'] // TODO: не забыть об изменяемых параметрах типа фильтров и пагинаций
-  })
+    queryKey: ["article", "all"], // TODO: не забыть об изменяемых параметрах типа фильтров и пагинаций
+  });
 
+  const {
+    data: tagsData,
+    error: tagsError,
+    isPending: tagsIsPending,
+  } = useQuery<types.TagsResponse>({
+    queryFn: apiClient.tags.all,
+    queryKey: ["tag", "all"],
+  });
   // const [search, setSearch] = useState<string | null>(q.username ?? null)
 
   if (error) {
@@ -47,7 +55,20 @@ function Home() {
         value={search ?? ""}
         onChange={e => setSearch(e.target.value)}
       /> */}
-
+      
+        <h2>Tags</h2>
+        {tagsError ? (
+          <p>Ошибка: {tagsError.message}</p>
+        ) : tagsIsPending ? (
+          <p>Загрузка...</p>
+        ) : (
+          <ul>
+            {tagsData.tags.map((tag) => (
+              <li key={tag}>{tag}</li>
+            ))}
+          </ul>
+        )}
+      
       {isPending ? (
         <div className="p-8">
           <h1 className="text-4xl font-bold">FastAPI Integration</h1>
