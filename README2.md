@@ -74,3 +74,63 @@ const { data, isPending, isError } = useQuery({
 
 **Второй день**
 
+Мы создали страницы регистра и логина
+```
+const registerFn = async ({
+  email,
+  username,
+  password,
+}: types.NewUser) => {
+  const headers = {
+    "Content-Type": "application/json",
+  } as const;
+
+  return fetcher<types.UserResponse>({
+    path: "/auth",
+    headers,
+    body: JSON.stringify({
+      email,
+      username,
+      password,
+    }),
+    method: "post",
+  });
+};
+```
+
+```
+function Login() {
+  const { formState, register, handleSubmit } = useForm({
+    resolver: zodResolver(types.LoginUser),
+  });
+
+  const setAccessToken = Route.useRouteContext();
+  const navigate = Route.useNavigate();
+
+  const { error, isPending, mutate } = useMutation<
+    types.UserResponse,
+    types.HTTPValidationError,
+    types.LoginUser
+  >({
+    mutationFn: apiClient.auth.login,
+    onSuccess: (result) => {
+      setAccessToken(result.user.token);
+      navigate({ to: "/" });
+    },
+  });
+
+  return isPending ? (
+    <p>Загрузка...</p>
+  ) : (
+    <form method="post" onSubmit={handleSubmit((data) => mutate(data))}>
+      {error ? (
+        <p>Ошибка: {error.detail?.at(0)?.msg ?? "Неизвестная ошибка"}</p>
+      ) : null}
+      <input type="email" placeholder="Почта" {...register("email")} />
+      <p>{formState.errors.email?.message}</p>
+      <input type="password" placeholder="Пароль" {...register("password")} />
+      <button type="submit">Войти</button>
+    </form>
+  );
+}
+```
