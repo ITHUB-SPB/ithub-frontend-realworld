@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import apiClient from "#/api/client";
-import useMutation from "#/hooks/use-mutation";
+import { useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import apiClient from "#/api/client";
 import * as types from "@repo/contract";
 
 export const Route = createFileRoute("/login")({
@@ -20,9 +20,9 @@ function Login() {
   const { error, isPending, mutate } = useMutation<
     types.UserResponse,
     types.HTTPValidationError,
-    types.NewUser
+    types.LoginUser
   >({
-    mutationFn: apiClient.auth.register,
+    mutationFn: apiClient.auth.login,
     onSuccess: (result) => {
       setAccessToken(result.user.token);
       navigate({ to: "/" });
@@ -38,12 +38,13 @@ function Login() {
         mutate(data);
       })}
     >
-      {error ? <p>Ошибка: {error.detail?.at(0)?.msg ?? ""}</p> : null}
+      {error ? <p>Ошибка {error.detail?.at(0)?.msg ?? ""}</p> : null}
 
-      <input type="text" placeholder="Логин" {...register("email")} />
-      <p> {formState.errors.email?.message ?? ""}</p>
+      <input type="email" placeholder="Email" {...register("email")} />
+      <p>{formState.errors.email?.message ?? ""}</p>
+
       <input type="password" placeholder="Пароль" {...register("password")} />
-      <p> {formState.errors.password?.message ?? ""}</p>
+      <p>{formState.errors.password?.message ?? ""}</p>
 
       <button type="submit">Войти</button>
     </form>

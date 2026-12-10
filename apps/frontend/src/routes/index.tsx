@@ -52,38 +52,38 @@ const RecordLink: LinkComponent<typeof BaseRecordLink> = (props) => {
 };
 
 function Home() {
-  const { accessToken, username } = Route.useRouteContext();
-  const q = Route.useSearch();
+  const { user } = Route.useRouteContext();
+  // const q = Route.useSearch();
 
-  const {
-    data: articlesData,
-    error: articleError,
-    isPending: articlesPending,
-  } = useQuery<types.MultipleArticlesResponse>({
+  // const {
+  //   data: articlesData,
+  //   error: articleError,
+  //   isPending: articlesPending,
+  // } = useQuery<types.MultipleArticlesResponse>({
+  //   queryFn: apiClient.articles.all,
+  //   queryKey: ["article", "all"],
+  // });
+
+  // const {
+  //   data: tagsData,
+  //   error: tagsError,
+  //   isPending: tagsPending,
+  // } = useQuery<types.TagsResponse>({
+  //   queryFn: apiClient.tags.all,
+  //   queryKey: ["tags", "all"],
+  // });
+  const { data, error, isPending } = useQuery<types.MultipleArticlesResponse>({
     queryFn: apiClient.articles.all,
-    queryKey: ["article", "all"],
-  });
-
-  const {
-    data: tagsData,
-    error: tagsError,
-    isPending: tagsPending,
-  } = useQuery<types.TagsResponse>({
-    queryFn: apiClient.tags.all,
-    queryKey: ["tags", "all"],
+    queryKey: ["article", "all"], // TODO: не забыть об изменяемых параметрах типа фильтров и пагинаций
   });
 
   // const [search, setSearch] = useState<string | null>(q.username ?? null)
 
-  // useEffect(() => {
-  //   loadRecords()
-  // }, [search])
-
-  if (articleError || tagsError) {
+  if (error) {
     return (
       <div className="p-8">
         <h1 className="text-4xl font-bold">FastAPI Integration</h1>
-        <p>Ошибка</p>
+        <p>Ошибка: {error.message} </p>
       </div>
     );
   }
@@ -91,52 +91,36 @@ function Home() {
   return (
     <div className="p-8">
       <nav>
-        <span>{username}</span>
+        <span>{user?.username}</span>
       </nav>
 
       <h1 className="text-4xl font-bold">FastAPI Integration</h1>
 
-      {tagsPending ? (
+      {isPending ? (
         <div className="p-8">
-          <p>Загрузка...</p>
-        </div>
-      ) : (
-        <div>
-          {tagsData?.tags?.map((tag) => (
-            <a href="a" key={tag}>
-              {tag}
-            </a>
-          ))}
-        </div>
-      )}
-
-      {articlesPending ? (
-        <div className="p-8">
+          <h1 className="text-4xl font-bold">FastAPI Integration</h1>
           <p>Загрузка...</p>
         </div>
       ) : (
         <table>
           <thead>
             <tr>
-              <td>№</td>
+              <td>ID</td>
               <td>Название</td>
-              {/* <td>Пользователь</td> */}
             </tr>
           </thead>
           <tbody>
-            {!articlesData.articles?.length ? (
+            {!data.articles?.length ? (
               <tr>
                 <td colSpan={3}>Записей пока нет</td>
               </tr>
             ) : (
-              articlesData.articles.map(({ slug, title }) => (
+              data.articles.map(({ slug, title }) => (
                 // <RecordLink to="/records/$id" params={{ id }} key={id}>
-                <>
-                  <tr>
-                    <td>{slug}</td>
-                    <td>{title}</td>
-                  </tr>
-                </>
+                <tr>
+                  <td>{slug}</td>
+                  <td>{title}</td>
+                </tr>
                 // </RecordLink>
               ))
             )}

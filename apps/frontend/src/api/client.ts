@@ -1,29 +1,22 @@
 import fetcher from "./fetcher";
-import type { ArticlesAll, LoginResultData } from "#/types";
-import * as types from "@repo/contract";
+import * as types from '@repo/contract'
 
 const allArticlesFn = async () => {
-  const headers = {
-    "Content-Type": "application/json",
-  } as const;
-
-  return fetcher<ArticlesAll>({
+  return fetcher<types.MultipleArticlesResponse>({
     path: "/articles",
-    headers,
+    headers: {} as const,
     method: "get",
   });
 };
 
-const registerFn = async ({ email, username, password }: types.NewUser) => {
-  const headers = {
-    "Content-Type": "application/json",
-  } as const;
-
+const registerFn = async ({
+  email, username, password
+}: types.NewUser) => {
   return fetcher<types.UserResponse>({
     path: "/users",
-    headers,
+    headers: {} as const,
     body: JSON.stringify({
-      user: { email, username, password },
+      user: { email, username, password }
     }),
     method: "post",
   });
@@ -34,17 +27,9 @@ const getMeFn = async ({
 }: {
   accessToken: string | null;
 }): Promise<types.UserResponse> => {
-  const headers = {
-    "Content-Type": "application/json",
-  } as const;
-
-  if (accessToken) {
-    Object.assign(headers, { Authorization: `Bearer ${accessToken}` });
-  }
-
   return fetcher<types.UserResponse>({
     path: "/user",
-    headers,
+    headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
     method: "get",
   });
 };
@@ -53,26 +38,19 @@ const loginFn = async ({
   email,
   password,
 }: types.LoginUser): Promise<types.UserResponse> => {
-  const result = await fetcher<types.UserResponse>({
+  return fetcher<types.UserResponse>({
     path: "/users/login",
     method: "post",
-    headers: {
-      "Content-Type": "application/json",
-    },
+    headers: {} as const,
     body: JSON.stringify({
-      user: { email, password },
+      user: { email, password }
     }),
   });
-  return result;
 };
 
 export default {
   articles: {
     all: allArticlesFn,
-  },
-  records: {
-    create: null,
-    delete: null,
   },
   auth: {
     login: loginFn,
