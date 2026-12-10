@@ -2,6 +2,8 @@ import { Outlet, createRootRouteWithContext, HeadContent } from "@tanstack/react
 
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { TanStackDevtools } from "@tanstack/react-devtools";
+import type { User } from "@repo/contract";
+
 
 import "../styles.css";
 import picoCss from "../styles/pico.classless.css?url";
@@ -9,7 +11,7 @@ import picoCss from "../styles/pico.classless.css?url";
 type UserContext = {
   accessToken: string | null;
   setAccessToken: (token: string | null) => void;
-  username: string | null;
+  user: User | null;
 };
 
 export const Route = createRootRouteWithContext<UserContext>()({
