@@ -24,9 +24,39 @@ export default async <ResultType = void>({
   body,
   searchParams = {},
 }: FetcherOptions): Promise<ResultType> => {
+<<<<<<< HEAD
   const url = new URL(`/api${path}`, baseUrl);
   for (const [param, value] of Object.entries(searchParams)) {
     url.searchParams.append(param, String(value));
+=======
+  try {
+    const url = new URL(`/api${path}`, baseUrl);
+
+    for (const [param, value] of Object.entries(searchParams)) {
+      url.searchParams.append(param, String(value));
+    }
+
+    const requestInit = {
+      credentials: "include",
+      method,
+      headers,
+    } as RequestInit;
+
+    if (body) {
+      Object.assign(requestInit, { body });
+    }
+
+    const response = await fetch(url.toString(), requestInit);
+
+    if (!response.ok) {
+      throw new Error("Сетевая ошибка");
+    }
+
+    return await response.json();
+  } catch (error) {
+    console.error(error);
+    throw error;
+>>>>>>> 7411f1cf8b00978a7aa6d6b40d422f46ff19b2e1
   }
 
   const headersMerged = {

@@ -1,5 +1,5 @@
 import fetcher from "./fetcher";
-import * as types from '@repo/contract'
+import type { ArticlesAll, LoginResultData, GetMeResultData } from "#/types";
 
 const allArticlesFn = async () => {
   const headers = {
@@ -10,23 +10,6 @@ const allArticlesFn = async () => {
     path: "/articles",
     headers: {} as const,
     method: "get",
-  });
-};
-
-const registerFn = async ({
-  email, username, password
-}: types.NewUser) => {
-  const headers = {
-    "Content-Type": "application/json",
-  } as const;
-
-  return fetcher<types.UserResponse>({
-    path: "/users",
-    headers: {} as const,
-    body: JSON.stringify({
-      user: { email, username, password }
-    }),
-    method: "post",
   });
 };
 
