@@ -873,9 +873,16 @@ must contain `default-avatar.svg`.
 
 - реализовать следующие пути, проверку наличия доступа и интеграцию для получения данных и мутаций согласно спецификации (верстка может быть минимальной, достаточной для проверки получения / отправки данных) - 4 балла:
 
-
 | Route                          | Page                      |
 | ------------------------------ | ------------------------- |
 | `/editor`                      | New article               |
 | `/settings`                    | User settings             |
 | `/profile/:username`           | User profile              |
+
+- реализовать следующие пути, проверку наличия доступа и интеграцию для получения данных и мутаций согласно спецификации (верстка может быть минимальной, достаточной для проверки получения / отправки данных) - 4 балла
+
+| `/tag/:tag`                    | Filtered by tag           |
+| `/tag/:tag?page=N`             | Paginated tag view        |
+| `/editor/:slug`                | Edit article              |
+| `/profile/:username/favorites` | User's favorited articles |
+| `/article/:slug`               | Article detail            |

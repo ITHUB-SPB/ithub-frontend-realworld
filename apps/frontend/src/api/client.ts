@@ -1,9 +1,18 @@
 import fetcher from "./fetcher";
 import * as types from '@repo/contract'
 
-const allArticlesFn = async () => {
+const allArticlesFn = async ({ page }: { page: number }) => {
   return fetcher<types.MultipleArticlesResponse>({
     path: "/articles",
+    headers: {} as const,
+    method: "get",
+    searchParams: { offset: 20 * (page - 1) }
+  });
+};
+
+const articleBySlugFn = async ({ slug }: { slug: string }) => {
+  return fetcher<types.SingleArticleResponse>({
+    path: `/articles/${slug}`,
     headers: {} as const,
     method: "get",
   });
@@ -51,36 +60,37 @@ const loginFn = async ({
 export default {
   articles: {
     all: allArticlesFn,
+    one: articleBySlugFn,
     create: (article: types.NewArticle, token: string) => fetcher<types.SingleArticleResponse>({
-      path: "/articles", 
-      method: "post", 
-      headers: { Authorization: `Bearer ${token}` }, 
+      path: "/articles",
+      method: "post",
+      headers: { Authorization: `Bearer ${token}` },
       body: JSON.stringify({ article }),
     }),
     byProfile: (username: string, favorite: boolean, token: string | null) => fetcher<types.MultipleArticlesResponse>({
-      path: "/articles", 
-      method: "get", 
+      path: "/articles",
+      method: "get",
       headers: token ? { Authorization: `Bearer ${token}` } : {},
       searchParams: favorite ? { favorited: username } : { author: username },
     }),
   },
   profiles: {
     get: (username: string, token: string | null) => fetcher<types.ProfileResponse>({
-      path: `/profiles/${encodeURIComponent(username)}`, 
-      method: "get", 
+      path: `/profiles/${encodeURIComponent(username)}`,
+      method: "get",
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     }),
     follow: (username: string, token: string, following: boolean) => fetcher<types.ProfileResponse>({
-      path: `/profiles/${encodeURIComponent(username)}/follow`, 
-      method: following ? "delete" : "post", 
+      path: `/profiles/${encodeURIComponent(username)}/follow`,
+      method: following ? "delete" : "post",
       headers: { Authorization: `Bearer ${token}` },
     }),
   },
   auth: {
     update: (user: types.UpdateUser, token: string) => fetcher<types.UserResponse>({
-      path: "/user", 
+      path: "/user",
       method: "put",
-      headers: { Authorization: `Bearer ${token}` }, 
+      headers: { Authorization: `Bearer ${token}` },
       body: JSON.stringify({ user }),
     }),
     login: loginFn,
