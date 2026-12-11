@@ -6,6 +6,12 @@ import { useForm } from "react-hook-form";
 import apiClient from "#/api/client";
 
 export const Route = createFileRoute("/login")({
+  validateSearch: (search): { redirect?: "/editor" | "/settings" } => ({
+    redirect:
+      search.redirect === "/editor" || search.redirect === "/settings"
+        ? search.redirect
+        : undefined,
+  }),
   component: Login,
 });
 
@@ -18,18 +24,15 @@ function Login() {
     resolver: zodResolver(types.LoginUser),
   });
 
-  const { setAccessToken } = Route.useRouteContext();
+  const { auth } = Route.useRouteContext();
+  const { redirect } = Route.useSearch();
   const navigate = Route.useNavigate();
 
-  const { error, isPending, mutate } = useMutation<
-    types.UserResponse,
-    Error,
-    types.LoginUser
-  >({
+  const { error, isPending, mutate } = useMutation<types.UserResponse, Error, types.LoginUser>({
     mutationFn: apiClient.auth.login,
     onSuccess: (result) => {
-      setAccessToken(result.user.token);
-      navigate({ to: "/" });
+      auth.setUser(result.user);
+      return navigate({ to: redirect ?? "/", replace: true });
     },
   });
 

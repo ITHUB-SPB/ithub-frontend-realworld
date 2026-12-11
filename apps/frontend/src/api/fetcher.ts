@@ -12,10 +12,20 @@ type SearchParams = Record<string, string | number>;
 type FetcherOptions = {
   path: `/${string}`;
   headers: Headers;
-  method: "get" | "post";
+  method: "get" | "post" | "put" | "delete";
   body?: string | URLSearchParams;
   searchParams?: SearchParams;
 };
+
+export class ApiError extends Error {
+  constructor(
+    public readonly status: number,
+    message: string,
+  ) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
 
 export default async <ResultType = void>({
   path,
@@ -24,34 +34,23 @@ export default async <ResultType = void>({
   body,
   searchParams = {},
 }: FetcherOptions): Promise<ResultType> => {
-  try {
-    const url = new URL(`/api${path}`, baseUrl);
+  const url = new URL(`/api${path}`, baseUrl);
 
-    console.log(path, baseUrl, url.toString())
-
-    for (const [param, value] of Object.entries(searchParams)) {
-      url.searchParams.append(param, String(value));
-    }
-
-    const requestInit = {
-      credentials: "include",
-      method,
-      headers,
-    } as RequestInit;
-
-    if (body) {
-      Object.assign(requestInit, { body });
-    }
-
-    const response = await fetch(url.toString(), requestInit);
-
-    if (!response.ok) {
-      throw new Error("Сетевая ошибка");
-    }
-
-    return await response.json();
-  } catch (error) {
-    console.error(error);
-    throw error;
+  for (const [param, value] of Object.entries(searchParams)) {
+    url.searchParams.append(param, String(value));
   }
+
+  const response = await fetch(url, { credentials: "include", method, headers, body });
+
+  if (!response.ok) {
+    const data: { detail?: unknown } | null = await response.json().catch(() => null);
+    const detail = data?.detail;
+    const message = Array.isArray(detail) ? detail[0]?.msg : detail;
+    throw new ApiError(
+      response.status,
+      typeof message === "string" && message ? message : `Ошибка запроса (${response.status})`,
+    );
+  }
+
+  return response.json();
 };

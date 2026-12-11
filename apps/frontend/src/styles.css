@@ -10,4 +10,77 @@ body,
 
 body {
   margin: 0;
+  background-color: #fff;
+}
+
+.app-nav.navbar,
+main.route-page {
+  --pico-primary: #111;
+  --pico-primary-hover: #000;
+  --pico-primary-focus: rgb(0 0 0 / 20%);
+  width: min(100% - 2rem, 42rem);
+  margin-inline: auto;
+  padding-block: 1.25rem;
+  color: #111;
+  background: #fff;
+  color-scheme: light;
+  font-family: system-ui, sans-serif;
+}
+
+.app-nav.navbar,
+.route-page .profile-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 1rem;
+}
+
+.app-nav.navbar {
+  border-bottom: 1px solid #ccc;
+}
+
+.app-nav.navbar a,
+.route-page a,
+.route-page h1,
+.route-page h2 {
+  color: inherit;
+}
+
+.route-page .profile-links a[aria-current="page"] {
+  font-weight: 700;
+}
+
+.route-page label > small {
+  display: block;
+  margin-bottom: 1rem;
+}
+
+.route-page input,
+.route-page textarea {
+  color: #111;
+  background: #fff;
+  border-color: #777;
+}
+
+.route-page button {
+  width: auto;
+  color: #fff;
+  background: #111;
+  border-color: #111;
+}
+
+.route-page .user-img {
+  width: 4rem;
+  aspect-ratio: 1;
+  object-fit: cover;
+  filter: grayscale(1);
+}
+
+.route-page .article-preview {
+  margin-block: 1rem;
+  padding: 1rem 0 0;
+  background: #fff;
+  border-top: 1px solid #ccc;
+  border-radius: 0;
+  box-shadow: none;
 }

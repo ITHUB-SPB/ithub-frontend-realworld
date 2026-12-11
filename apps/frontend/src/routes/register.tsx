@@ -1,4 +1,3 @@
-import type { SubmitEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import apiClient from "#/api/client";
 import { useMutation } from "@tanstack/react-query";
@@ -11,48 +10,29 @@ export const Route = createFileRoute("/register")({
 });
 
 function Register() {
-  const { register, formState, handleSubmit } = useForm({
+  const { register, handleSubmit } = useForm({
     resolver: zodResolver(types.NewUser),
   });
 
-  const { setAccessToken } = Route.useRouteContext();
+  const { auth } = Route.useRouteContext();
   const navigate = Route.useNavigate();
 
-  const { error, isPending, mutate } = useMutation<
-    types.UserResponse,
-    types.HTTPValidationError,
-    types.NewUser
-  >({
+  const { error, isPending, mutate } = useMutation<types.UserResponse, Error, types.NewUser>({
     mutationFn: apiClient.auth.register,
     onSuccess: (result) => {
-      setAccessToken(result.user.token);
-      navigate({ to: "/" });
+      auth.setUser(result.user);
+      return navigate({ to: "/" });
     },
   });
-
-  // const onSubmit = (e: SubmitEvent) => {
-  //   // e.preventDefault();
-  //   // const formData = new FormData(e.target);
-  //   // const username = formData.get("username") as string;
-  //   // const password = formData.get("password") as string;
-
-  //   // mutate({ password, username });
-  // };
 
   return isPending ? (
     <p>Загрузка...</p>
   ) : (
-    <form
-      method="post"
-      onSubmit={handleSubmit((data) => {
-        console.log(data);
-        mutate(data);
-      })}
-    >
-      {error ? <p>Ошибка: {error.detail?.at(0)?.msg ?? ""}</p> : null}
+    <form method="post" onSubmit={handleSubmit((data) => mutate(data))}>
+      {error ? <p role="alert">Ошибка: {error.message}</p> : null}
 
       <input type="text" placeholder="Логин" {...register("username")} />
-      <input type="email" placeholder="Пароль" {...register("email")} />
+      <input type="email" placeholder="Email" {...register("email")} />
       <input type="password" placeholder="Пароль" {...register("password")} />
 
       <button type="submit">Войти</button>
