@@ -1,22 +1,19 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { useQuery } from "@tanstack/react-query";
-
-import apiClient from "#/api/client";
-import * as types from "@repo/contract";
 
 export const Route = createFileRoute('/article/$slug')({
+  loader: async ({ context, params }) => {
+    return await context.queryClient.query({
+      queryFn: () => context.apiClient.articles.one({ slug: params.slug }),
+      queryKey: ['article', 'one', params.slug]
+    })
+  },
   component: ArticleDetails,
 })
 
 function ArticleDetails() {
-  const { slug } = Route.useParams()
+  const data = Route.useLoaderData()
 
-  const { data, error, isPending } = useQuery<types.SingleArticleResponse>({
-    queryFn: () => apiClient.articles.one({ slug }),
-    queryKey: ['article', 'one', slug]
-  })
-
-  return isPending ? 'Loading...' : (
+  return (
     <main>
       <h2>{data?.article.title}</h2>
       <p>{data?.article.description}</p>

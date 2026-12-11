@@ -10,6 +10,17 @@ const allArticlesFn = async ({ page }: { page: number }) => {
   });
 };
 
+const feedFn = async ({ page, token }: { page: number, token: string }) => {
+  return fetcher<types.MultipleArticlesResponse>({
+    path: "/articles/feed",
+    headers: {
+      "Authorization": `Bearer ${token}`
+    } as const,
+    method: "get",
+    searchParams: { offset: 20 * (page - 1) }
+  });
+};
+
 const articleBySlugFn = async ({ slug }: { slug: string }) => {
   return fetcher<types.SingleArticleResponse>({
     path: `/articles/${slug}`,
@@ -61,6 +72,7 @@ export default {
   articles: {
     all: allArticlesFn,
     one: articleBySlugFn,
+    feed: feedFn,
     create: (article: types.NewArticle, token: string) => fetcher<types.SingleArticleResponse>({
       path: "/articles",
       method: "post",
