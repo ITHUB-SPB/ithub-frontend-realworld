@@ -8,208 +8,231 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
-import { Route as LoginRouteImport } from './routes/login'
-import { Route as RegisterRouteImport } from './routes/register'
-import { Route as AuthenticatedEditorRouteImport } from './routes/_authenticated.editor'
-import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated.settings'
-import { Route as ProfileUsernameRouteImport } from './routes/profile.$username'
-import { Route as RecordsIdRouteImport } from './routes/records.$id'
+import { Route as rootRouteImport } from "./routes/__root";
+import { Route as IndexRouteImport } from "./routes/index";
+import { Route as AuthenticatedRouteImport } from "./routes/_authenticated";
+import { Route as LoginRouteImport } from "./routes/login";
+import { Route as RegisterRouteImport } from "./routes/register";
+import { Route as AuthenticatedEditorRouteImport } from "./routes/_authenticated.editor";
+import { Route as AuthenticatedSettingsRouteImport } from "./routes/_authenticated.settings";
+import { Route as SettingsRouteImport } from "./routes/settings";
+import { Route as ArticleSlugRouteImport } from "./routes/article.$slug";
+import { Route as ProfileUsernameRouteImport } from "./routes/profile.$username";
+import { Route as RecordsIdRouteImport } from "./routes/records.$id";
 
 const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+  id: "/",
+  path: "/",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const AuthenticatedRoute = AuthenticatedRouteImport.update({
-  id: '/_authenticated',
+  id: "/_authenticated",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const LoginRoute = LoginRouteImport.update({
-  id: '/login',
-  path: '/login',
+  id: "/login",
+  path: "/login",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const RegisterRoute = RegisterRouteImport.update({
-  id: '/register',
-  path: '/register',
+  id: "/register",
+  path: "/register",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const AuthenticatedEditorRoute = AuthenticatedEditorRouteImport.update({
-  id: '/editor',
-  path: '/editor',
+  id: "/editor",
+  path: "/editor",
   getParentRoute: () => AuthenticatedRoute,
-} as any)
+} as any);
 const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
+  id: "/settings",
+  path: "/settings",
   getParentRoute: () => AuthenticatedRoute,
-} as any)
+} as any);
+const ArticleSlugRoute = ArticleSlugRouteImport.update({
+  id: "/article/$slug",
+  path: "/article/$slug",
+  getParentRoute: () => rootRouteImport,
+} as any);
 const ProfileUsernameRoute = ProfileUsernameRouteImport.update({
-  id: '/profile/$username',
-  path: '/profile/$username',
+  id: "/profile/$username",
+  path: "/profile/$username",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const RecordsIdRoute = RecordsIdRouteImport.update({
-  id: '/records/$id',
-  path: '/records/$id',
+  id: "/records/$id",
+  path: "/records/$id",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/login': typeof LoginRoute
-  '/register': typeof RegisterRoute
-  '/editor': typeof AuthenticatedEditorRoute
-  '/settings': typeof AuthenticatedSettingsRoute
-  '/profile/$username': typeof ProfileUsernameRoute
-  '/records/$id': typeof RecordsIdRoute
+  "/": typeof IndexRoute;
+  "/login": typeof LoginRoute;
+  "/register": typeof RegisterRoute;
+  "/editor": typeof AuthenticatedEditorRoute;
+  "/settings": typeof AuthenticatedSettingsRoute;
+  "/article/$slug": typeof ArticleSlugRoute;
+  "/profile/$username": typeof ProfileUsernameRoute;
+  "/records/$id": typeof RecordsIdRoute;
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/login': typeof LoginRoute
-  '/register': typeof RegisterRoute
-  '/editor': typeof AuthenticatedEditorRoute
-  '/settings': typeof AuthenticatedSettingsRoute
-  '/profile/$username': typeof ProfileUsernameRoute
-  '/records/$id': typeof RecordsIdRoute
+  "/": typeof IndexRoute;
+  "/login": typeof LoginRoute;
+  "/register": typeof RegisterRoute;
+  "/editor": typeof AuthenticatedEditorRoute;
+  "/article/$slug": typeof ArticleSlugRoute;
+  "/profile/$username": typeof ProfileUsernameRoute;
+  "/records/$id": typeof RecordsIdRoute;
 }
 export interface FileRoutesById {
-  __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/_authenticated': typeof AuthenticatedRouteWithChildren
-  '/login': typeof LoginRoute
-  '/register': typeof RegisterRoute
-  '/_authenticated/editor': typeof AuthenticatedEditorRoute
-  '/_authenticated/settings': typeof AuthenticatedSettingsRoute
-  '/profile/$username': typeof ProfileUsernameRoute
-  '/records/$id': typeof RecordsIdRoute
+  __root__: typeof rootRouteImport;
+  "/": typeof IndexRoute;
+  "/_authenticated": typeof AuthenticatedRouteWithChildren;
+  "/login": typeof LoginRoute;
+  "/register": typeof RegisterRoute;
+  "/_authenticated/editor": typeof AuthenticatedEditorRoute;
+  "/_authenticated/settings": typeof AuthenticatedSettingsRoute;
+  "/article/$slug": typeof ArticleSlugRoute;
+  "/profile/$username": typeof ProfileUsernameRoute;
+  "/records/$id": typeof RecordsIdRoute;
 }
 export interface FileRouteTypes {
-  fileRoutesByFullPath: FileRoutesByFullPath
+  fileRoutesByFullPath: FileRoutesByFullPath;
   fullPaths:
-    | '/'
-    | '/login'
-    | '/register'
-    | '/editor'
-    | '/settings'
-    | '/profile/$username'
-    | '/records/$id'
-  fileRoutesByTo: FileRoutesByTo
+    | "/"
+    | "/login"
+    | "/register"
+    | "/editor"
+    | "/settings"
+    | "/article/$slug"
+    | "/profile/$username"
+    | "/records/$id";
+  fileRoutesByTo: FileRoutesByTo;
   to:
-    | '/'
-    | '/login'
-    | '/register'
-    | '/editor'
-    | '/settings'
-    | '/profile/$username'
-    | '/records/$id'
+    | "/"
+    | "/login"
+    | "/register"
+    | "/editor"
+    | "/settings"
+    | "/article/$slug"
+    | "/profile/$username"
+    | "/records/$id";
   id:
-    | '__root__'
-    | '/'
-    | '/_authenticated'
-    | '/login'
-    | '/register'
-    | '/_authenticated/editor'
-    | '/_authenticated/settings'
-    | '/profile/$username'
-    | '/records/$id'
-  fileRoutesById: FileRoutesById
+    | "__root__"
+    | "/"
+    | "/_authenticated"
+    | "/login"
+    | "/register"
+    | "/_authenticated/editor"
+    | "/_authenticated/settings"
+    | "/article/$slug"
+    | "/profile/$username"
+    | "/records/$id";
+  fileRoutesById: FileRoutesById;
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
-  LoginRoute: typeof LoginRoute
-  RegisterRoute: typeof RegisterRoute
-  ProfileUsernameRoute: typeof ProfileUsernameRoute
-  RecordsIdRoute: typeof RecordsIdRoute
+  IndexRoute: typeof IndexRoute;
+  AuthenticatedRoute: typeof AuthenticatedRouteWithChildren;
+  LoginRoute: typeof LoginRoute;
+  RegisterRoute: typeof RegisterRoute;
+  SettingsRoute: typeof SettingsRoute;
+  ArticleSlugRoute: typeof ArticleSlugRoute;
+  ProfileUsernameRoute: typeof ProfileUsernameRoute;
+  RecordsIdRoute: typeof RecordsIdRoute;
 }
 
-declare module '@tanstack/react-router' {
+declare module "@tanstack/react-router" {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated': {
-      id: '/_authenticated'
-      path: ''
-      fullPath: '/'
-      preLoaderRoute: typeof AuthenticatedRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/login': {
-      id: '/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/register': {
-      id: '/register'
-      path: '/register'
-      fullPath: '/register'
-      preLoaderRoute: typeof RegisterRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/editor': {
-      id: '/_authenticated/editor'
-      path: '/editor'
-      fullPath: '/editor'
-      preLoaderRoute: typeof AuthenticatedEditorRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/settings': {
-      id: '/_authenticated/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof AuthenticatedSettingsRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/profile/$username': {
-      id: '/profile/$username'
-      path: '/profile/$username'
-      fullPath: '/profile/$username'
-      preLoaderRoute: typeof ProfileUsernameRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/records/$id': {
-      id: '/records/$id'
-      path: '/records/$id'
-      fullPath: '/records/$id'
-      preLoaderRoute: typeof RecordsIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
+    "/": {
+      id: "/";
+      path: "/";
+      fullPath: "/";
+      preLoaderRoute: typeof IndexRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/_authenticated": {
+      id: "/_authenticated";
+      path: "";
+      fullPath: "/";
+      preLoaderRoute: typeof AuthenticatedRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/login": {
+      id: "/login";
+      path: "/login";
+      fullPath: "/login";
+      preLoaderRoute: typeof LoginRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/register": {
+      id: "/register";
+      path: "/register";
+      fullPath: "/register";
+      preLoaderRoute: typeof RegisterRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/_authenticated/editor": {
+      id: "/_authenticated/editor";
+      path: "/editor";
+      fullPath: "/editor";
+      preLoaderRoute: typeof AuthenticatedEditorRouteImport;
+      parentRoute: typeof AuthenticatedRoute;
+    };
+    "/_authenticated/settings": {
+      id: "/_authenticated/settings";
+      path: "/settings";
+      fullPath: "/settings";
+      preLoaderRoute: typeof AuthenticatedSettingsRouteImport;
+      parentRoute: typeof AuthenticatedRoute;
+    };
+    "/article/$slug": {
+      id: "/article/$slug";
+      path: "/article/$slug";
+      fullPath: "/article/$slug";
+      preLoaderRoute: typeof ArticleSlugRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/profile/$username": {
+      id: "/profile/$username";
+      path: "/profile/$username";
+      fullPath: "/profile/$username";
+      preLoaderRoute: typeof ProfileUsernameRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/records/$id": {
+      id: "/records/$id";
+      path: "/records/$id";
+      fullPath: "/records/$id";
+      preLoaderRoute: typeof RecordsIdRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
   }
 }
 
 interface AuthenticatedRouteChildren {
-  AuthenticatedEditorRoute: typeof AuthenticatedEditorRoute
-  AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
+  AuthenticatedEditorRoute: typeof AuthenticatedEditorRoute;
+  AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute;
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedEditorRoute: AuthenticatedEditorRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
-}
+};
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
   AuthenticatedRouteChildren,
-)
+);
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   LoginRoute: LoginRoute,
   RegisterRoute: RegisterRoute,
+  SettingsRoute: SettingsRoute,
+  ArticleSlugRoute: ArticleSlugRoute,
   ProfileUsernameRoute: ProfileUsernameRoute,
   RecordsIdRoute: RecordsIdRoute,
-}
+};
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
-  ._addFileTypes<FileRouteTypes>()
+  ._addFileTypes<FileRouteTypes>();

@@ -7,15 +7,23 @@ const authHeaders = (accessToken?: string | null) =>
   accessToken ? { Authorization: `Bearer ${accessToken}` as const } : {};
 
 const allArticlesFn = (
-  searchParams?: { author?: string; favorited?: string; limit?: number; offset?: number },
+  searchParams: { author?: string; favorited?: string; page: number },
   accessToken?: string | null,
 ) =>
   fetcher<types.MultipleArticlesResponse>({
     path: "/articles",
     headers: authHeaders(accessToken),
     method: "get",
-    searchParams,
+    searchParams: { offset: 20 * (searchParams.page - 1) },
   });
+
+const articleBySlugFn = async ({ slug }: { slug: string }) => {
+  return fetcher<types.SingleArticleResponse>({
+    path: `/articles/${slug}`,
+    headers: {} as const,
+    method: "get",
+  });
+};
 
 const createArticleFn = (accessToken: string, article: types.NewArticle) =>
   fetcher<types.SingleArticleResponse>({
@@ -80,7 +88,11 @@ const getProfileFn = async (username: string, accessToken?: string | null) => {
   return profile;
 };
 
-const setFollowingFn = async (accessToken: string, username: string, following: boolean) => {
+const setFollowingFn = async (
+  accessToken: string,
+  username: string,
+  following: boolean,
+) => {
   const { profile } = await fetcher<types.ProfileResponse>({
     path: `/profiles/${encodeURIComponent(username)}/follow`,
     headers: authHeaders(accessToken),
@@ -94,6 +106,7 @@ export default {
   articles: {
     all: allArticlesFn,
     create: createArticleFn,
+    one: articleBySlugFn,
   },
   records: {
     create: null,
