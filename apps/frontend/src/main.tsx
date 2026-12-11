@@ -13,9 +13,12 @@ const router = createRouter({
   defaultPreload: "intent",
   scrollRestoration: true,
   context: {
+    queryClient,
+    apiClient,
     accessToken: null,
     user: null,
     setAccessToken: () => { },
+    setUser: () =>  {  },
   },
 });
 

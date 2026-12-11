@@ -20,5 +20,9 @@
     "apps/backend",
     "packages/contract",
     "packages/ui"
-  ]
+  ],
+  "dependencies": {
+    "@repo/frontend": "*",
+    "zod": "^4.6.7"
+  }
 }

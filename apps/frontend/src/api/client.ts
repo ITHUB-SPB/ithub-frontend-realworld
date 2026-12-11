@@ -2,14 +2,33 @@ import fetcher from "./fetcher";
 import * as types from "@repo/contract";
 
 
-const allArticlesFn = async () => {
+const allArticlesFn = async ({ page }: { page: number }) => {
   return fetcher<types.MultipleArticlesResponse>({
     path: "/articles",
-    headers: {},
+    headers: {} as const,
     method: "get",
+    searchParams: { offset: 20 * (page - 1) }
   });
 };
 
+const feedFn = async ({ page, token }: { page: number, token: string }) => {
+  return fetcher<types.MultipleArticlesResponse>({
+    path: "/articles/feed",
+    headers: {
+      "Authorization": `Bearer ${token}`
+    } as const,
+    method: "get",
+    searchParams: { offset: 20 * (page - 1) }
+  });
+};
+
+const articleBySlugFn = async ({ slug }: { slug: string }) => {
+  return fetcher<types.SingleArticleResponse>({
+    path: `/articles/${slug}`,
+    headers: {} as const,
+    method: "get",
+  });
+};
 
 const registerFn = async ({
   email, username, password,
@@ -125,6 +144,8 @@ export default {
   articles: {
     all: allArticlesFn,
     create: createArticleFn,
+    one: articleBySlugFn,
+    feed: feedFn,
   },
   auth: {
     login: loginFn,
