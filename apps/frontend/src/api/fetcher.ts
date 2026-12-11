@@ -12,29 +12,31 @@ type SearchParams = Record<string, string | number>;
 type FetcherOptions = {
   path: `/${string}`;
   headers: Headers;
-  method: "get" | "post";
+  method: "get" | "post" | "put" | "delete";
   body?: string | URLSearchParams;
   searchParams?: SearchParams;
 }; 
 
 export default async <ResultType = void>({
   path,
-  headers={},
   method,
   body,
+  headers = {},
   searchParams = {},
 }: FetcherOptions): Promise<ResultType> => {
   try {
     const url = new URL(`/api${path}`, baseUrl);
+
+    console.log(path, baseUrl, url.toString())
 
     for (const [param, value] of Object.entries(searchParams)) {
       url.searchParams.append(param, String(value));
     }
 
     const headersMerged = {
-    "Content-Type": "application/json",
-    ...headers
-  }
+      "Content-Type": "application/json",
+      ...headers
+    }
 
     const requestInit = {
       credentials: "include",

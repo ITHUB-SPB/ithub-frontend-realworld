@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 
+import preview from '../../.storybook/preview';
 import { Button } from "../components/button/Button";
 
-const meta = {
+const meta = preview.meta({
   title: "UI/Button",
   component: Button,
   parameters: {
@@ -15,35 +15,32 @@ const meta = {
     onClick: fn(),
     label: "Button",
   },
-} satisfies Meta<typeof Button>;
+})
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Primary: Story = {
+export const Primary = meta.story({
   args: {
     kind: "primary",
   },
-};
+})
 
-export const PrimaryLarge: Story = {
+export const PrimaryLarge = meta.story({
   args: {
     kind: "primary",
     size: "large",
   },
-};
+})
 
-export const Outlined: Story = {
+export const Outlined = meta.story({
   args: {
     kind: "outlined",
   },
-};
+})
 
-export const OutlinedLarge: Story = {
+export const OutlinedLarge = meta.story({
   args: {
     kind: "outlined",
     size: "large",
   },
-};
+})
 
 /** Danger и DangerLarge оставляю на КТ */

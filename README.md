@@ -840,3 +840,49 @@ must contain `default-avatar.svg`.
 - **Favorite**: Uses `.btn-outline-primary` when not favorited, switches to `.btn-primary` when favorited.
 - **Follow**: Button text toggles between `Follow {username}` and `Unfollow {username}`.
 - **Pagination active**: The current page's `.page-item` has the CSS class `active`.
+
+---
+
+**Активность**
+
+Ашуров 2 2 2 1.5 2 2 1.5
+Барбарич 1.5 1.5 2 2
+Гаврилов 2 2 1.5 1.5 1.5 2 2 
+Ганин 2 2 1.5 1.5 2 2 2
+Глушков 1 1 1.5 2 2 1.5 2 
+Жуковский 2 2 1.5 1.5 2
+Заречный 2 0 1.5 0 2 2 2
+Ковалев 0 1 0
+Лахтионов 2 2 1.5 1 
+Луковников 2 2 2 2 2 2 2
+Макаров 2 2 1.5 1.5 2 2 2
+Махамаджанов 1 1 1.5 2 2 1.5 2
+Пак 2 2 2 2 2 2 2
+Пан 2 2 2 1.5 2 2 2
+Ревенок 1 1 1.5 1.5 1.5 1.5 1.5
+Сергеева 2 1 1.5 1.5 1.5
+Шилов 1.5 1.5
+
+---
+
+**Задание (Финальная КТ)**
+
+- логин (форма, валидация по схеме из контракта, мутация с корректными типами из контрактов, провайдер аутентификации с персистентностью через localStorage) - 2 балла;
+
+[Пример из документации](https://tanstack.com/router/latest/docs/how-to/setup-authentication)
+
+- реализовать следующие пути, проверку наличия доступа и интеграцию для получения данных и мутаций согласно спецификации (верстка может быть минимальной, достаточной для проверки получения / отправки данных) - 4 балла:
+
+| Route                          | Page                      |
+| ------------------------------ | ------------------------- |
+| `/editor`                      | New article               |
+| `/settings`                    | User settings             |
+| `/profile/:username`           | User profile              |
+
+- реализовать следующие пути, проверку наличия доступа и интеграцию для получения данных и мутаций согласно спецификации (верстка может быть минимальной, достаточной для проверки получения / отправки данных) - 4 балла
+
+| `/tag/:tag`                    | Filtered by tag           |
+| `/tag/:tag?page=N`             | Paginated tag view        |
+| `/editor/:slug`                | Edit article              |
+| `/profile/:username/favorites` | User's favorited articles |
+| `/article/:slug`               | Article detail            |

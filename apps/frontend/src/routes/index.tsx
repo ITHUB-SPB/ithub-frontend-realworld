@@ -1,71 +1,28 @@
-import { forwardRef } from "react";
-import {
-  createFileRoute,
-  createLink,
-  redirect,
-  Link,
-  type LinkComponent,
-} from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import z from "zod";
+import * as z from 'zod';
 
 import apiClient from "#/api/client";
-// import useQuery from "#/hooks/use-query";
-
 import * as types from "@repo/contract";
 
 const homeSearchSchema = z.object({
-  feed: z.literal("folowing").optional(),
-  page: z.number().positive().int().default(0),
-});
+  feed: z.literal('following').optional(),
+  page: z.number().positive().int().default(1)
+})
 
 export const Route = createFileRoute("/")({
   validateSearch: homeSearchSchema,
   component: Home,
 });
 
-// TODO: добавлять фильтрацию в адрес
-
-interface BaseRecordLinkProps extends React.TableHTMLAttributes<HTMLTableRowElement> {}
-
-const BaseRecordLink = forwardRef<HTMLTableRowElement, BaseRecordLinkProps>(
-  (props, ref) => {
-    return <tr ref={ref} {...props}></tr>;
-  },
-);
-
-const CreatedRecordLink = createLink(BaseRecordLink);
-
-const RecordLink: LinkComponent<typeof BaseRecordLink> = (props) => {
-  // @ts-expect-error // TODO: narrow children types
-  return <CreatedRecordLink {...props} style={{ cursor: "pointer" }} />;
-};
-
 function Home() {
   const { user } = Route.useRouteContext();
-  // const q = Route.useSearch();
+  const searchParams = Route.useSearch();
 
-  // const {
-  //   data: articlesData,
-  //   error: articleError,
-  //   isPending: articlesPending,
-  // } = useQuery<types.MultipleArticlesResponse>({
-  //   queryFn: apiClient.articles.all,
-  //   queryKey: ["article", "all"],
-  // });
-
-  // const {
-  //   data: tagsData,
-  //   error: tagsError,
-  //   isPending: tagsPending,
-  // } = useQuery<types.TagsResponse>({
-  //   queryFn: apiClient.tags.all,
-  //   queryKey: ["tags", "all"],
-  // });
   const { data, error, isPending } = useQuery<types.MultipleArticlesResponse>({
-    queryFn: apiClient.articles.all,
-    queryKey: ["article", "all"], // TODO: не забыть об изменяемых параметрах типа фильтров и пагинаций
-  });
+    queryFn: () => apiClient.articles.all({ page: searchParams.page }),
+    queryKey: ['article', 'all', { page: searchParams.page }]
+  })
 
   // const [search, setSearch] = useState<string | null>(q.username ?? null)
 
@@ -81,10 +38,22 @@ function Home() {
   return (
     <div className="p-8">
       <nav>
-        <span>{user?.username}</span>
+        <Link to="/">Home</Link>{" "}
+        <Link to="/editor">New Article</Link>{" "}
+        <Link to="/settings">Settings</Link>{" "}
+        {user ? <Link to="/profile/$username" params={{ username: user.username }}>{user.username}</Link> : <Link to="/login">Sign in</Link>}
       </nav>
 
       <h1 className="text-4xl font-bold">FastAPI Integration</h1>
+
+      {/* <input
+        className="border"
+        type="text"
+        name="search"
+        placeholder='Поиск...'
+        value={search ?? ""}
+        onChange={e => setSearch(e.target.value)}
+      /> */}
 
       {isPending ? (
         <div className="p-8">
@@ -93,37 +62,25 @@ function Home() {
         </div>
       ) : (
         <>
-          <table>
-            <thead>
-              <tr>
-                <td>ID</td>
-                <td>Название</td>
-              </tr>
-            </thead>
-            <tbody>
-              {!data.articles?.length ? (
-                <tr>
-                  <td colSpan={3}>Записей пока нет</td>
-                </tr>
-              ) : (
-                data.articles.map(({ slug, title }) => (
-                  // <RecordLink to="/records/$id" params={{ id }} key={id}>
-                  <tr>
-                    <td>{slug}</td>
-                    <td>{title}</td>
-                  </tr>
-                  // </RecordLink>
-                ))
-              )}
-            </tbody>
-          </table>
-          <section>
-            {Array
-            .from({ lenght: Math.ceil(data.articlesCount / 20) },
-              (_value, index) => index + 1)
-            .map(value => <Link to="." key={index + 1} search={{ page: value}}{value}>
+          {!data.articles?.length ? (
+            <p>Записей пока нет</p>
+          ) : (
+            data.articles.map(({ slug, title, description }) => (
+              <Link to="/article/$slug" params={{ slug }} key={slug}>
+                <article>
+                  <h3>{title}</h3>
+                  <p>{description}</p>
+                </article>
               </Link>
-            )}
+            ))
+          )}
+
+          <section>
+            {
+              Array
+                .from({ length: Math.ceil(data.articlesCount / 20) }, (_value, index) => index + 1)
+                .map(value => <Link to="." key={value} search={{ page: value }}>{value}</Link>)
+            }
           </section>
         </>
       )}

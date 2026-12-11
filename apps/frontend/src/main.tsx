@@ -1,12 +1,12 @@
 import ReactDOM from "react-dom/client";
 import { useState, useEffect } from "react";
 import { RouterProvider, createRouter } from "@tanstack/react-router";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { routeTree } from "./routeTree.gen";
 import apiClient from "#/api/client";
 import type { User } from "@repo/contract";
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient()
 
 const router = createRouter({
   routeTree,
@@ -15,7 +15,8 @@ const router = createRouter({
   context: {
     accessToken: null,
     user: null,
-    setAccessToken: () => {},
+    setAccessToken: () => { },
+    setUser: () => { },
   },
 });
 
@@ -37,30 +38,30 @@ const Wrapper = () => {
   const [user, setUser] = useState<User | null>(null);
 
   useEffect(() => {
+    let active = true;
     if (!accessToken) {
       localStorage.removeItem(storageKey);
+      setUser(null);
     } else {
       localStorage.setItem(storageKey, accessToken);
 
       apiClient.auth
         .me({ accessToken })
         .then((data) => {
-          setUser(data.user);
+          if (active) setUser(data.user);
         })
         .catch((_: unknown) => {
-          setAccessToken(null);
+          if (active) setAccessToken(null);
         });
     }
+    return () => { active = false; };
   }, [accessToken]);
 
   return (
     <QueryClientProvider client={queryClient}>
-      <RouterProvider
-        router={router}
-        context={{ accessToken, user, setAccessToken }}
-      />
+      <RouterProvider router={router} context={{ accessToken, user, setAccessToken, setUser }} />
     </QueryClientProvider>
-  );
+  )
 };
 
 if (!rootElement.innerHTML) {
