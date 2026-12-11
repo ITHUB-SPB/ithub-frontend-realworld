@@ -3,34 +3,24 @@ import {
   createFileRoute,
   createLink,
   redirect,
+  Link,
   type LinkComponent,
 } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import z from "zod";
 
 import apiClient from "#/api/client";
 // import useQuery from "#/hooks/use-query";
 
 import * as types from "@repo/contract";
 
-export const Route = createFileRoute("/")({
-  // beforeLoad: async ({ context }) => {
-  //   if (!context.accessToken) {
-  //     throw redirect({ to: "/login" });
-  //   }
+const homeSearchSchema = z.object({
+  feed: z.literal("folowing").optional(),
+  page: z.number().positive().int().default(0),
+});
 
-  //   if (!context.username) {
-  //     try {
-  //       const { username } = await apiClient.auth.me({ accessToken: context.accessToken });
-  //       return { ...context, username };
-  //     } catch {
-  //       context.setAccessToken(null);
-  //       throw redirect({ to: "/login" });
-  //     }
-  //   }
-  // },
-  // validateSearch: (search: Record<string, unknown>): types.UserSearch => ({
-  //   username: (search?.username as string) || undefined,
-  // }),
+export const Route = createFileRoute("/")({
+  validateSearch: homeSearchSchema,
   component: Home,
 });
 
@@ -102,30 +92,40 @@ function Home() {
           <p>Загрузка...</p>
         </div>
       ) : (
-        <table>
-          <thead>
-            <tr>
-              <td>ID</td>
-              <td>Название</td>
-            </tr>
-          </thead>
-          <tbody>
-            {!data.articles?.length ? (
+        <>
+          <table>
+            <thead>
               <tr>
-                <td colSpan={3}>Записей пока нет</td>
+                <td>ID</td>
+                <td>Название</td>
               </tr>
-            ) : (
-              data.articles.map(({ slug, title }) => (
-                // <RecordLink to="/records/$id" params={{ id }} key={id}>
+            </thead>
+            <tbody>
+              {!data.articles?.length ? (
                 <tr>
-                  <td>{slug}</td>
-                  <td>{title}</td>
+                  <td colSpan={3}>Записей пока нет</td>
                 </tr>
-                // </RecordLink>
-              ))
+              ) : (
+                data.articles.map(({ slug, title }) => (
+                  // <RecordLink to="/records/$id" params={{ id }} key={id}>
+                  <tr>
+                    <td>{slug}</td>
+                    <td>{title}</td>
+                  </tr>
+                  // </RecordLink>
+                ))
+              )}
+            </tbody>
+          </table>
+          <section>
+            {Array
+            .from({ lenght: Math.ceil(data.articlesCount / 20) },
+              (_value, index) => index + 1)
+            .map(value => <Link to="." key={index + 1} search={{ page: value}}{value}>
+              </Link>
             )}
-          </tbody>
-        </table>
+          </section>
+        </>
       )}
     </div>
   );

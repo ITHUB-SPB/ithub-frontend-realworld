@@ -17,9 +17,9 @@ export const Route = createFileRoute("/profile$username")({
 function Profile() {
   const { username } = Route.useParams();
 
-  const (data, isPending, error) = useQuery<types.ProfileResponse>({
+  // const (data, isPending, error) = useQuery<types.ProfileResponse>({
 
-  })
+  // })
 
   return (
     <div className="p-8">
