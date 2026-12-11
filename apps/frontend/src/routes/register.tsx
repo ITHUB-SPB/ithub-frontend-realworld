@@ -13,7 +13,7 @@ export const Route = createFileRoute("/register")({
 function Register() {
   const { register, formState, handleSubmit } = useForm({
     resolver: zodResolver(types.NewUser),
-  }); 
+  });
   const { setAccessToken } = Route.useRouteContext();
   const navigate = Route.useNavigate();
 
@@ -28,15 +28,6 @@ function Register() {
       navigate({ to: "/" });
     },
   });
-
-  //   const onSubmit = (e: SubmitEvent) => {
-  //     // e.preventDefault();
-  //     // const formData = new FormData(e.target);
-  //     // const username = formData.get("username") as string;
-  //     // const password = formData.get("password") as string;
-
-  //     // mutate({ password, username });
-  //   };
 
   return isPending ? (
     <p>Загрузка...</p>

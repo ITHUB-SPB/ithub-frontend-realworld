@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as ProfileusernameRouteImport } from './routes/profile$username'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as RecordsIdRouteImport } from './routes/records.$id'
@@ -23,6 +24,11 @@ const IndexRoute = IndexRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileusernameRoute = ProfileusernameRouteImport.update({
+  id: '/profile$username',
+  path: '/profile$username',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RegisterRoute = RegisterRouteImport.update({
@@ -44,6 +50,7 @@ const RecordsIdRoute = RecordsIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/profile$username': typeof ProfileusernameRoute
   '/register': typeof RegisterRoute
   '/settings': typeof SettingsRoute
   '/records/$id': typeof RecordsIdRoute
@@ -51,6 +58,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/profile$username': typeof ProfileusernameRoute
   '/register': typeof RegisterRoute
   '/settings': typeof SettingsRoute
   '/records/$id': typeof RecordsIdRoute
@@ -59,21 +67,42 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/profile$username': typeof ProfileusernameRoute
   '/register': typeof RegisterRoute
   '/settings': typeof SettingsRoute
   '/records/$id': typeof RecordsIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/register' | '/settings' | '/records/$id'
+  fullPaths:
+    | '/'
+    | '/login'
+    | '/profile$username'
+    | '/register'
+    | '/settings'
+    | '/records/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/login' | '/register' | '/settings' | '/records/$id'
-  id: '__root__' | '/' | '/login' | '/register' | '/settings' | '/records/$id'
+  to:
+    | '/'
+    | '/login'
+    | '/profile$username'
+    | '/register'
+    | '/settings'
+    | '/records/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/login'
+    | '/profile$username'
+    | '/register'
+    | '/settings'
+    | '/records/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   LoginRoute: typeof LoginRoute
+  ProfileusernameRoute: typeof ProfileusernameRoute
   RegisterRoute: typeof RegisterRoute
   SettingsRoute: typeof SettingsRoute
   RecordsIdRoute: typeof RecordsIdRoute
@@ -93,6 +122,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile$username': {
+      id: '/profile$username'
+      path: '/profile$username'
+      fullPath: '/profile$username'
+      preLoaderRoute: typeof ProfileusernameRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/register': {
@@ -122,6 +158,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   LoginRoute: LoginRoute,
+  ProfileusernameRoute: ProfileusernameRoute,
   RegisterRoute: RegisterRoute,
   SettingsRoute: SettingsRoute,
   RecordsIdRoute: RecordsIdRoute,

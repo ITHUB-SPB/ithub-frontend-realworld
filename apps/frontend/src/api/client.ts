@@ -1,5 +1,5 @@
 import fetcher from "./fetcher";
-import * as types from '@repo/contract'
+import * as types from "@repo/contract";
 
 const allArticlesFn = async () => {
   return fetcher<types.MultipleArticlesResponse>({
@@ -9,14 +9,12 @@ const allArticlesFn = async () => {
   });
 };
 
-const registerFn = async ({
-  email, username, password
-}: types.NewUser) => {
+const registerFn = async ({ email, username, password }: types.NewUser) => {
   return fetcher<types.UserResponse>({
     path: "/users",
     headers: {} as const,
     body: JSON.stringify({
-      user: { email, username, password }
+      user: { email, username, password },
     }),
     method: "post",
   });
@@ -43,8 +41,22 @@ const loginFn = async ({
     method: "post",
     headers: {} as const,
     body: JSON.stringify({
-      user: { email, password }
+      user: { email, password },
     }),
+  });
+};
+
+const getProfileFn = async ({
+  username,
+  accessToken,
+}: {
+  username: string;
+  accessToken: string | null;
+}): Promise<types.ProfileResponse> => {
+  return fetcher<types.ProfileResponse>({
+    path: `/profile/${username}`,
+    headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
+    method: "get",
   });
 };
 
@@ -56,5 +68,8 @@ export default {
     login: loginFn,
     register: registerFn,
     me: getMeFn,
+  },
+  profile: {
+    profile: getProfileFn,
   },
 };

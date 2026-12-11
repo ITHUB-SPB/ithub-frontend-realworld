@@ -1,23 +1,22 @@
-import { createFileRoute, redirect } from '@tanstack/react-router'
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
-
-export const Route = createFileRoute('/settings')({
+export const Route = createFileRoute("/settings")({
   beforeLoad: ({ context }) => {
     if (!context.accessToken) {
-      throw redirect({ to: '/login' })
+      throw redirect({ to: "/login" });
     }
   },
   component: Settings,
-})
+});
 
 function Settings() {
-  const { setAccessToken } = Route.useRouteContext()
-  const navigate = Route.useNavigate()
+  const { setAccessToken } = Route.useRouteContext();
+  const navigate = Route.useNavigate();
 
   const handleLogout = () => {
-    setAccessToken(null)
-    navigate({ to: '/login' })
-  }
+    setAccessToken(null);
+    navigate({ to: "/login" });
+  };
 
-  return <button onClick={handleLogout}>Logout</button>
+  return <button onClick={handleLogout}>Logout</button>;
 }
