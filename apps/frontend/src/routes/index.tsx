@@ -1,23 +1,27 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-
+import * as z from "zod";
 import apiClient from "#/api/client";
 import * as types from "@repo/contract";
 
+
+const homeSearchSchema = z.object({
+  feed: z.literal('following').optional(),
+  page: z.number().positive().int().default(1),
+});
+
 export const Route = createFileRoute("/")({
-  // validateSearch: (search: Record<string, unknown>): types.UserSearch => ({
-  //   username: (search?.username as string) || undefined,
-  // }),
+  validateSearch: homeSearchSchema,
   component: Home,
 });
 
 function Home() {
   const { user } = Route.useRouteContext();
-  // const q = Route.useSearch();
+  const searchParams = Route.useSearch();
 
   const { data, error, isPending } = useQuery<types.MultipleArticlesResponse>({
-    queryFn: apiClient.articles.all,
-    queryKey: ['article', 'all'] // TODO: не забыть об изменяемых параметрах типа фильтров и пагинаций
+    queryFn:() => apiClient.articles.all({ page:searchParams.page }),
+    queryKey: ['article', 'all', { page: searchParams.page }] 
   })
 
   // const [search, setSearch] = useState<string | null>(q.username ?? null)
@@ -57,28 +61,31 @@ function Home() {
           <p>Загрузка...</p>
         </div>
       ) : (
-        <table>
-          <thead>
-            <tr>
-              <td>ID</td>
-              <td>Название</td>
-            </tr>
-          </thead>
-          <tbody>
+        <>
+
             {!data.articles?.length ? (
-              <tr>
-                <td colSpan={3}>Записей пока нет</td>
-              </tr>
+              <p>Записей пока нет</p>
             ) : (
-              data.articles.map(({ slug, title }) => (
-                <tr>
-                  <td>{slug}</td>
-                  <td>{title}</td>
-                </tr>
+              data.articles.map(({ slug, title, description }) => (
+                <Link to="/articale/$slug" key={slug} params={{ slug }}>
+                  <article>
+                    <h3>{title}</h3>
+                    <p>{description}</p>
+                  </article>
+                </Link>
               ))
             )}
-          </tbody>
-        </table>
+
+        <section>
+           {
+            Array
+            .from({ length: Math.ceil(data.articlesCount / 20) }, (_value, index) => index + 1)
+            .map(value => <Link to= "." key={value} search={{ page: value }}> {value} </Link>)
+           }
+           
+
+        </section>
+       </>
       )}
     </div>
   );

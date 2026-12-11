@@ -1,13 +1,23 @@
 import fetcher from "./fetcher";
 import * as types from '@repo/contract'
 
-const allArticlesFn = async () => {
+const allArticlesFn = async ({ page }: { page: number }) => {
   return fetcher<types.MultipleArticlesResponse>({
     path: "/articles",
     headers: {} as const,
     method: "get",
+    searchParams: {offset: 20 * ( page - 1 )},
   });
 };
+
+const articleBySlugFn = async ({ slug }: { slug: string }) => {
+  return fetcher<types.SingleArticleResponse>({
+    path: `/articles/${slug}`,
+    headers: {} as const,
+    method: "get",
+  });
+};
+  
 
 const registerFn = async ({
   email, username, password
@@ -51,6 +61,7 @@ const loginFn = async ({
 export default {
   articles: {
     all: allArticlesFn,
+    one: articleBySlugFn,
     create: (article: types.NewArticle, token: string) => fetcher<types.SingleArticleResponse>({
       path: "/articles", 
       method: "post", 
