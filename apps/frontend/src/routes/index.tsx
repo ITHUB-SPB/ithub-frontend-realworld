@@ -1,4 +1,4 @@
-import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, redirect, useNavigate, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 
 import { useAuth } from "#/auth";
@@ -73,11 +73,11 @@ function Home() {
           <p>Загрузка...</p>
         </div>
       ) : (
-        <div>
+        <div className="">
           {tagsData?.tags?.map((tag) => (
-            <a href="#" key={tag}>
+            <Link to="/tag/$tag" params={{ tag }}>
               {tag}
-            </a>
+            </Link>
           ))}
         </div>
       )}

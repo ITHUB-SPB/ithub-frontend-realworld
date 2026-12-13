@@ -38,7 +38,7 @@ const favoritedArticlesFn = async ({ username }: { username: string }) => {
   });
 };
 
-const singleArticle = async ({ slug }: { slug: string }) => {
+const singleArticleFn = async ({ slug }: { slug: string }) => {
   const result = await fetcher<types.SingleArticleResponse>({
     path: `/articles/${slug}`,
     headers: {
@@ -52,6 +52,17 @@ const singleArticle = async ({ slug }: { slug: string }) => {
   }
 
   return result;
+};
+
+const articleByTagFn = async ({ tag, page }: { tag: string; page: number }) => {
+  return fetcher<types.MultipleArticlesResponse>({
+    path: "/articles",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    method: "get",
+    searchParams: { tag, limit: 5, offset: 5 * (page - 1) },
+  });
 };
 
 type CreateArticleParams = types.NewArticle & {
@@ -204,10 +215,11 @@ export default {
   articles: {
     all: allArticlesFn,
     favorited: favoritedArticlesFn,
+    byTag: articleByTagFn,
     create: createArticleFn,
     update: updateArticleFn,
     delete: null,
-    single: singleArticle,
+    single: singleArticleFn,
   },
   auth: {
     login: loginFn,
