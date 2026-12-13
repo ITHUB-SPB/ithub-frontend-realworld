@@ -51,7 +51,14 @@ function Home() {
   return (
     <div className="p-8">
       <nav>
-        <span>{auth.user?.username}</span>
+        {auth.user?.username && (
+          <Link to="/profile/$username" params={{ username: auth.user?.username }}>
+            {auth.user?.username}
+          </Link>
+        )}
+
+        <Link to="/settings">settings</Link>
+        <Link to="/editor">new article</Link>
 
         <a
           href="#"
