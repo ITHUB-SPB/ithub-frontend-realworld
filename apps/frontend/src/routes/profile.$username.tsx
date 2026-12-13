@@ -1,4 +1,4 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, redirect, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 
 import apiClient from "#/api/client";
@@ -45,6 +45,10 @@ function UserProfile() {
       <p>{data?.profile.username}</p>
       <p>bio: {data?.profile.bio ?? <i>none</i>}</p>
       <p>following: {data?.profile.following ? "yeah" : "nah"}</p>
+
+      <Link to="/profile/$username/favorites" params={{ username }}>
+        user favorites
+      </Link>
     </div>
   );
 }
