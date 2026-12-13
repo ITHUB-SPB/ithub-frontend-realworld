@@ -1,9 +1,11 @@
-import { Outlet, createRootRouteWithContext, HeadContent } from "@tanstack/react-router";
+import {
+  Outlet,
+  createRootRouteWithContext,
+  HeadContent,
+} from "@tanstack/react-router";
 
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { TanStackDevtools } from "@tanstack/react-devtools";
-import type { User } from "@repo/contract";
-
 
 import "../styles.css";
 import picoCss from "../styles/pico.classless.css?url";

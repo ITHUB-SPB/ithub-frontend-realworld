@@ -4,7 +4,6 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import apiClient from "#/api/client";
 import * as types from "@repo/contract";
-import * as types from "@repo/contract";
 
 export const Route = createFileRoute("/login")({
   component: Login,
@@ -22,10 +21,6 @@ function Login() {
     types.UserResponse,
     types.HTTPValidationError,
     types.LoginUser
-  const { error, isPending, mutate } = useMutation<
-    types.UserResponse,
-    types.HTTPValidationError,
-    types.LoginUser
   >({
     mutationFn: apiClient.auth.login,
     onSuccess: (result) => {
@@ -35,7 +30,6 @@ function Login() {
     },
   });
 
-  return isPending ? (
   return isPending ? (
     <p>Загрузка...</p>
   ) : (
