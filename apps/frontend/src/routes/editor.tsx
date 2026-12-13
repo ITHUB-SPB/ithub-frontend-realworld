@@ -1,4 +1,4 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, redirect, Outlet, useRouterState } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -11,6 +11,9 @@ export const Route = createFileRoute("/editor")({
 });
 
 function Editor() {
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  if (pathname.startsWith("/editor/")) return <Outlet />;
+
   const { accessToken } = Route.useRouteContext();
   const { register, handleSubmit, formState } = useForm<Article>({
     resolver: zodResolver(NewArticle), defaultValues: { tagList: [] },

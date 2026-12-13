@@ -15,8 +15,11 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as ArticaleSlugRouteImport } from './routes/articale.$slug'
+import { Route as EditorSlugRouteImport } from './routes/editor.$slug'
 import { Route as ProfileUsernameRouteImport } from './routes/profile.$username'
 import { Route as RecordsIdRouteImport } from './routes/records.$id'
+import { Route as TagTagRouteImport } from './routes/tag.$tag'
+import { Route as ProfileUsernameFavoritesRouteImport } from './routes/profile.$username.favorites'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -48,6 +51,11 @@ const ArticaleSlugRoute = ArticaleSlugRouteImport.update({
   path: '/articale/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EditorSlugRoute = EditorSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => EditorRoute,
+} as any)
 const ProfileUsernameRoute = ProfileUsernameRouteImport.update({
   id: '/profile/$username',
   path: '/profile/$username',
@@ -58,37 +66,57 @@ const RecordsIdRoute = RecordsIdRouteImport.update({
   path: '/records/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TagTagRoute = TagTagRouteImport.update({
+  id: '/tag/$tag',
+  path: '/tag/$tag',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileUsernameFavoritesRoute =
+  ProfileUsernameFavoritesRouteImport.update({
+    id: '/favorites',
+    path: '/favorites',
+    getParentRoute: () => ProfileUsernameRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/editor': typeof EditorRoute
+  '/editor': typeof EditorRouteWithChildren
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/settings': typeof SettingsRoute
   '/articale/$slug': typeof ArticaleSlugRoute
-  '/profile/$username': typeof ProfileUsernameRoute
+  '/editor/$slug': typeof EditorSlugRoute
+  '/profile/$username': typeof ProfileUsernameRouteWithChildren
   '/records/$id': typeof RecordsIdRoute
+  '/tag/$tag': typeof TagTagRoute
+  '/profile/$username/favorites': typeof ProfileUsernameFavoritesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/editor': typeof EditorRoute
+  '/editor': typeof EditorRouteWithChildren
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/settings': typeof SettingsRoute
   '/articale/$slug': typeof ArticaleSlugRoute
-  '/profile/$username': typeof ProfileUsernameRoute
+  '/editor/$slug': typeof EditorSlugRoute
+  '/profile/$username': typeof ProfileUsernameRouteWithChildren
   '/records/$id': typeof RecordsIdRoute
+  '/tag/$tag': typeof TagTagRoute
+  '/profile/$username/favorites': typeof ProfileUsernameFavoritesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/editor': typeof EditorRoute
+  '/editor': typeof EditorRouteWithChildren
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/settings': typeof SettingsRoute
   '/articale/$slug': typeof ArticaleSlugRoute
-  '/profile/$username': typeof ProfileUsernameRoute
+  '/editor/$slug': typeof EditorSlugRoute
+  '/profile/$username': typeof ProfileUsernameRouteWithChildren
   '/records/$id': typeof RecordsIdRoute
+  '/tag/$tag': typeof TagTagRoute
+  '/profile/$username/favorites': typeof ProfileUsernameFavoritesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -99,8 +127,11 @@ export interface FileRouteTypes {
     | '/register'
     | '/settings'
     | '/articale/$slug'
+    | '/editor/$slug'
     | '/profile/$username'
     | '/records/$id'
+    | '/tag/$tag'
+    | '/profile/$username/favorites'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -109,8 +140,11 @@ export interface FileRouteTypes {
     | '/register'
     | '/settings'
     | '/articale/$slug'
+    | '/editor/$slug'
     | '/profile/$username'
     | '/records/$id'
+    | '/tag/$tag'
+    | '/profile/$username/favorites'
   id:
     | '__root__'
     | '/'
@@ -119,19 +153,23 @@ export interface FileRouteTypes {
     | '/register'
     | '/settings'
     | '/articale/$slug'
+    | '/editor/$slug'
     | '/profile/$username'
     | '/records/$id'
+    | '/tag/$tag'
+    | '/profile/$username/favorites'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  EditorRoute: typeof EditorRoute
+  EditorRoute: typeof EditorRouteWithChildren
   LoginRoute: typeof LoginRoute
   RegisterRoute: typeof RegisterRoute
   SettingsRoute: typeof SettingsRoute
   ArticaleSlugRoute: typeof ArticaleSlugRoute
-  ProfileUsernameRoute: typeof ProfileUsernameRoute
+  ProfileUsernameRoute: typeof ProfileUsernameRouteWithChildren
   RecordsIdRoute: typeof RecordsIdRoute
+  TagTagRoute: typeof TagTagRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -178,6 +216,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ArticaleSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/editor/$slug': {
+      id: '/editor/$slug'
+      path: '/$slug'
+      fullPath: '/editor/$slug'
+      preLoaderRoute: typeof EditorSlugRouteImport
+      parentRoute: typeof EditorRoute
+    }
     '/profile/$username': {
       id: '/profile/$username'
       path: '/profile/$username'
@@ -192,18 +237,56 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RecordsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tag/$tag': {
+      id: '/tag/$tag'
+      path: '/tag/$tag'
+      fullPath: '/tag/$tag'
+      preLoaderRoute: typeof TagTagRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile/$username/favorites': {
+      id: '/profile/$username/favorites'
+      path: '/favorites'
+      fullPath: '/profile/$username/favorites'
+      preLoaderRoute: typeof ProfileUsernameFavoritesRouteImport
+      parentRoute: typeof ProfileUsernameRoute
+    }
   }
 }
 
+interface EditorRouteChildren {
+  EditorSlugRoute: typeof EditorSlugRoute
+}
+
+const EditorRouteChildren: EditorRouteChildren = {
+  EditorSlugRoute: EditorSlugRoute,
+}
+
+const EditorRouteWithChildren =
+  EditorRoute._addFileChildren(EditorRouteChildren)
+
+interface ProfileUsernameRouteChildren {
+  ProfileUsernameFavoritesRoute: typeof ProfileUsernameFavoritesRoute
+}
+
+const ProfileUsernameRouteChildren: ProfileUsernameRouteChildren = {
+  ProfileUsernameFavoritesRoute: ProfileUsernameFavoritesRoute,
+}
+
+const ProfileUsernameRouteWithChildren = ProfileUsernameRoute._addFileChildren(
+  ProfileUsernameRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  EditorRoute: EditorRoute,
+  EditorRoute: EditorRouteWithChildren,
   LoginRoute: LoginRoute,
   RegisterRoute: RegisterRoute,
   SettingsRoute: SettingsRoute,
   ArticaleSlugRoute: ArticaleSlugRoute,
-  ProfileUsernameRoute: ProfileUsernameRoute,
+  ProfileUsernameRoute: ProfileUsernameRouteWithChildren,
   RecordsIdRoute: RecordsIdRoute,
+  TagTagRoute: TagTagRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

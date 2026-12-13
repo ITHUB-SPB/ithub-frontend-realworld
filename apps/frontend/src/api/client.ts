@@ -1,12 +1,12 @@
 import fetcher from "./fetcher";
 import * as types from '@repo/contract'
 
-const allArticlesFn = async ({ page }: { page: number }) => {
+const allArticlesFn = async ({ page, tag }: { page: number; tag?: string }) => {
   return fetcher<types.MultipleArticlesResponse>({
     path: "/articles",
     headers: {} as const,
     method: "get",
-    searchParams: {offset: 20 * ( page - 1 )},
+    searchParams: {offset: 20 * ( page - 1 ), ...(tag ? { tag } : {})},
   });
 };
 
@@ -68,12 +68,26 @@ export default {
       headers: { Authorization: `Bearer ${token}` }, 
       body: JSON.stringify({ article }),
     }),
+    update: (slug: string, article: types.UpdateArticle, token: string) => fetcher<types.SingleArticleResponse>({
+      path: `/articles/${slug}`,
+      method: "put",
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ article }),
+    }),
+    favorite: (slug: string, favorited: boolean, token: string) => fetcher<types.SingleArticleResponse>({
+      path: `/articles/${slug}/favorite`,
+      method: favorited ? "delete" : "post",
+      headers: { Authorization: `Bearer ${token}` },
+    }),
     byProfile: (username: string, favorite: boolean, token: string | null) => fetcher<types.MultipleArticlesResponse>({
       path: "/articles", 
       method: "get", 
       headers: token ? { Authorization: `Bearer ${token}` } : {},
       searchParams: favorite ? { favorited: username } : { author: username },
     }),
+  },
+  tags: {
+    all: () => fetcher<types.TagsResponse>({ path: "/tags", method: "get", headers: {} as const }),
   },
   profiles: {
     get: (username: string, token: string | null) => fetcher<types.ProfileResponse>({

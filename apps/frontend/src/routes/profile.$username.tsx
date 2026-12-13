@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import apiClient from "#/api/client";
 
@@ -7,8 +7,11 @@ export const Route = createFileRoute("/profile/$username")({ component: Profile 
 
 function Profile() {
   const { username } = Route.useParams();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  if (pathname.endsWith("/favorites")) return <Outlet />;
  
   const { accessToken, user } = Route.useRouteContext();
+  const navigate = useNavigate();
   
   const [favorite, setFavorite] = useState(false);
   
@@ -41,7 +44,7 @@ function Profile() {
    
     <button onClick={() => setFavorite(false)}>My Articles</button>{" "}
    
-    <button onClick={() => setFavorite(true)}>Favorited Articles</button>
+    <button onClick={() => navigate({ to: "/profile/$username/favorites", params: { username } })}>Favorited Articles</button>
     {articles.isPending && <p>Загрузка...</p>}
     
     {articles.error && <p>Ошибка: {articles.error.message}</p>}
@@ -49,7 +52,8 @@ function Profile() {
     {articles.data?.articles.length === 0 && <p>Статей пока нет</p>}
     
     {articles.data?.articles.map((article) => <div className="article-preview" key={article.slug}>
-      <h2>{article.title}</h2><p>{article.description}</p><p>{article.author.username} · {article.favoritesCount} ♥</p>
+      <h2><Link to="/articale/$slug" params={{ slug: article.slug }}>{article.title}</Link></h2><p>{article.description}</p><p>{article.author.username} · {article.favoritesCount} ♥</p>
+      {user?.username === article.author.username && <Link to="/editor/$slug" params={{ slug: article.slug }}>Edit</Link>}
     </div>)}
   </div></div>;
 }

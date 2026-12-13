@@ -24,7 +24,10 @@ function Home() {
     queryKey: ['article', 'all', { page: searchParams.page }] 
   })
 
-  // const [search, setSearch] = useState<string | null>(q.username ?? null)
+  const tags = useQuery<types.TagsResponse>({
+    queryKey: ["tags"],
+    queryFn: () => apiClient.tags.all(),
+  });
 
   if (error) {
     return (
@@ -66,13 +69,17 @@ function Home() {
             {!data.articles?.length ? (
               <p>Записей пока нет</p>
             ) : (
-              data.articles.map(({ slug, title, description }) => (
-                <Link to="/articale/$slug" key={slug} params={{ slug }}>
+              data.articles.map(({ slug, title, description, tagList, author }) => (
+                <article key={slug}>
+                <Link to="/articale/$slug" params={{ slug }}>
                   <article>
                     <h3>{title}</h3>
                     <p>{description}</p>
                   </article>
                 </Link>
+                {user?.username === author.username && <Link to="/editor/$slug" params={{ slug }}>Edit</Link>}
+                <div>{tagList.map((tag) => <Link to="/tag/$tag" params={{ tag }} key={tag}>#{tag} </Link>)}</div>
+                </article>
               ))
             )}
 
@@ -85,6 +92,10 @@ function Home() {
            
 
         </section>
+       <section>
+        <h2>Tags</h2>
+        {tags.data?.tags.map((tag) => <Link to="/tag/$tag" params={{ tag }} key={tag}>#{tag} </Link>)}
+       </section>
        </>
       )}
     </div>
