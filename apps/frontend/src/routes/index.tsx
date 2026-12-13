@@ -99,6 +99,7 @@ function Home() {
             <tr>
               <td>ID</td>
               <td>Название</td>
+              <td>Actions</td>
             </tr>
           </thead>
           <tbody>
@@ -107,10 +108,17 @@ function Home() {
                 <td colSpan={3}>Записей пока нет</td>
               </tr>
             ) : (
-              articlesData.articles.map(({ slug, title }) => (
+              articlesData.articles.map(({ slug, title, author }) => (
                 <tr>
                   <td>{slug}</td>
                   <td>{title}</td>
+                  <td>
+                    {author.username === auth.user?.username && (
+                      <Link to="/editor/$slug" params={{ slug }}>
+                        edit
+                      </Link>
+                    )}
+                  </td>
                 </tr>
               ))
             )}

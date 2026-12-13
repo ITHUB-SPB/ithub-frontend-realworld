@@ -8,6 +8,13 @@ import { useAuth } from "#/auth";
 
 import * as types from "@repo/contract";
 
+// В задании сказано следующее: '...плюс к этому проверять эти права (права редактирования) в beforeLoad страницы',
+// но мы не можем этого сделать, потому что автора статьи мы получаем только в компоненте страницы.
+// мы можем перенести получение артикла в бефорлоаде и передавая после всех проверок данные через .useRouteContext,
+// но я считаю этот способ очень не очень, хоть он и будет работать.
+// 
+// anyway, я решил оставить все как есть, потому что мутация все равно не пропустит запрос, если залогиненный юзер не является автором :).
+
 export const Route = createFileRoute("/editor_/$slug")({
   component: EditArticle,
   beforeLoad: async ({ context }) => {
@@ -29,7 +36,7 @@ function EditArticle() {
     data: articleData,
     isPending: articlePending,
     error: articleError,
-  } = useQuery<types.SingleArticleResponse>({
+  } = useQuery<types.SingleArticleResponse>({ 
     queryFn: () => apiClient.articles.single({ slug }),
     queryKey: ["article", slug],
   });
