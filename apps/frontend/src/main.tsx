@@ -13,6 +13,8 @@ const router = createRouter({
   defaultPreload: "intent",
   scrollRestoration: true,
   context: {
+    queryClient,
+    apiClient,
     accessToken: null,
     user: null,
     setAccessToken: () => {},
@@ -61,10 +63,7 @@ const Wrapper = () => {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <RouterProvider
-        router={router}
-        context={{ accessToken, user, setAccessToken, setUser }}
-      />
+      <RouterProvider router={router} context={{ accessToken, user, setAccessToken, setUser }} />
     </QueryClientProvider>
   );
 };

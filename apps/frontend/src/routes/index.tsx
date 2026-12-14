@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import * as z from "zod";
 
@@ -55,7 +55,7 @@ function Home() {
         )}
       </nav>
 
-      <h1 className="text-4xl font-bold">FastAPI Integration</h1>
+      <h1 className="text-4xl font-bold">Realworld</h1>
 
       <Link to="." search={{ page: 1 }}>
         Global Feed

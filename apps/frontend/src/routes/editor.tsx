@@ -2,15 +2,12 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
+import { NewArticle, type NewArticle as Article } from "@repo/contract";
 import apiClient from "#/api/client";
-import * as types from "@repo/contract";
 
 export const Route = createFileRoute("/editor")({
   beforeLoad: ({ context }) => {
-    if (!context.accessToken) {
-      throw redirect({ to: "/login" });
-    }
+    if (!context.accessToken) throw redirect({ to: "/login" });
   },
   component: Editor,
 });
