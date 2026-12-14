@@ -5,30 +5,39 @@
 }
 
 .typography--h1,
-.typography--h2 {
-  font-family: "Source Sans 3";
+.typography--h2,
+.typography--h3,
+.typography--h4 {
+  font-family: "Source Sans 3", sans-serif;
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+  line-height: 1.1;
 }
 
 .typography--h1 {
-  line-height: 40px;
-  font-size: 46px;
-  font-weight: 700;
+  font-size: 2.5rem;
 }
 
 .typography--h2 {
-  line-height: 36px;
-  font-size: 32px;
-  font-weight: 600;
+  font-size: 2rem;
+}
+
+.typography--h3 {
+  font-size: 1.75rem;
+}
+
+.typography--h4 {
+  font-size: 1.5rem;
 }
 
 .typography--regular,
 .typography--regular-bold,
 .typography--regular-gray {
-  font-family: "Lora";
+  font-family: "Lora", serif;
 }
 
 .typography--regular-gray {
-  line-height: 24px;
+  /* line-height: 24px;
   font-size: 16px;
-  font-weight: 400;
+  font-weight: 400; */
 }

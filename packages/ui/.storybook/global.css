@@ -1,0 +1,774 @@
+/*
+ * ============================================================================
+ * Conduit Minimal CSS v4
+ * Only includes classes actually used in this codebase
+ * ============================================================================
+ *
+ * USED CLASSES:
+ * Layout: container, row, col-xs-12, col-md-{3,6,8,9,10,12}, offset-md-{1,2,3}
+ * Nav: navbar, navbar-{light,brand,nav}, nav, nav-{pills,item,link}, outline-active
+ * Buttons: btn, btn-{sm,lg,primary,secondary}, btn-outline-{primary,secondary,danger}
+ * Forms: form-group, form-control, form-control-lg
+ * Cards: card, card-{block,footer,text}, comment-form
+ * Pagination: pagination, page-item, page-link
+ * Tags: tag-list, tag-default, tag-pill, tag-outline
+ * Pages: home-page, auth-page, settings-page, editor-page, profile-page, article-page
+ * Article: article-preview, article-meta, article-content, article-actions, articles-toggle
+ * Comments: comment-author, comment-author-img, mod-options, date-posted
+ * User: user-info, user-img, user-pic
+ * Misc: banner, logo-font, sidebar, feed-toggle, error-messages, counter,
+ *       preview-link, author, date, info, attribution, active, disabled,
+ *       pull-xs-right, text-xs-center, empty-feed-message
+ *
+ * NOTE: auth-page, settings-page, and empty-feed-message are semantic hooks
+ * used in templates but require no dedicated styles.
+ *
+ * ============================================================================
+ */
+
+:root {
+  --brand: #33aa44;
+  --brand-hover: #2b8e3a;
+  --brand-active: #237630;
+  --brand-dark: #237630;
+  --brand-light: #7dd88b;
+
+  --danger: #b85c5c;
+  --danger-light: #d7a3a3;
+
+  --secondary: #ccc;
+  --secondary-hover: #b3b3b3;
+  --secondary-border: #adadad;
+
+  --text: #373a3c;
+  --text-muted: #999;
+  --text-light: #bbb;
+  --text-lighter: #aaa;
+  --text-disabled: #818a91;
+
+  --border: #eee;
+  --bg-light: #f3f3f3;
+  --input-focus: var(--brand);
+
+  --content-width: 720px;
+  --content-breakpoint: 1080px;
+}
+
+/* ============================================================================
+ * CSS RESET & BASE
+ * ============================================================================ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  font-family: "Source Sans Pro", sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--text);
+  background-color: #fff;
+}
+
+/* Main content area grows to push footer down */
+app-root {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+app-root > *:not(app-layout-footer) {
+  flex-shrink: 0;
+}
+
+app-root > app-layout-footer,
+app-root > footer {
+  margin-top: auto;
+}
+
+ol,
+ul {
+  list-style: none;
+}
+
+hr {
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+  border: 0;
+  border-top: 1px solid #eee;
+}
+
+a {
+  color: var(--brand);
+  text-decoration: none;
+  background-color: transparent;
+  transition: color 0.15s ease;
+}
+
+a:focus,
+a:hover {
+  color: var(--brand-dark);
+  text-decoration: underline;
+}
+
+a:focus {
+  outline: thin dotted;
+  outline: 5px auto -webkit-focus-ring-color;
+  outline-offset: -2px;
+}
+
+a:not([href]) {
+  color: inherit;
+  text-decoration: none;
+}
+
+a:not([href]):focus,
+a:not([href]):hover {
+  color: inherit;
+  text-decoration: none;
+}
+
+a:not([href]):focus {
+  outline: none;
+}
+
+img {
+  vertical-align: middle;
+  border: 0;
+}
+
+p {
+  margin-bottom: 1rem;
+}
+
+.logo-font {
+  font-family: "Lora", serif;
+}
+
+.navbar-logo {
+  height: 1.25rem;
+  vertical-align: middle;
+}
+
+button,
+input,
+optgroup,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  margin: 0;
+}
+
+button {
+  overflow: visible;
+}
+
+button,
+select {
+  text-transform: none;
+}
+
+button,
+html input[type="button"],
+input[type="reset"],
+input[type="submit"] {
+  -webkit-appearance: button;
+  cursor: pointer;
+}
+
+button[disabled],
+html input[disabled] {
+  cursor: default;
+}
+
+button::-moz-focus-inner,
+input::-moz-focus-inner {
+  border: 0;
+  padding: 0;
+}
+
+input {
+  line-height: normal;
+}
+
+textarea {
+  overflow: auto;
+  resize: vertical;
+}
+
+input,
+button,
+select,
+textarea {
+  line-height: inherit;
+  border-radius: 0;
+}
+
+a,
+area,
+button,
+[role="button"],
+input,
+label,
+select,
+summary,
+textarea {
+  touch-action: manipulation;
+}
+
+fieldset {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+/* ============================================================================
+ * LAYOUT: CONTAINER & GRID
+ * ============================================================================ */
+
+.container {
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 15px;
+  padding-right: 15px;
+}
+
+@media (min-width: 544px) {
+  .container {
+    max-width: 576px;
+  }
+}
+
+@media (min-width: 768px) {
+  .container {
+    max-width: 720px;
+  }
+}
+
+@media (min-width: 992px) {
+  .container {
+    max-width: 940px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .container {
+    max-width: 1140px;
+  }
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  margin-left: -15px;
+  margin-right: -15px;
+}
+
+.col-xs-12 {
+  position: relative;
+  min-height: 1px;
+  padding-right: 15px;
+  padding-left: 15px;
+  flex: 0 0 100%;
+  max-width: 100%;
+}
+
+@media (min-width: 768px) {
+  .col-md-3 {
+    position: relative;
+    min-height: 1px;
+    padding-right: 15px;
+    padding-left: 15px;
+    flex: 0 0 25%;
+    max-width: 25%;
+  }
+
+  .col-md-6 {
+    position: relative;
+    min-height: 1px;
+    padding-right: 15px;
+    padding-left: 15px;
+    flex: 0 0 50%;
+    max-width: 50%;
+  }
+
+  .col-md-8 {
+    position: relative;
+    min-height: 1px;
+    padding-right: 15px;
+    padding-left: 15px;
+    flex: 0 0 66.66667%;
+    max-width: 66.66667%;
+  }
+
+  .col-md-9 {
+    position: relative;
+    min-height: 1px;
+    padding-right: 15px;
+    padding-left: 15px;
+    flex: 0 0 75%;
+    max-width: 75%;
+  }
+
+  .col-md-10 {
+    position: relative;
+    min-height: 1px;
+    padding-right: 15px;
+    padding-left: 15px;
+    flex: 0 0 83.33333%;
+    max-width: 83.33333%;
+  }
+
+  .col-md-12 {
+    position: relative;
+    min-height: 1px;
+    padding-right: 15px;
+    padding-left: 15px;
+    flex: 0 0 100%;
+    max-width: 100%;
+  }
+
+  .offset-md-1 {
+    margin-left: 8.33333%;
+  }
+
+  .offset-md-2 {
+    margin-left: 16.66667%;
+  }
+
+  .offset-md-3 {
+    margin-left: 25%;
+  }
+}
+
+/* ============================================================================
+ * FORMS
+ * ============================================================================ */
+
+.form-control {
+  display: block;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  font-size: 1rem;
+  line-height: 1.25;
+  color: #55595c;
+  background-color: #fff;
+  background-image: none;
+  background-clip: padding-box;
+  border: 1px solid #eee;
+  border-radius: 0.5rem;
+  transition: border-color 0.15s ease;
+}
+
+.form-control:focus {
+  border-color: var(--input-focus);
+  outline: none;
+}
+
+.form-control::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+.form-control:disabled,
+.form-control[readonly] {
+  background-color: #eceeef;
+  opacity: 1;
+}
+
+.form-control:disabled {
+  cursor: not-allowed;
+}
+
+.form-control-lg {
+  padding: 0.75rem 1.5rem;
+  font-size: 1.25rem;
+  border-radius: 0.625rem;
+}
+
+.form-group {
+  margin-bottom: 1rem;
+}
+
+/* ============================================================================
+ * NAVIGATION
+ * ============================================================================ */
+
+/* Navbar */
+.navbar {
+  position: relative;
+  padding: 0.5rem 1rem;
+}
+
+.navbar > .container {
+  display: flex;
+  align-items: center;
+}
+
+.navbar-brand {
+  padding-top: 0;
+  padding-bottom: 0.25rem;
+  margin-right: 2rem;
+  font-family: "Lora", serif;
+  font-size: 1.5rem;
+  color: #222;
+}
+
+.navbar-brand:focus,
+.navbar-brand:hover {
+  text-decoration: none;
+  color: #222;
+}
+
+.navbar-light .navbar-brand,
+.navbar-light .navbar-brand:focus,
+.navbar-light .navbar-brand:hover {
+  color: #222;
+}
+
+.navbar-light .navbar-nav .nav-link {
+  color: rgba(0, 0, 0, 0.3);
+}
+
+.navbar-light .navbar-nav .nav-link:focus,
+.navbar-light .navbar-nav .nav-link:hover {
+  color: rgba(0, 0, 0, 0.6);
+}
+
+.navbar-light .navbar-nav .active > .nav-link,
+.navbar-light .navbar-nav .active > .nav-link:focus,
+.navbar-light .navbar-nav .active > .nav-link:hover,
+.navbar-light .navbar-nav .nav-link.active,
+.navbar-light .navbar-nav .nav-link.active:focus,
+.navbar-light .navbar-nav .nav-link.active:hover {
+  color: rgba(0, 0, 0, 0.8);
+}
+
+.nav-link .user-pic {
+  height: 26px;
+  border-radius: 50px;
+  float: left;
+  margin-right: 5px;
+}
+
+/* ============================================================================
+ * UTILITIES
+ * ============================================================================ */
+
+.pull-xs-right {
+  float: right !important;
+}
+
+.text-xs-center {
+  text-align: center !important;
+}
+
+/* ============================================================================
+ * ERROR MESSAGES
+ * ============================================================================ */
+
+.error-messages {
+  color: var(--danger);
+  font-weight: bold;
+  padding-left: 2.5rem;
+  margin-bottom: 1rem;
+  list-style: disc;
+}
+
+/* ============================================================================
+ * HOME PAGE
+ * ============================================================================ */
+
+.home-page .banner p {
+  text-align: center;
+  font-size: 1rem;
+  font-weight: 300;
+  color: var(--text-muted);
+  margin-bottom: 0;
+}
+
+.home-page .banner p a {
+  color: var(--brand);
+  text-decoration: underline;
+}
+
+.home-page .banner h1 {
+  font-weight: 700;
+  text-align: center;
+  font-size: 3.5rem;
+  line-height: 1.1;
+  padding-bottom: 0.5rem;
+}
+
+.home-page .feed-toggle {
+  margin-bottom: -1px;
+}
+
+.home-page .sidebar {
+  margin-left: 10px;
+  padding-left: 20px;
+  background: none;
+  border-left: 1px solid #eee;
+}
+
+.home-page .sidebar p {
+  margin-bottom: 0.2rem;
+}
+
+/* ============================================================================
+ * ARTICLE PAGE
+ * ============================================================================ */
+
+.article-page .banner {
+  padding: 2rem 0;
+}
+
+.article-page .banner h1 {
+  font-size: 2.8rem;
+  font-weight: 600;
+  color: #222;
+}
+
+.article-page .banner .btn {
+  opacity: 0.8;
+}
+
+.article-page .banner .btn:hover {
+  transition: 0.1s all;
+  opacity: 1;
+}
+
+.article-page .banner .article-meta {
+  margin: 2rem 0 0 0;
+}
+
+.article-page .banner .article-meta .author {
+  color: var(--text);
+}
+
+.article-page .banner > .container,
+.article-page .article-content,
+.article-page .article-actions,
+.article-page .container.page > .row {
+  max-width: var(--content-width);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.article-page .article-content.row,
+.article-page .container.page > .row {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.article-page .article-content .col-md-12,
+.article-page .container.page > .row > [class*="col-"] {
+  padding-left: 0;
+  padding-right: 0;
+  flex: 0 0 100%;
+  max-width: 100%;
+  margin-left: 0;
+}
+
+footer > .container {
+  display: flex;
+  align-items: center;
+  max-width: var(--content-width);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.article-page .article-content p {
+  font-family: "Lora", serif;
+  font-size: 1.2rem;
+  line-height: 1.8rem;
+  margin-bottom: 2rem;
+}
+
+.article-page .article-content h1,
+.article-page .article-content h2,
+.article-page .article-content h3,
+.article-page .article-content h4,
+.article-page .article-content h5,
+.article-page .article-content h6 {
+  font-weight: 500;
+  margin: 1.6rem 0 1rem 0;
+}
+
+.article-page .article-content ul,
+.article-page .article-content ol {
+  margin-bottom: 1rem;
+  padding-left: 2.5rem;
+}
+
+.article-page .article-content ul ul,
+.article-page .article-content ul ol,
+.article-page .article-content ol ul,
+.article-page .article-content ol ol {
+  margin-bottom: 0;
+  padding-left: 2.5rem;
+}
+
+.article-page .article-content ul {
+  list-style: disc;
+}
+
+.article-page .article-content ul ul {
+  list-style: circle;
+}
+
+.article-page .article-content ul ul ul {
+  list-style: square;
+}
+
+.article-page .article-content ol {
+  list-style: decimal;
+}
+
+.article-page .article-content ol ol {
+  list-style: lower-alpha;
+}
+
+.article-page .article-content ol ol ol {
+  list-style: lower-roman;
+}
+
+.article-page .article-actions {
+  text-align: center;
+  margin-top: 1.5rem;
+  margin-bottom: 3rem;
+}
+
+.article-page .article-actions .article-meta .info {
+  text-align: left;
+}
+
+.article-page .comment-form .card-block {
+  padding: 0;
+}
+
+.article-page .comment-form .card-block textarea {
+  border: 0;
+  padding: 1.25rem;
+}
+
+.article-page .comment-form .card-footer .btn {
+  font-weight: 700;
+  float: right;
+}
+
+.article-page .comment-form .card-footer .comment-author-img {
+  height: 30px;
+  width: 30px;
+}
+
+.article-page .card {
+  border: 1px solid #eee;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.article-page .card .card-footer {
+  border-top: 1px solid #eee;
+  font-size: 0.8rem;
+  font-weight: 300;
+}
+
+.article-page .card .comment-author-img {
+  display: inline-block;
+  vertical-align: middle;
+  height: 20px;
+  width: 20px;
+  border-radius: 30px;
+}
+
+.article-page .card .comment-author {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.article-page .card .date-posted {
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: 5px;
+  color: var(--text-light);
+}
+
+.article-page .card .mod-options {
+  float: right;
+  color: #333;
+  font-size: 1rem;
+}
+
+.article-page .card .mod-options i {
+  margin-left: 5px;
+  opacity: 0.6;
+  cursor: pointer;
+}
+
+.article-page .card .mod-options i:hover {
+  opacity: 1;
+}
+
+/* ============================================================================
+ * PROFILE PAGE
+ * ============================================================================ */
+
+.profile-page .user-info {
+  text-align: center;
+  background: #fff;
+  border-top: 1px solid #eee;
+  border-bottom: 1px solid #eee;
+  padding: 2rem 0 1rem 0;
+}
+
+.profile-page .user-info .user-img {
+  width: 100px;
+  height: 100px;
+  border-radius: 100px;
+  margin-bottom: 1rem;
+}
+
+.profile-page .user-info h4 {
+  font-weight: 700;
+}
+
+.profile-page .user-info p {
+  margin: 0 auto 0.5rem auto;
+  color: var(--text-lighter);
+  max-width: 450px;
+  font-weight: 300;
+}
+
+.profile-page .user-info .action-btn {
+  float: right;
+  color: var(--text-muted);
+  border: 1px solid var(--text-muted);
+}
+
+.profile-page .articles-toggle {
+  margin: 1.5rem 0 -1px 0;
+}
+
+/* ============================================================================
+ * EDITOR PAGE
+ * ============================================================================ */
+
+.editor-page .tag-list i {
+  font-size: 0.6rem;
+  margin-right: 5px;
+  cursor: pointer;
+}

@@ -1,0 +1,24 @@
+/* ============================================================================
+ * BANNER
+ * ============================================================================ */
+
+.banner {
+  color: var(--text);
+  background: #fff;
+  border-top: 1px solid #eee;
+  border-bottom: 1px solid #eee;
+  padding: 2rem;
+  margin-bottom: 2rem;
+}
+
+.banner h1 {
+  margin-bottom: 0;
+}
+
+.container.page {
+  margin-top: 1.5rem;
+}
+
+.banner-logo {
+  height: 3rem;
+}
