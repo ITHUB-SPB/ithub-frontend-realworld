@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "../../.storybook/preview";
 
 import Input from "../components/input";
 
-const meta = {
+const meta = preview.meta({
   title: "UI/Input",
   component: Input,
   parameters: {
@@ -13,9 +13,6 @@ const meta = {
   args: {
     placeholder: "This is text",
   },
-} satisfies Meta<typeof Input>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const TextInput: Story = {};
+export const TextInput = meta.story();

@@ -1,6 +1,7 @@
 import classes from "./typography.module.css";
 
 export interface TypographyProps {
+  /** Отображение */
   variant: "h1" | "h2" | "regular" | "regular-bold" | "regular-gray";
   text: string;
 }

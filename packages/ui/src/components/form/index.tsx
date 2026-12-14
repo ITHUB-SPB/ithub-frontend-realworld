@@ -1,5 +1,5 @@
 import { type PropsWithChildren } from "react";
-import { Button } from "../button/Button";
+import { Button } from "../button";
 
 export interface FormProps extends PropsWithChildren<{
   header?: React.ReactElement;
