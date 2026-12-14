@@ -1,13 +1,395 @@
-* {
-  box-sizing: border-box;
+:root {
+  --paper: #fcfbf8;
+  --surface: #f0ede6;
+  --surface-hover: #eae5dc;
+  --ink: #24221e;
+  --muted: #666158;
+  --error: #8a3830;
+  --gutter: clamp(1.15rem, 4vw, 2rem);
+  --serif: "Lora", Georgia, serif;
+
+  color-scheme: light;
+  font:
+    400 1rem / 1.6 "Source Sans Pro",
+    system-ui,
+    sans-serif;
+  background: var(--paper);
+  color: var(--ink);
 }
 
-html,
-body,
-#app {
-  min-height: 100%;
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 body {
   margin: 0;
+  min-width: 0;
+  min-height: 100vh;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--serif);
+  font-weight: 400;
+  line-height: 1.18;
+  letter-spacing: -0.035em;
+}
+
+h1 {
+  font-size: clamp(2.45rem, 5vw, 3.9rem);
+}
+
+h2 {
+  font-size: clamp(1.55rem, 3vw, 2rem);
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.21em;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.container {
+  width: min(calc(100% - var(--gutter) - var(--gutter)), 47rem);
+  margin-inline: auto;
+}
+
+.navbar-inner,
+.navbar-nav,
+.feed-toggle,
+.article-meta,
+.profile-identity,
+.pagination ul {
+  display: flex;
+  align-items: center;
+}
+
+.navbar-inner {
+  width: min(calc(100% - var(--gutter) - var(--gutter)), 66rem);
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.75rem;
+  padding-block: 0.9rem;
+}
+
+.navbar-brand {
+  font: 700 1.65rem / 1 var(--serif);
+  letter-spacing: -0.06em;
+  text-decoration: none;
+  padding-block: 0.55rem;
+}
+
+.navbar-nav,
+.pagination ul {
+  flex-wrap: wrap;
+  gap: 0 1.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav-link,
+.feed-toggle .text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  color: var(--muted);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.nav-link:hover,
+.nav-link.active,
+.feed-toggle .text-button:hover,
+.feed-toggle [aria-pressed="true"] {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 0.34em;
+}
+
+.user-pic,
+.article-meta img,
+.user-img {
+  flex: none;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.user-pic {
+  width: 1.5rem;
+}
+
+.page {
+  padding-block: clamp(2.75rem, 8vw, 6rem) 5rem;
+}
+
+.home-page .banner {
+  margin-bottom: clamp(1.35rem, 4vw, 2.7rem);
+}
+
+.banner h1 {
+  font-size: clamp(3.55rem, 9vw, 6rem);
+  letter-spacing: -0.065em;
+  line-height: 1.04;
+}
+
+.feed-toggle {
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.article-preview {
+  margin-block: 0 2.6rem;
+}
+
+.article-meta {
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 0.65rem;
+  color: var(--muted);
+  font-size: 0.94rem;
+}
+
+.article-meta img {
+  width: 1.7rem;
+}
+
+.author {
+  text-decoration: none;
+}
+
+.author:hover {
+  text-decoration: underline;
+}
+
+.favorite-count {
+  margin-inline-start: 0.35rem;
+}
+
+.preview-link {
+  display: block;
+  text-decoration: none;
+}
+
+.preview-link p,
+.article-description,
+.form-intro,
+.empty-feed-message,
+.status-message,
+.label-note {
+  color: var(--muted);
+}
+
+.preview-link p {
+  max-width: 62ch;
+  margin-top: 0.35rem;
+}
+
+.preview-link:hover h2 {
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+
+.pagination ul {
+  gap: 0.3rem;
+}
+
+.page-link {
+  display: grid;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding-inline: 0.4rem;
+  place-items: center;
+  border-radius: 0.35rem;
+  text-decoration: none;
+}
+
+.page-link:hover {
+  background: var(--surface-hover);
+}
+
+.page-item.active .page-link {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.auth-page {
+  max-width: 25rem;
+}
+
+.settings-page {
+  max-width: 34rem;
+}
+
+.form-intro {
+  margin-top: 0.55rem;
+}
+
+.entry-form {
+  margin-top: 1.85rem;
+}
+
+.entry-form fieldset {
+  display: grid;
+  gap: 1.05rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.entry-form label {
+  min-width: 0;
+  font-weight: 600;
+}
+
+.entry-form :is(input, textarea) {
+  display: block;
+  width: 100%;
+  min-height: 2.85rem;
+  margin-top: 0.28rem;
+  padding: 0.65rem 0.85rem;
+  border: 0;
+  border-radius: 0.38rem;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 400;
+}
+
+.entry-form textarea {
+  resize: vertical;
+}
+
+.entry-form ::placeholder {
+  color: var(--muted);
+}
+
+button {
+  width: fit-content;
+  min-height: 2.75rem;
+  padding: 0.52rem 1rem;
+  border: 0;
+  border-radius: 0.38rem;
+  background: var(--ink);
+  color: var(--paper);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #45413a;
+}
+
+button:disabled,
+.entry-form fieldset:disabled button {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.text-button,
+.text-button:hover {
+  padding-inline: 0;
+  background: transparent;
+  color: var(--muted);
+}
+
+.logout-button {
+  margin-top: 1rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.logout-button:hover {
+  color: var(--ink);
+}
+
+.error-messages {
+  margin: 0.75rem 0;
+  padding: 0;
+  list-style: none;
+  color: var(--error);
+}
+
+.field-error {
+  display: block;
+  margin-top: 0.22rem;
+  color: var(--error);
+  font-weight: 400;
+}
+
+.entry-form [aria-invalid="true"] {
+  background: #f3e7e2;
+}
+
+.status-message {
+  margin-top: 0.75rem;
+}
+
+.user-info {
+  margin-bottom: 2.35rem;
+}
+
+.profile-identity {
+  gap: clamp(0.85rem, 3vw, 1.35rem);
+  margin-bottom: 0.9rem;
+}
+
+.profile-identity p {
+  color: var(--muted);
+}
+
+.user-img {
+  width: clamp(3.4rem, 10vw, 4.7rem);
+}
+
+.article-header {
+  margin-bottom: 2.3rem;
+}
+
+.article-description {
+  margin: 0.75rem 0 1.2rem;
+  font-size: 1.15rem;
+}
+
+.article-content {
+  max-width: 64ch;
+  font: 400 1.08rem / 1.8 var(--serif);
+  white-space: pre-wrap;
+}
+
+@media (max-width: 32rem) {
+  .navbar-inner {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .navbar-nav {
+    gap: 0 1.15rem;
+  }
 }

@@ -59,6 +59,10 @@ const Wrapper = () => {
     return () => { active = false; };
   }, [accessToken]);
 
+  useEffect(() => {
+    void router.invalidate();
+  }, [accessToken, user]);
+
   return (
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} context={{ accessToken, user, setAccessToken, setUser }} />
