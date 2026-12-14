@@ -2,12 +2,11 @@ import { useState } from "react";
 import { fn } from "storybook/test";
 
 import preview from "../../.storybook/preview";
-
-import Post from "../components/post";
+import ArticleCard from "../components/article";
 
 const meta = preview.meta({
-  title: "UI/Post",
-  component: Post,
+  title: "UI/ArticleCard",
+  component: ArticleCard,
   parameters: {
     layout: "centered",
   },
@@ -19,7 +18,7 @@ const meta = preview.meta({
       fullname: "John Lobster",
     },
     title: "This is text",
-    content: "This is text",
+    description: "This is text",
     tags: ["tag", "tag"],
     favoriteCount: 64,
     favorited: false,
@@ -35,7 +34,7 @@ const meta = preview.meta({
     };
 
     return (
-      <Post
+      <ArticleCard
         {...props}
         favoriteCount={currentFavoritedCount}
         favorited={currentFavorited}

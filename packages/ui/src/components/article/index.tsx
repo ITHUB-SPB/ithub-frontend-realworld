@@ -5,7 +5,7 @@ import classes from "./article.module.css";
 
 export interface ArticleCardProps {
     title: string;
-    content: string;
+    description: string;
     /** Список тэгов поста */
     tags: string[];
     author: {
@@ -19,7 +19,7 @@ export interface ArticleCardProps {
 
 export default function ArticleCard({
     title,
-    content,
+    description,
     favorited,
     favoriteCount,
     handleFavorite,
@@ -35,29 +35,29 @@ export default function ArticleCard({
                     <span className={classes.date}>January 20th</span>
                 </div>
 
-                <button className="btn btn-outline-primary btn-sm pull-xs-right">
-                    <i className="ion-heart"></i> 29
-                </button>
-
                 <Button
                     onClick={handleFavorite}
-                    kind={favorited ? "outlined" : "primary"}
-                    label={String(favoriteCount)}
-                />
+                    size="sm"
+                    filled={!favorited}
+                    kind="primary"
+                    // убедиться, что применятся классы btn-outline-primary и pull-xs-right
+                >
+                    <>
+                        <i className="ion-heart"></i> {String(favoriteCount)}
+                    </>
+                </Button>
             </div>
 
             <a href="/article/how-to-build-webapps-that-scale" className={classes["preview-link"]}>
-                <h1>How to build webapps that scale</h1>
-                <p>This is the description for the post.</p>
+                <Typography variant="h1" text={title} />
+                <Typography variant="regular-gray" text={description} />
+
                 <span>Read more...</span>
                 <ul className="tag-list">
                     <li className="tag-default tag-pill tag-outline">realworld</li>
                     <li className="tag-default tag-pill tag-outline">implementations</li>
                 </ul>
             </a>
-
-            <Typography variant="h2" text={title} />
-            <Typography variant="regular-gray" text={content} />
         </div>
     );
 }
