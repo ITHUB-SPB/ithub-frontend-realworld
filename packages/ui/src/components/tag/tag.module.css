@@ -3,47 +3,46 @@
  * ============================================================================ */
 
 .tag-pill {
-  padding-right: 0.6em;
-  padding-left: 0.6em;
-  border-radius: 10rem;
+    padding-right: 0.6em;
+    padding-left: 0.6em;
+    border-radius: 10rem;
 }
 
 .tag-default {
-  background-color: transparent;
-  color: #222;
-  border: 1px solid #eee;
-  border-radius: 100px;
-  font-size: 0.8rem;
-  line-height: 1.1rem;
-  padding: 0.35rem 0.75rem;
-  white-space: nowrap;
-  margin-right: 0.5rem;
-  margin-bottom: 0.5rem;
-  display: inline-block;
-  transition: background 300ms ease;
+    background-color: transparent;
+    color: #222;
+    border: 1px solid #eee;
+    border-radius: 100px;
+    font-size: 0.8rem;
+    line-height: 1.1rem;
+    padding: 0.35rem 0.75rem;
+    white-space: nowrap;
+    margin-right: 0.5rem;
+    margin-bottom: 0.5rem;
+    display: inline-block;
+    transition: background 300ms ease;
 }
 
 .tag-default:hover {
-  text-decoration: none;
-  background-color: #eee;
+    text-decoration: none;
+    background-color: #eee;
 }
 
 .tag-default[href]:focus,
 .tag-default[href]:hover {
-  background-color: #eee;
+    background-color: #eee;
 }
 
 .tag-default.tag-outline {
-  border: 1px solid var(--border);
-  color: var(--text-lighter);
-  background: none;
+    border: 1px solid var(--border);
+    color: var(--text-lighter);
+    background: none;
 }
 
 ul.tag-list {
-  display: inline-block;
+    display: inline-block;
 }
 
 ul.tag-list li {
-  display: inline-block;
+    display: inline-block;
 }
-

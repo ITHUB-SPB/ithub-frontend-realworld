@@ -3,29 +3,29 @@
  * ============================================================================ */
 
 footer {
-  background: #fff;
-  border-top: 1px solid #eee;
-  margin-top: 42px;
-  padding: 1rem 0;
-  width: 100%;
+    background: #fff;
+    border-top: 1px solid #eee;
+    margin-top: 42px;
+    padding: 1rem 0;
+    width: 100%;
 }
 
 footer .logo-font {
-  color: #222;
+    color: #222;
 }
 
 footer a {
-  color: #222;
+    color: #222;
 }
 
 footer .attribution {
-  margin-left: 10px;
-  font-size: 0.8rem;
-  color: var(--text-light);
-  font-weight: 300;
+    margin-left: 10px;
+    font-size: 0.8rem;
+    color: var(--text-light);
+    font-weight: 300;
 }
 
 .footer-logo {
-  height: 1rem;
-  display: block;
+    height: 1rem;
+    display: block;
 }

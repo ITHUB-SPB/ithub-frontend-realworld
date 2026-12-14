@@ -89,12 +89,12 @@ app-root {
   flex: 1;
 }
 
-app-root > *:not(app-layout-footer) {
+app-root>*:not(app-layout-footer) {
   flex-shrink: 0;
 }
 
-app-root > app-layout-footer,
-app-root > footer {
+app-root>app-layout-footer,
+app-root>footer {
   margin-top: auto;
 }
 
@@ -408,13 +408,14 @@ fieldset {
  * NAVIGATION
  * ============================================================================ */
 
+
 /* Navbar */
 .navbar {
   position: relative;
   padding: 0.5rem 1rem;
 }
 
-.navbar > .container {
+.navbar>.container {
   display: flex;
   align-items: center;
 }
@@ -449,9 +450,9 @@ fieldset {
   color: rgba(0, 0, 0, 0.6);
 }
 
-.navbar-light .navbar-nav .active > .nav-link,
-.navbar-light .navbar-nav .active > .nav-link:focus,
-.navbar-light .navbar-nav .active > .nav-link:hover,
+.navbar-light .navbar-nav .active>.nav-link,
+.navbar-light .navbar-nav .active>.nav-link:focus,
+.navbar-light .navbar-nav .active>.nav-link:hover,
 .navbar-light .navbar-nav .nav-link.active,
 .navbar-light .navbar-nav .nav-link.active:focus,
 .navbar-light .navbar-nav .nav-link.active:hover {
@@ -477,6 +478,7 @@ fieldset {
   text-align: center !important;
 }
 
+
 /* ============================================================================
  * ERROR MESSAGES
  * ============================================================================ */
@@ -488,6 +490,7 @@ fieldset {
   margin-bottom: 1rem;
   list-style: disc;
 }
+
 
 /* ============================================================================
  * HOME PAGE
@@ -560,23 +563,23 @@ fieldset {
   color: var(--text);
 }
 
-.article-page .banner > .container,
+.article-page .banner>.container,
 .article-page .article-content,
 .article-page .article-actions,
-.article-page .container.page > .row {
+.article-page .container.page>.row {
   max-width: var(--content-width);
   margin-left: auto;
   margin-right: auto;
 }
 
 .article-page .article-content.row,
-.article-page .container.page > .row {
+.article-page .container.page>.row {
   margin-left: auto;
   margin-right: auto;
 }
 
 .article-page .article-content .col-md-12,
-.article-page .container.page > .row > [class*="col-"] {
+.article-page .container.page>.row>[class*="col-"] {
   padding-left: 0;
   padding-right: 0;
   flex: 0 0 100%;
@@ -584,7 +587,7 @@ fieldset {
   margin-left: 0;
 }
 
-footer > .container {
+footer>.container {
   display: flex;
   align-items: center;
   max-width: var(--content-width);
