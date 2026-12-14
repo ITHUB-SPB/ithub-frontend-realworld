@@ -1,6 +1,22 @@
-import type { Preview } from "@storybook/react-vite";
+import { definePreview } from "@storybook/react-vite";
+import { INITIAL_VIEWPORTS } from 'storybook/viewport'
 
-const preview: Preview = {
+export default definePreview({
+  addons: [],
+  globalTypes: {
+    theme: {
+      description: 'Global theme',
+      toolbar: {
+        title: 'Theme',
+        icon: 'circlehollow',
+        items: ['light', 'dark'],
+        dynamicTitle: true,
+      },
+    },
+  },
+  initialGlobals: {
+    theme: 'light',
+  },
   parameters: {
     controls: {
       matchers: {
@@ -8,7 +24,9 @@ const preview: Preview = {
         date: /Date$/i,
       },
     },
-
+    viewport: {
+      options: INITIAL_VIEWPORTS
+    },
     a11y: {
       // 'todo' - show a11y violations in the test UI only
       // 'error' - fail CI on a11y violations
@@ -16,6 +34,4 @@ const preview: Preview = {
       test: "todo",
     },
   },
-};
-
-export default preview;
+});

@@ -1,41 +1,50 @@
 import { createFileRoute } from "@tanstack/react-router";
-import apiClient from "#/api/client";
 import { useMutation } from "@tanstack/react-query";
-import * as types from "@repo/contract";
-import { useForm } from "react-hook-form";
+import { useForm } from 'react-hook-form'
 import { zodResolver } from "@hookform/resolvers/zod";
+import apiClient from "#/api/client";
+import * as types from "@repo/contract";
 
 export const Route = createFileRoute("/register")({
   component: Register,
 });
 
 function Register() {
-  const { register, handleSubmit } = useForm({
-    resolver: zodResolver(types.NewUser),
-  });
+  const { register, formState, handleSubmit } = useForm({
+    resolver: zodResolver(types.NewUser)
+  })
 
-  const { auth } = Route.useRouteContext();
+  const { setAccessToken } = Route.useRouteContext();
   const navigate = Route.useNavigate();
 
-  const { error, isPending, mutate } = useMutation<types.UserResponse, Error, types.NewUser>({
+  const { error, isPending, mutate } = useMutation<
+    types.UserResponse,
+    types.HTTPValidationError,
+    types.NewUser
+  >({
     mutationFn: apiClient.auth.register,
     onSuccess: (result) => {
-      auth.setUser(result.user);
-      return navigate({ to: "/" });
+      setAccessToken(result.user.token);
+      navigate({ to: "/" });
     },
   });
 
   return isPending ? (
     <p>Загрузка...</p>
   ) : (
-    <form method="post" onSubmit={handleSubmit((data) => mutate(data))}>
-      {error ? <p role="alert">Ошибка: {error.message}</p> : null}
+    <form method="post" onSubmit={handleSubmit(data => { mutate(data) })}>
+      {error ? <p>Ошибка {error.detail?.at(0)?.msg ?? ""}</p> : null}
 
-      <input type="text" placeholder="Логин" {...register("username")} />
-      <input type="email" placeholder="Email" {...register("email")} />
-      <input type="password" placeholder="Пароль" {...register("password")} />
+      <input type="text" placeholder="Логин" {...register('username')} />
+      <p>{formState.errors.username?.message ?? ""}</p>
 
-      <button type="submit">Войти</button>
+      <input type="email" placeholder="Почта" {...register('email')} />
+      <p>{formState.errors.email?.message ?? ""}</p>
+
+      <input type="password" placeholder="Пароль" {...register('password')} />
+      <p>{formState.errors.password?.message ?? ""}</p>
+
+      <button type="submit">Зарегистрироваться</button>
     </form>
   );
 }

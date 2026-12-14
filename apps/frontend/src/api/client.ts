@@ -1,21 +1,25 @@
 import fetcher from "./fetcher";
+import * as types from '@repo/contract'
 
-import type * as types from "@repo/contract";
-
-const jsonHeaders = { "Content-Type": "application/json" } as const;
-const authHeaders = (accessToken?: string | null) =>
-  accessToken ? { Authorization: `Bearer ${accessToken}` as const } : {};
-
-const allArticlesFn = (
-  searchParams: { author?: string; favorited?: string; page: number },
-  accessToken?: string | null,
-) =>
-  fetcher<types.MultipleArticlesResponse>({
+const allArticlesFn = async ({ page }: { page: number }) => {
+  return fetcher<types.MultipleArticlesResponse>({
     path: "/articles",
-    headers: authHeaders(accessToken),
+    headers: {} as const,
     method: "get",
-    searchParams: { offset: 20 * (searchParams.page - 1) },
+    searchParams: { offset: 20 * (page - 1) }
   });
+};
+
+const feedFn = async ({ page, token }: { page: number, token: string }) => {
+  return fetcher<types.MultipleArticlesResponse>({
+    path: "/articles/feed",
+    headers: {
+      "Authorization": `Bearer ${token}`
+    } as const,
+    method: "get",
+    searchParams: { offset: 20 * (page - 1) }
+  });
+};
 
 const articleBySlugFn = async ({ slug }: { slug: string }) => {
   return fetcher<types.SingleArticleResponse>({
@@ -25,101 +29,84 @@ const articleBySlugFn = async ({ slug }: { slug: string }) => {
   });
 };
 
-const createArticleFn = (accessToken: string, article: types.NewArticle) =>
-  fetcher<types.SingleArticleResponse>({
-    path: "/articles",
-    headers: { ...authHeaders(accessToken), ...jsonHeaders },
-    method: "post",
-    body: JSON.stringify({ article } satisfies types.NewArticleRequest),
-  });
-
-//Регистрация
-const registerFn = async ({ email, username, password }: types.NewUser) => {
+const registerFn = async ({
+  email, username, password
+}: types.NewUser) => {
   return fetcher<types.UserResponse>({
     path: "/users",
-    headers: jsonHeaders,
+    headers: {} as const,
     body: JSON.stringify({
-      user: { email, username, password },
+      user: { email, username, password }
     }),
     method: "post",
   });
 };
 
-const getMeFn = async ({ accessToken }: { accessToken: string | null }) => {
-  const { user } = await fetcher<types.UserResponse>({
+const getMeFn = async ({
+  accessToken,
+}: {
+  accessToken: string | null;
+}): Promise<types.UserResponse> => {
+  return fetcher<types.UserResponse>({
     path: "/user",
-    headers: authHeaders(accessToken),
+    headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
     method: "get",
   });
-
-  return user;
 };
 
-const updateMeFn = async (accessToken: string, input: types.UpdateUser) => {
-  const { user } = await fetcher<types.UserResponse>({
-    path: "/user",
-    headers: { ...authHeaders(accessToken), ...jsonHeaders },
-    method: "put",
-    body: JSON.stringify({ user: input } satisfies types.UpdateUserRequest),
-  });
-
-  return user;
-};
-
-//Вход
-const loginFn = async ({ email, password }: types.LoginUser) => {
+const loginFn = async ({
+  email,
+  password,
+}: types.LoginUser): Promise<types.UserResponse> => {
   return fetcher<types.UserResponse>({
     path: "/users/login",
-    headers: jsonHeaders,
-    body: JSON.stringify({
-      user: { email, password },
-    }),
     method: "post",
+    headers: {} as const,
+    body: JSON.stringify({
+      user: { email, password }
+    }),
   });
-};
-
-const getProfileFn = async (username: string, accessToken?: string | null) => {
-  const { profile } = await fetcher<types.ProfileResponse>({
-    path: `/profiles/${encodeURIComponent(username)}`,
-    headers: authHeaders(accessToken),
-    method: "get",
-  });
-
-  return profile;
-};
-
-const setFollowingFn = async (
-  accessToken: string,
-  username: string,
-  following: boolean,
-) => {
-  const { profile } = await fetcher<types.ProfileResponse>({
-    path: `/profiles/${encodeURIComponent(username)}/follow`,
-    headers: authHeaders(accessToken),
-    method: following ? "post" : "delete",
-  });
-
-  return profile;
 };
 
 export default {
   articles: {
     all: allArticlesFn,
-    create: createArticleFn,
     one: articleBySlugFn,
+    feed: feedFn,
+    create: (article: types.NewArticle, token: string) => fetcher<types.SingleArticleResponse>({
+      path: "/articles",
+      method: "post",
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ article }),
+    }),
+    byProfile: (username: string, favorite: boolean, token: string | null) => fetcher<types.MultipleArticlesResponse>({
+      path: "/articles",
+      method: "get",
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      searchParams: favorite ? { favorited: username } : { author: username },
+    }),
   },
-  records: {
-    create: null,
-    delete: null,
+  profiles: {
+    get: (username: string, token: string | null) => fetcher<types.ProfileResponse>({
+      path: `/profiles/${encodeURIComponent(username)}`,
+      method: "get",
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    }),
+    follow: (username: string, token: string, following: boolean) => fetcher<types.ProfileResponse>({
+      path: `/profiles/${encodeURIComponent(username)}/follow`,
+      method: following ? "delete" : "post",
+      headers: { Authorization: `Bearer ${token}` },
+    }),
   },
   auth: {
+    update: (user: types.UpdateUser, token: string) => fetcher<types.UserResponse>({
+      path: "/user",
+      method: "put",
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ user }),
+    }),
     login: loginFn,
     register: registerFn,
     me: getMeFn,
-    updateMe: updateMeFn,
-  },
-  profiles: {
-    get: getProfileFn,
-    setFollowing: setFollowingFn,
   },
 };

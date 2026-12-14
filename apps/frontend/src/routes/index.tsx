@@ -1,8 +1,9 @@
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { createFileRoute, Link } from "@tanstack/react-router";
 import * as z from 'zod';
 
 import apiClient from "#/api/client";
+import * as types from "@repo/contract";
 
 const homeSearchSchema = z.object({
   feed: z.literal('following').optional(),
@@ -11,6 +12,11 @@ const homeSearchSchema = z.object({
 
 export const Route = createFileRoute("/")({
   validateSearch: homeSearchSchema,
+  beforeLoad: ({ context, search }) => {
+    if (search.feed === "following" && !context.accessToken) {
+      throw redirect({ to: '/', search: { page: 1 } })
+    }
+  },
   component: Home,
 });
 
@@ -19,11 +25,15 @@ function Home() {
   const searchParams = Route.useSearch();
 
   const { data, error, isPending } = useQuery<types.MultipleArticlesResponse>({
-    queryFn: () => apiClient.articles.all({ page: searchParams.page }),
-    queryKey: ['article', 'all', { page: searchParams.page }]
+    queryFn: () => searchParams.feed
+      ? apiClient.articles.feed({ page: searchParams.page, token: user!.token })
+      : apiClient.articles.all({ page: searchParams.page }),
+    queryKey: [
+      'article', 
+      searchParams.feed ? 'feed' : 'all', 
+      { page: searchParams.page }
+    ]
   })
-
-  // const [search, setSearch] = useState<string | null>(q.username ?? null)
 
   if (error) {
     return (
@@ -43,16 +53,10 @@ function Home() {
         {user ? <Link to="/profile/$username" params={{ username: user.username }}>{user.username}</Link> : <Link to="/login">Sign in</Link>}
       </nav>
 
-      <h1 className="text-4xl font-bold">FastAPI Integration</h1>
+      <h1 className="text-4xl font-bold">Realworld</h1>
 
-      {/* <input
-        className="border"
-        type="text"
-        name="search"
-        placeholder='Поиск...'
-        value={search ?? ""}
-        onChange={e => setSearch(e.target.value)}
-      /> */}
+      <Link to="." search={{ page: 1 }}>Global Feed</Link>
+      {user ? <Link to="." search={{ page: 1, feed: "following" }}>Your Feed</Link> : null}
 
       {isPending ? (
         <div className="p-8">
@@ -83,6 +87,6 @@ function Home() {
           </section>
         </>
       )}
-    </main>
+    </div>
   );
 }
