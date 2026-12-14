@@ -1,16 +1,18 @@
 import React from "react";
 
-import "./button.css";
+import classes from "./button.module.css";
 
 export interface ButtonProps {
   /** Тип кнопки */
   kind: "primary" | "outlined" | "danger";
+  /** Тип кнопки */
+  filled?: boolean;
   /** Иконка кнопки*/
   icon?: React.ReactElement;
   /** Размер кнопки*/
   size?: "default" | "large";
   /** Текст кнопки */
-  label: string;
+  children: React.ReactElement;
   /** Обработчик кликов */
   onClick?: () => void;
   /** CSS-стили */
@@ -24,10 +26,11 @@ export interface ButtonProps {
 /** Основной UI-компонент для пользовательских взаимодействий */
 export const Button = ({
   kind,
+  filled = false,
   icon,
   type = "button",
-  size = "default",
-  label,
+  size = "md",
+  children,
   disabled = false,
   onClick,
   style = {},
@@ -41,13 +44,13 @@ export const Button = ({
 
   return (
     <button
-      className={["storybook-button", `storybook-button--${size}`, mode].join(" ")}
+      className={[classes.btn, classes[`btn-${size}`], classes[`btn-${kind}`]].join(" ")}
       style={style}
       type={type}
       disabled={disabled}
       onClick={onClick}
     >
-      {label}
+      {children}
     </button>
   );
 };
