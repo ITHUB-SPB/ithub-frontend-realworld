@@ -21,33 +21,33 @@ import { Route as TagTagRouteImport } from './routes/tag.$tag'
 import { Route as ProfileUsernameFavoritesRouteImport } from './routes/profile.$username_.favorites'
 
 const IndexRoute = IndexRouteImport.update({
-  id: "/",
-  path: "/",
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const EditorRoute = EditorRouteImport.update({
-  id: "/editor",
-  path: "/editor",
+  id: '/editor',
+  path: '/editor',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const LoginRoute = LoginRouteImport.update({
-  id: "/login",
-  path: "/login",
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const RegisterRoute = RegisterRouteImport.update({
-  id: "/register",
-  path: "/register",
+  id: '/register',
+  path: '/register',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const SettingsRoute = SettingsRouteImport.update({
-  id: "/settings",
-  path: "/settings",
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const ArticleSlugRoute = ArticleSlugRouteImport.update({
-  id: "/article/$slug",
-  path: "/article/$slug",
+  id: '/article/$slug',
+  path: '/article/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EditorSlugRoute = EditorSlugRouteImport.update({
@@ -56,8 +56,8 @@ const EditorSlugRoute = EditorSlugRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProfileUsernameRoute = ProfileUsernameRouteImport.update({
-  id: "/profile/$username",
-  path: "/profile/$username",
+  id: '/profile/$username',
+  path: '/profile/$username',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TagTagRoute = TagTagRouteImport.update({
@@ -110,7 +110,7 @@ export interface FileRoutesById {
   '/profile/$username_/favorites': typeof ProfileUsernameFavoritesRoute
 }
 export interface FileRouteTypes {
-  fileRoutesByFullPath: FileRoutesByFullPath;
+  fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/editor'
@@ -161,7 +161,7 @@ export interface RootRouteChildren {
   ProfileUsernameFavoritesRoute: typeof ProfileUsernameFavoritesRoute
 }
 
-declare module "@tanstack/react-router" {
+declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
     '/': {
       id: '/'
@@ -250,4 +250,4 @@ const rootRouteChildren: RootRouteChildren = {
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
-  ._addFileTypes<FileRouteTypes>();
+  ._addFileTypes<FileRouteTypes>()
