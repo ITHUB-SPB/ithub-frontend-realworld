@@ -1,10 +1,10 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "../../.storybook/preview";
 
 import Form from "../components/form";
 import Input from "../components/input";
 import Typography from "../components/typography";
 
-const meta = {
+const meta = preview.meta({
   title: "UI/Form",
   component: Form,
   parameters: {
@@ -21,9 +21,6 @@ const meta = {
       </Form>
     );
   },
-} satisfies Meta<typeof Form>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Primary: Story = {};
+export const Primary = meta.story();

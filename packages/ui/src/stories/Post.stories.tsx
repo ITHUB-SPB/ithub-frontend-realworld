@@ -1,10 +1,11 @@
 import { useState } from "react";
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
+
+import preview from "../../.storybook/preview";
 
 import Post from "../components/post";
 
-const meta = {
+const meta = preview.meta({
   title: "UI/Post",
   component: Post,
   parameters: {
@@ -42,15 +43,12 @@ const meta = {
       />
     );
   },
-} satisfies Meta<typeof Post>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Primary = meta.story();
 
-export const Primary: Story = {};
-
-export const Favorited: Story = {
+export const Favorited = meta.story({
   args: {
     favorited: true,
   },
-};
+});

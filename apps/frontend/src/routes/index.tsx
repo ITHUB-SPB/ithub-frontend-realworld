@@ -1,20 +1,20 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import * as z from 'zod';
+import * as z from "zod";
 
 import apiClient from "#/api/client";
 import * as types from "@repo/contract";
 
 const homeSearchSchema = z.object({
-  feed: z.literal('following').optional(),
-  page: z.number().positive().int().default(1)
-})
+  feed: z.literal("following").optional(),
+  page: z.number().positive().int().default(1),
+});
 
 export const Route = createFileRoute("/")({
   validateSearch: homeSearchSchema,
   beforeLoad: ({ context, search }) => {
     if (search.feed === "following" && !context.accessToken) {
-      throw redirect({ to: '/', search: { page: 1 } })
+      throw redirect({ to: "/", search: { page: 1 } });
     }
   },
   component: Home,
@@ -25,15 +25,12 @@ function Home() {
   const searchParams = Route.useSearch();
 
   const { data, error, isPending } = useQuery<types.MultipleArticlesResponse>({
-    queryFn: () => searchParams.feed
-      ? apiClient.articles.feed({ page: searchParams.page, token: user!.token })
-      : apiClient.articles.all({ page: searchParams.page }),
-    queryKey: [
-      'article', 
-      searchParams.feed ? 'feed' : 'all', 
-      { page: searchParams.page }
-    ]
-  })
+    queryFn: () =>
+      searchParams.feed
+        ? apiClient.articles.feed({ page: searchParams.page, token: user!.token })
+        : apiClient.articles.all({ page: searchParams.page }),
+    queryKey: ["article", searchParams.feed ? "feed" : "all", { page: searchParams.page }],
+  });
 
   if (error) {
     return (
@@ -47,16 +44,27 @@ function Home() {
   return (
     <div className="p-8">
       <nav>
-        <Link to="/">Home</Link>{" "}
-        <Link to="/editor">New Article</Link>{" "}
+        <Link to="/">Home</Link> <Link to="/editor">New Article</Link>{" "}
         <Link to="/settings">Settings</Link>{" "}
-        {user ? <Link to="/profile/$username" params={{ username: user.username }}>{user.username}</Link> : <Link to="/login">Sign in</Link>}
+        {user ? (
+          <Link to="/profile/$username" params={{ username: user.username }}>
+            {user.username}
+          </Link>
+        ) : (
+          <Link to="/login">Sign in</Link>
+        )}
       </nav>
 
       <h1 className="text-4xl font-bold">Realworld</h1>
 
-      <Link to="." search={{ page: 1 }}>Global Feed</Link>
-      {user ? <Link to="." search={{ page: 1, feed: "following" }}>Your Feed</Link> : null}
+      <Link to="." search={{ page: 1 }}>
+        Global Feed
+      </Link>
+      {user ? (
+        <Link to="." search={{ page: 1, feed: "following" }}>
+          Your Feed
+        </Link>
+      ) : null}
 
       {isPending ? (
         <div className="p-8">
@@ -79,11 +87,14 @@ function Home() {
           )}
 
           <section>
-            {
-              Array
-                .from({ length: Math.ceil(data.articlesCount / 20) }, (_value, index) => index + 1)
-                .map(value => <Link to="." key={value} search={{ page: value }}>{value}</Link>)
-            }
+            {Array.from(
+              { length: Math.ceil(data.articlesCount / 20) },
+              (_value, index) => index + 1,
+            ).map((value) => (
+              <Link to="." key={value} search={{ page: value }}>
+                {value}
+              </Link>
+            ))}
           </section>
         </>
       )}

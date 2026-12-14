@@ -1,8 +1,7 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
-
+import preview from "../../.storybook/preview";
 import Typography from "../components/typography";
 
-const meta = {
+const meta = preview.meta({
   title: "UI/Typography",
   component: Typography,
   parameters: {
@@ -13,25 +12,22 @@ const meta = {
   args: {
     text: "This is text",
   },
-} satisfies Meta<typeof Typography>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Heading1: Story = {
+export const Heading1 = meta.story({
   args: {
     variant: "h1",
   },
-};
+});
 
-export const Heading2: Story = {
+export const Heading2 = meta.story({
   args: {
     variant: "h2",
   },
-};
+});
 
-export const RegularGray: Story = {
+export const RegularGray = meta.story({
   args: {
     variant: "regular-gray",
   },
-};
+});

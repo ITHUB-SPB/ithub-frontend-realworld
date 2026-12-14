@@ -5,7 +5,7 @@ import { TanStackDevtools } from "@tanstack/react-devtools";
 import type { QueryClient } from "@tanstack/react-query";
 
 import type { User } from "@repo/contract";
-import apiClient from '../api/client';
+import apiClient from "../api/client";
 import "../styles.css";
 import picoCss from "../styles/pico.classless.css?url";
 
@@ -17,9 +17,9 @@ type UserContext = {
 };
 
 type ProviderContext = {
-  queryClient: QueryClient,
-  apiClient: typeof apiClient
-}
+  queryClient: QueryClient;
+  apiClient: typeof apiClient;
+};
 
 export const Route = createRootRouteWithContext<UserContext & ProviderContext>()({
   component: RootComponent,

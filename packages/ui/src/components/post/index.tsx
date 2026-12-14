@@ -1,4 +1,4 @@
-import { Button } from "../button/Button";
+import { Button } from "../button";
 import Typography from "../typography";
 
 import classes from "./post.module.css";
