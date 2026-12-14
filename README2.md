@@ -136,7 +136,9 @@ function Login() {
 ```
 
 **3 день**
+
 Сделали страницу для создания статьи editor.ts
+
 ```
 function Editor() {
   const { accessToken } = Route.useRouteContext();
@@ -239,7 +241,9 @@ function Editor() {
   );
 }
 ```
+
 Сделали страницу профиля
+
 ```
 function Profile() {
   const { username } = Route.useParams();
@@ -274,7 +278,9 @@ function Profile() {
   );
 }
 ```
+
 Logout и настройка профиля
+
 ```
 
     reset({
@@ -382,3 +388,63 @@ Logout и настройка профиля
     </div>
   );
 ```
+
+***4 день***
+
+Доработали API для получения статей, добавили пагинацию, получение персональной ленты и отдельной статьи по slug.
+```ts
+const allArticlesFn = async ({ page }: { page: number }) => {
+  return fetcher<types.MultipleArticlesResponse>({
+    path: "/articles",
+    headers: {} as const,
+    method: "get",
+    searchParams: { offset: 20 * (page - 1) }
+  });
+};
+
+const feedFn = async ({ page, token }: { page: number, token: string }) => {
+  return fetcher<types.MultipleArticlesResponse>({
+    path: "/articles/feed",
+    headers: {
+      "Authorization": `Bearer ${token}`
+    } as const,
+    method: "get",
+    searchParams: { offset: 20 * (page - 1) }
+  });
+};
+
+const articleBySlugFn = async ({ slug }: { slug: string }) => {
+  return fetcher<types.SingleArticleResponse>({
+    path: `/articles/${slug}`,
+    headers: {} as const,
+    method: "get",
+  });
+};
+```
+
+Сделали страницу просмотра отдельной статьи article.$slug.tsx. Настроили загрузку данных через loader и вывод заголовка, описания и текста статьи.
+
+```ts
+export const Route = createFileRoute('/article/$slug')({
+  loader: async ({ context, params }) => {
+    return await context.queryClient.query({
+      queryFn: () => context.apiClient.articles.one({ slug: params.slug }),
+      queryKey: ['article', 'one', params.slug]
+    })
+  },
+  component: ArticleDetails,
+})
+
+function ArticleDetails() {
+  const data = Route.useLoaderData()
+
+  return (
+    <main>
+      <h2>{data?.article.title}</h2>
+      <p>{data?.article.description}</p>
+      <p>{data?.article.body}</p>
+    </main>
+  )
+}
+```
+
