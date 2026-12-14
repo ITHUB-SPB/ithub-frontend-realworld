@@ -1,21 +1,23 @@
 import { definePreview } from "@storybook/react-vite";
-import { INITIAL_VIEWPORTS } from 'storybook/viewport'
+import { INITIAL_VIEWPORTS } from "storybook/viewport";
+import addonA11y from "@storybook/addon-a11y";
+import addonDocs from "@storybook/addon-docs";
 
 export default definePreview({
-  addons: [],
+  addons: [addonA11y(), addonDocs()],
   globalTypes: {
     theme: {
-      description: 'Global theme',
+      description: "Global theme",
       toolbar: {
-        title: 'Theme',
-        icon: 'circlehollow',
-        items: ['light', 'dark'],
+        title: "Theme",
+        icon: "circlehollow",
+        items: ["light", "dark"],
         dynamicTitle: true,
       },
     },
   },
   initialGlobals: {
-    theme: 'light',
+    theme: "light",
   },
   parameters: {
     controls: {
@@ -25,7 +27,7 @@ export default definePreview({
       },
     },
     viewport: {
-      options: INITIAL_VIEWPORTS
+      options: INITIAL_VIEWPORTS,
     },
     a11y: {
       // 'todo' - show a11y violations in the test UI only

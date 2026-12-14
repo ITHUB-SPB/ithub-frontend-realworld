@@ -3,9 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import apiClient from "#/api/client";
 
-export const Route = createFileRoute("/profile/$username")({
-  component: Profile,
-});
+export const Route = createFileRoute("/profile/$username")({ component: Profile });
 
 function Profile() {
   const { username } = Route.useParams();
@@ -23,19 +21,13 @@ function Profile() {
 
   const articles = useQuery({
     queryKey: ["profile-articles", username, favorite, accessToken],
-    queryFn: () =>
-      apiClient.articles.byProfile(username, favorite, accessToken),
+    queryFn: () => apiClient.articles.byProfile(username, favorite, accessToken),
   });
 
   const follow = useMutation({
     mutationFn: () =>
-      apiClient.profiles.follow(
-        username,
-        accessToken!,
-        profile.data!.profile.following,
-      ),
-    onSuccess: (data) =>
-      queryClient.setQueryData(["profile", username, accessToken], data),
+      apiClient.profiles.follow(username, accessToken!, profile.data!.profile.following),
+    onSuccess: (data) => queryClient.setQueryData(["profile", username, accessToken], data),
   });
   if (profile.isPending) return <p>Загрузка...</p>;
 

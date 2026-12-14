@@ -27,7 +27,7 @@ export default async <ResultType = void>({
   try {
     const url = new URL(`/api${path}`, baseUrl);
 
-    console.log(path, baseUrl, url.toString())
+    console.log(path, baseUrl, url.toString());
 
     for (const [param, value] of Object.entries(searchParams)) {
       url.searchParams.append(param, String(value));
@@ -35,8 +35,8 @@ export default async <ResultType = void>({
 
     const headersMerged = {
       "Content-Type": "application/json",
-      ...headers
-    }
+      ...headers,
+    };
 
     const requestInit = {
       credentials: "include",

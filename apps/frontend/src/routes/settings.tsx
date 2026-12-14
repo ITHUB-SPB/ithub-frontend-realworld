@@ -13,8 +13,7 @@ export const Route = createFileRoute("/settings")({
 });
 
 function Settings() {
-  const { user, accessToken, setAccessToken, setUser } =
-    Route.useRouteContext();
+  const { user, accessToken, setAccessToken, setUser } = Route.useRouteContext();
   const navigate = Route.useNavigate();
   if (!user) return <p>Загрузка...</p>;
   return (
@@ -69,11 +68,7 @@ function SettingsForm({
           <input placeholder="URL of profile picture" {...register("image")} />
 
           <input placeholder="Your Name" {...register("username")} />
-          <textarea
-            rows={8}
-            placeholder="Short bio about you"
-            {...register("bio")}
-          />
+          <textarea rows={8} placeholder="Short bio about you" {...register("bio")} />
 
           <input type="email" placeholder="Email" {...register("email")} />
           <p>{formState.errors.email?.message}</p>

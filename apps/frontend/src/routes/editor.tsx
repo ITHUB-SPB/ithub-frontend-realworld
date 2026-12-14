@@ -17,56 +17,47 @@ export const Route = createFileRoute("/editor")({
 
 function Editor() {
   const { accessToken } = Route.useRouteContext();
-  const newArticleSchema = types.NewArticle.extend({
-    tagList: z.string(),
+  const { register, handleSubmit, formState } = useForm<Article>({
+    resolver: zodResolver(NewArticle),
+    defaultValues: { tagList: [] },
   });
-  const { register, formState, handleSubmit } = useForm({
-    resolver: zodResolver(newArticleSchema),
-  });
-  const navigate = Route.useNavigate();
-  const { error, isPending, mutate } = useMutation<
-    types.NewArticleRequest,
-    types.HTTPValidationError,
-    types.NewArticle & { token: string }
-  >({
-    mutationFn: apiClient.editor,
-    onSuccess: () => {
-      console.log("yupee");
-      navigate({ to: "/" });
-    },
+  const mutation = useMutation({
+    mutationFn: (article: Article) => apiClient.articles.create(article, accessToken!),
   });
 
-  return isPending ? (
-    <p>Загрузка...</p>
-  ) : (
-    <form
-      method="post"
-      //   onSubmit={handleSubmit((data) => {
-      //     mutate(data);
-      //     console.log("btn clicked")
-      //   })}
-      onSubmit={handleSubmit(
-        (data) => {
-          mutate({
-            ...data,
-            tagList: data.tagList.split(","),
-            token: accessToken!,
-          });
-          console.log("valid", data);
-        },
-        (errors) => {
-          console.log("invalid", errors);
-        },
-      )}
-    >
-      {error ? <p>Ошибка: {error.detail?.at(0)?.msg ?? ""}</p> : null}
+  return (
+    <div className="editor-page">
+      <div className="container page">
+        <h1>New article</h1>
+        {mutation.error && <p>Ошибка: {mutation.error.message}</p>}
 
-      <input type="text" placeholder="title" {...register("title")} />
-      <p> {formState.errors.title?.message ?? ""}</p>
-      <input type="text" placeholder="desc" {...register("description")} />
-      <input type="text" placeholder="body" {...register("body")} />
-      <input type="text" placeholder="tags" {...register("tagList")} />
-      <button type="submit">post</button>
-    </form>
+        {mutation.data && <p>Статья опубликована: {mutation.data.article.title}</p>}
+        <form onSubmit={handleSubmit((data) => mutation.mutate(data))}>
+          <input placeholder="Article Title" {...register("title")} />
+          <p>{formState.errors.title?.message}</p>
+
+          <input placeholder="What's this article about?" {...register("description")} />
+          <p>{formState.errors.description?.message}</p>
+
+          <textarea rows={8} placeholder="Write your article (in markdown)" {...register("body")} />
+
+          <p>{formState.errors.body?.message}</p>
+          <input
+            placeholder="Enter tags (через запятую)"
+            {...register("tagList", {
+              setValueAs: (value: string | string[]) =>
+                Array.isArray(value)
+                  ? value
+                  : value
+                      .split(",")
+                      .map((tag) => tag.trim())
+                      .filter(Boolean),
+            })}
+          />
+
+          <button disabled={mutation.isPending}>Publish Article</button>
+        </form>
+      </div>
+    </div>
   );
 }
