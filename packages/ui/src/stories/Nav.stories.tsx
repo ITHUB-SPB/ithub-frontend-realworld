@@ -16,8 +16,8 @@ export const Guest = meta.story({
 export const User = meta.story({
   args: {
     user: {
-      username: "John Doe",
-      image: "/avatars/john-avatar.jpg",
+      username: "John Persona",
+      image: "/avatars/johnpersonaavatar.jpg",
     },
   },
 });
@@ -25,7 +25,7 @@ export const User = meta.story({
 export const UserDefault = meta.story({
   args: {
     user: {
-      username: "John Doe",
+      username: "John Persona",
     },
   },
 });
