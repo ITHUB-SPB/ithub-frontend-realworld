@@ -26,5 +26,5 @@ export default defineMain({
     menuOnboardingChecklist: false,
     backgrounds: false,
   },
-  staticDirs: ['../public']
+  staticDirs: ["../public"],
 });
