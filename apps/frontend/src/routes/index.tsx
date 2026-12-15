@@ -4,7 +4,7 @@ import * as z from "zod";
 
 import apiClient from "#/api/client";
 import * as types from "@repo/contract";
-import { Banner, Navbar, Typography } from "@repo/ui";
+import { ArticleCard, Banner, Navbar, Typography } from "@repo/ui";
 
 const homeSearchSchema = z.object({
   feed: z.literal("following").optional(),
@@ -74,12 +74,17 @@ function Home() {
                 {!data.articles?.length ? (
                   <p>Записей пока нет</p>
                 ) : (
-                  data.articles.map(({ slug, title, description }) => (
+                  data.articles.map(({ slug, ...props }) => (
                     <Link to="/article/$slug" params={{ slug }} key={slug}>
-                      <article>
-                        <h3>{title}</h3>
-                        <p>{description}</p>
-                      </article>
+                      <ArticleCard
+                        title={props.title}
+                        description={props.description}
+                        tags={props.tagList}
+                        author={props.author}
+                        favoriteCount={props.favoritesCount}
+                        favorited={props.favorited}
+                        handleFavorite={() => { }}
+                      />
                     </Link>
                   ))
                 )}

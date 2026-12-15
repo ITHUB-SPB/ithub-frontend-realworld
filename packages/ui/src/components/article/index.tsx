@@ -9,8 +9,8 @@ export interface ArticleCardProps {
   /** Список тэгов поста */
   tags: string[];
   author: {
-    fullname: string;
-    avatar: string;
+    username: string;
+    image?: string | null;
   };
   favoriteCount: number;
   favorited: boolean;
