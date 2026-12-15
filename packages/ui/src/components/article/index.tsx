@@ -41,6 +41,7 @@ export default function ArticleCard({
           size="sm"
           filled={!favorited}
           kind="primary"
+          // убедиться, что применятся классы btn-outline-primary и pull-xs-right
         >
           <>
             <i className="ion-heart"></i> {String(favoriteCount)}
@@ -48,10 +49,7 @@ export default function ArticleCard({
         </Button>
       </div>
 
-      <a
-        href="/article/how-to-build-webapps-that-scale"
-        className="preview-link"
-      >
+      <a href="/article/how-to-build-webapps-that-scale" className={classes["preview-link"]}>
         <Typography variant="h1" text={title} />
         <Typography variant="regular-gray" text={description} />
 

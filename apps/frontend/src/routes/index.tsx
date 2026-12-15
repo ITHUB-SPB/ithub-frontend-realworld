@@ -4,6 +4,7 @@ import * as z from "zod";
 
 import apiClient from "#/api/client";
 import * as types from "@repo/contract";
+import { Banner, Navbar, Typography } from "@repo/ui";
 
 const homeSearchSchema = z.object({
   feed: z.literal("following").optional(),
@@ -50,74 +51,65 @@ function Home() {
 
   return (
     <div className="home-page">
-      {/* <Navbar {user}/> */}
+      <Navbar user={user} />
+
+      <Banner heading="Realworld">
+        <p>A place to share your knowledge.</p>
+      </Banner>
 
       <div className="container page">
         <div className="row">
           <div className="col-md-9">
-            <div className="feed-toggle"></div>
+            <div className="feed-toggle">
+              <Link to="." search={{ page: 1 }}>
+                Global Feed
+              </Link>
+              {user ? (
+                <Link to="." search={{ page: 1, feed: "following" }}>
+                  Your Feed
+                </Link>
+              ) : null}
+            </div>
+
+            {isPending ? (
+              <div className="p-8">
+                <h1 className="text-4xl font-bold">FastAPI Integration</h1>
+                <p>Загрузка...</p>
+              </div>
+            ) : (
+              <>
+                {!data.articles?.length ? (
+                  <p>Записей пока нет</p>
+                ) : (
+                  data.articles.map(({ slug, title, description }) => (
+                    <Link to="/article/$slug" params={{ slug }} key={slug}>
+                      <article>
+                        <h3>{title}</h3>
+                        <p>{description}</p>
+                      </article>
+                    </Link>
+                  ))
+                )}
+                <section>
+                  {Array.from(
+                    { length: Math.ceil(data.articlesCount / 20) },
+                    (_value, index) => index + 1,
+                  ).map((value) => (
+                    <Link to="." key={value} search={{ page: value }}>
+                      {value}
+                    </Link>
+                  ))}
+                </section>
+              </>
+            )}
+          </div>
+          <div className="col-md-3">
+            <div className="sidebar">
+              <p>Popular Tags</p>
+            </div>
           </div>
         </div>
       </div>
-      <div className="col-md-9">
-        <div className="feed-toggle"></div>
-      </div>
-
-      <nav>
-        <Link to="/">Home</Link> <Link to="/editor">New Article</Link>{" "}
-        <Link to="/settings">Settings</Link>{" "}
-        {user ? (
-          <Link to="/profile/$username" params={{ username: user.username }}>
-            {user.username}
-          </Link>
-        ) : (
-          <Link to="/login">Sign in</Link>
-        )}
-      </nav>
-
-      <h1 className="text-4xl font-bold">Realworld</h1>
-
-      <Link to="." search={{ page: 1 }}>
-        Global Feed
-      </Link>
-      {user ? (
-        <Link to="." search={{ page: 1, feed: "following" }}>
-          Your Feed
-        </Link>
-      ) : null}
-
-      {isPending ? (
-        <div className="p-8">
-          <h1 className="text-4xl font-bold">FastAPI Integration</h1>
-          <p>Загрузка...</p>
-        </div>
-      ) : (
-        <>
-          {!data.articles?.length ? (
-            <p>Записей пока нет</p>
-          ) : (
-            data.articles.map(({ slug, title, description }) => (
-              <Link to="/article/$slug" params={{ slug }} key={slug}>
-                <article>
-                  <h3>{title}</h3>
-                  <p>{description}</p>
-                </article>
-              </Link>
-            ))
-          )}
-
-          <section>
-            {Array.from(
-              { length: Math.ceil(data.articlesCount / 20) },
-              (_value, index) => index + 1,
-            ).map((value) => (
-              <Link to="." key={value} search={{ page: value }}>
-                {value}
-              </Link>
-            ))}
-          </section>
-        </>
-      )}
     </div>
   );
 }

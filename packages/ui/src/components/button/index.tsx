@@ -36,7 +36,7 @@ export const Button = ({
   style = {},
 }: ButtonProps) => {
   // https://github.com/Jedwatson/classnames
-  
+
   return (
     <button
       className={[classes.btn, classes[`btn-${size}`], classes[`btn-${kind}`]].join(" ")}
