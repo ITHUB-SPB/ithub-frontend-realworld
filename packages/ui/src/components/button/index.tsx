@@ -3,15 +3,15 @@ import React from "react";
 import classes from "./button.module.css";
 
 export interface ButtonProps {
-  /** Тип кнопки */
-  kind: "primary" | "outlined" | "danger";
-  /** Тип кнопки */
+  /** Назначение кнопки */
+  kind: "primary" | "secondary" | "danger";
+  /** Оформление кнопки (заливка)*/
   filled?: boolean;
   /** Иконка кнопки*/
   icon?: React.ReactElement;
   /** Размер кнопки*/
-  size?: "default" | "large";
-  /** Текст кнопки */
+  size?: "sm" | "md" | "lg";
+  /** Содержимое кнопки */
   children: React.ReactElement;
   /** Обработчик кликов */
   onClick?: () => void;
@@ -35,13 +35,8 @@ export const Button = ({
   onClick,
   style = {},
 }: ButtonProps) => {
-  const mode =
-    kind === "primary"
-      ? "storybook-button--primary"
-      : kind === "outlined"
-        ? "storybook-button--outlined"
-        : "storybook-button--danger";
-
+  // https://github.com/Jedwatson/classnames
+  
   return (
     <button
       className={[classes.btn, classes[`btn-${size}`], classes[`btn-${kind}`]].join(" ")}

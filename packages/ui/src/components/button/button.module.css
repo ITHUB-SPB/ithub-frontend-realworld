@@ -282,8 +282,8 @@ fieldset[disabled] a.btn {
   border-color: var(--danger-light);
 }
 
-
 /* Button sizes */
+
 .btn-md {
   padding: 0.5rem 1rem;
   font-size: 1rem;
