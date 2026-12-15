@@ -1,35 +1,31 @@
 import preview from "../../.storybook/preview";
-import Navbar, { NavItem } from "../components/nav";
+import Navbar from "../components/nav";
 
 const meta = preview.meta({
-  component: NavItem,
-  title: "UI/NavItem",
+  component: Navbar,
+  title: "UI/Navbar",
   tags: ["autodocs"],
 });
 
-export const Basic = meta.story({
+export const Guest = meta.story({
   args: {
-    href: "/",
-    label: "Home",
+    user: null,
   },
 });
 
-export const Active = meta.story({
+export const User = meta.story({
   args: {
-    href: "/",
-    label: "Home",
-    isActive: true,
+    user: {
+      username: "John Doe",
+      image: "/avatars/john-avatar.jpg",
+    },
   },
 });
 
-export const CustomLabel = meta.story({
+export const UserDefault = meta.story({
   args: {
-    href: "/settings",
-    label: (
-      <>
-        <i className="ion-gear-a"></i>&nbsp;Settings{" "}
-      </>
-    ),
-    isActive: true,
+    user: {
+      username: "John Doe",
+    },
   },
 });

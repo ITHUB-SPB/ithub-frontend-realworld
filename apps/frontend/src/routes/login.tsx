@@ -25,7 +25,6 @@ function Login() {
     mutationFn: apiClient.auth.login,
     onSuccess: (result) => {
       setAccessToken(result.user.token);
-      setAccessToken(result.user.token);
       navigate({ to: "/" });
     },
   });

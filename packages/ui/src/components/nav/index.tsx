@@ -63,7 +63,7 @@ export default function Navbar({ user }: NavbarProps) {
               label={
                 <>
                   <img
-                    src={user.image ?? "/default-avatar.png"}
+                    src={user.image ?? "/avatars/loadbearinghatsunemiku.png"}
                     className={classes["user-pic"]}
                   />
                   Eric Simons

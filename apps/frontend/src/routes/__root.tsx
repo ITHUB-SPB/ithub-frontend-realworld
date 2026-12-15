@@ -1,17 +1,12 @@
-import {
-  Outlet,
-  createRootRouteWithContext,
-  HeadContent,
-} from "@tanstack/react-router";
+import { Outlet, createRootRouteWithContext, HeadContent } from "@tanstack/react-router";
 
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { TanStackDevtools } from "@tanstack/react-devtools";
+import type { QueryClient } from "@tanstack/react-query";
 
 import type { User } from "@repo/contract";
 import apiClient from "../api/client";
-import "../styles.css";
-import picoCss from "../styles/pico.classless.css?url";
-
+import globalCss from "../styles.css?url";
 
 type UserContext = {
   accessToken: string | null;
@@ -31,7 +26,7 @@ export const Route = createRootRouteWithContext<UserContext & ProviderContext>()
     links: [
       {
         rel: "stylesheet",
-        href: picoCss,
+        href: globalCss,
       },
       {
         rel: "stylesheet",

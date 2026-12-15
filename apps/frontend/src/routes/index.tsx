@@ -27,9 +27,16 @@ function Home() {
   const { data, error, isPending } = useQuery<types.MultipleArticlesResponse>({
     queryFn: () =>
       searchParams.feed
-        ? apiClient.articles.feed({ page: searchParams.page, token: user!.token })
+        ? apiClient.articles.feed({
+            page: searchParams.page,
+            token: user!.token,
+          })
         : apiClient.articles.all({ page: searchParams.page }),
-    queryKey: ["article", searchParams.feed ? "feed" : "all", { page: searchParams.page }],
+    queryKey: [
+      "article",
+      searchParams.feed ? "feed" : "all",
+      { page: searchParams.page },
+    ],
   });
 
   if (error) {
@@ -42,7 +49,20 @@ function Home() {
   }
 
   return (
-    <div className="p-8">
+    <div className="home-page">
+      {/* <Navbar {user}/> */}
+
+      <div className="container page">
+        <div className="row">
+          <div className="col-md-9">
+            <div className="feed-toggle"></div>
+          </div>
+        </div>
+      </div>
+      <div className="col-md-9">
+        <div className="feed-toggle"></div>
+      </div>
+
       <nav>
         <Link to="/">Home</Link> <Link to="/editor">New Article</Link>{" "}
         <Link to="/settings">Settings</Link>{" "}
