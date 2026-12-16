@@ -1,4 +1,3 @@
-
 /* ============================================================================
  * ARTICLE PREVIEW & META
  * ============================================================================ */
@@ -86,7 +85,7 @@
   line-height: 1.3rem;
 }
 
-.article-preview .preview-link span {
+.article-preview .preview-link .readMore {
   max-width: 30%;
   font-size: 0.8rem;
   font-weight: 300;

@@ -1,5 +1,7 @@
 import { Button } from "../button";
 import Typography from "../typography";
+import Tag from "../tag";
+import TagList from "../tagList";
 
 import classes from "./article.module.css";
 
@@ -61,15 +63,13 @@ export default function ArticleCard({
         <Typography variant="h1" text={title} />
         <Typography variant="regular-gray" text={description} />
 
-        <span>Read more...</span>
+        <span className={classes.readMore}>Read more...</span>
 
-        <ul className="tag-list">
+        <TagList>
           {tags.map((tag) => (
-            <li key={tag} className="tag-default tag-pill tag-outline">
-              {tag}
-            </li>
+            <Tag key={tag} label={tag} variant="outline" />
           ))}
-        </ul>
+        </TagList>
       </a>
     </div>
   );
