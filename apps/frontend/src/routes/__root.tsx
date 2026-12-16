@@ -1,6 +1,7 @@
 import { Outlet, createRootRouteWithContext, HeadContent } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { TanStackDevtools } from "@tanstack/react-devtools";
+import type { QueryClient } from "@tanstack/react-query";
 
 import type { AuthState } from "#/auth";
 
@@ -17,7 +18,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
     links: [
       {
         rel: "stylesheet",
-        href: picoCss,
+        href: globalCss,
       },
       {
         rel: "stylesheet",

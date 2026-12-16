@@ -222,6 +222,13 @@ export default {
     single: singleArticleFn,
   },
   auth: {
+    update: (user: types.UpdateUser, token: string) =>
+      fetcher<types.UserResponse>({
+        path: "/user",
+        method: "put",
+        headers: { Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ user }),
+      }),
     login: loginFn,
     register: registerFn,
     me: getMeFn,
