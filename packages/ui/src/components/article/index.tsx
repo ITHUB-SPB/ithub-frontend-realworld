@@ -20,34 +20,41 @@ export interface ArticleCardProps {
 export default function ArticleCard({
   title,
   description,
+  tags,
+  author,
   favorited,
   favoriteCount,
   handleFavorite,
 }: ArticleCardProps) {
+  const profileUrl = `/profile/${encodeURIComponent(author.username)}`;
+
   return (
     <div className={classes["article-preview"]}>
       <div className={classes["article-meta"]}>
-        <a href="/profile/eric-simons">
-          <img src="http://i.imgur.com/Qr71crq.jpg" />
+        <a href={profileUrl}>
+          <img src={author.image || "http://i.imgur.com/Qr71crq.jpg"} alt={author.username} />
         </a>
+
         <div className={classes.info}>
-          <a href="/profile/eric-simons" className={classes.author}>
-            Eric Simons
+          <a href={profileUrl} className={classes.author}>
+            {author.username}
           </a>
           <span className={classes.date}>January 20th</span>
         </div>
 
-        <Button
-          onClick={handleFavorite}
-          size="sm"
-          filled={!favorited}
-          kind="primary"
-          // убедиться, что применятся классы btn-outline-primary и pull-xs-right
-        >
-          <>
-            <i className="ion-heart"></i> {String(favoriteCount)}
-          </>
-        </Button>
+        <div className={classes.favoriteButton}>
+          <Button
+            onClick={handleFavorite}
+            size="sm"
+            filled={!favorited}
+            kind="primary"
+            // убедиться, что применятся классы btn-outline-primary и pull-xs-right
+          >
+            <>
+              <i className="ion-heart" /> <span className={classes.counter}>{favoriteCount}</span>
+            </>
+          </Button>
+        </div>
       </div>
 
       <a href="/article/how-to-build-webapps-that-scale" className={classes["preview-link"]}>
@@ -55,9 +62,13 @@ export default function ArticleCard({
         <Typography variant="regular-gray" text={description} />
 
         <span>Read more...</span>
+
         <ul className="tag-list">
-          <li className="tag-default tag-pill tag-outline">realworld</li>
-          <li className="tag-default tag-pill tag-outline">implementations</li>
+          {tags.map((tag) => (
+            <li key={tag} className="tag-default tag-pill tag-outline">
+              {tag}
+            </li>
+          ))}
         </ul>
       </a>
     </div>

@@ -1,48 +1,53 @@
-/* ============================================================================
- * TAGS
- * ============================================================================ */
-
-.tag-pill {
-  padding-right: 0.6em;
-  padding-left: 0.6em;
-  border-radius: 10rem;
+.item {
+  display: inline-block;
+  margin-right: 0.3rem;
+  margin-bottom: 0.2rem;
 }
 
-.tag-default {
-  background-color: transparent;
-  color: #222;
-  border: 1px solid #eee;
-  border-radius: 100px;
+.tag {
+  display: inline-block;
+  padding: 0.1rem 0.6em;
   font-size: 0.8rem;
-  line-height: 1.1rem;
-  padding: 0.35rem 0.75rem;
+  font-weight: 300;
+  line-height: 1.5;
   white-space: nowrap;
-  margin-right: 0.5rem;
-  margin-bottom: 0.5rem;
-  display: inline-block;
-  transition: background 300ms ease;
-}
-
-.tag-default:hover {
+  vertical-align: baseline;
+  border-radius: 10rem;
   text-decoration: none;
-  background-color: #eee;
 }
 
-.tag-default[href]:focus,
-.tag-default[href]:hover {
-  background-color: #eee;
+.tag:hover {
+  text-decoration: none;
 }
 
-.tag-default.tag-outline {
-  border: 1px solid var(--border);
-  color: var(--text-lighter);
+.default {
+  color: #fff;
+  background-color: #818a91;
+}
+
+.default:hover {
+  color: #fff;
+  background-color: #687077;
+}
+
+.outline {
+  color: #aaa;
+  background-color: transparent;
+  border: 1px solid #ddd;
+}
+
+.outline:hover {
+  color: var(--text);
+  border-color: var(--text-light);
+}
+
+.remove {
+  padding: 0 0.2rem;
+  margin-left: 0.2rem;
+  color: inherit;
   background: none;
-}
-
-ul.tag-list {
-  display: inline-block;
-}
-
-ul.tag-list li {
-  display: inline-block;
+  border: 0;
+  font-size: 0.9rem;
+  line-height: 1;
+  cursor: pointer;
 }

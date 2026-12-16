@@ -11,15 +11,19 @@ const meta = preview.meta({
     layout: "centered",
   },
   tags: ["autodocs"],
-  argTypes: {},
+  argTypes: {
+    author: { control: "object" },
+    tags: { control: "object" },
+    handleFavorite: { control: false },
+  },
   args: {
     author: {
-      avatar: "/images/default.png",
-      fullname: "John Lobster",
+      username: "John Lobster",
+      image: "../../public/avatars/john-avatar.jpg",
     },
     title: "This is text",
     description: "This is text",
-    tags: ["tag", "tag"],
+    tags: ["tag", "readworld", "implementation"],
     favoriteCount: 64,
     favorited: false,
     handleFavorite: fn(),
@@ -29,8 +33,9 @@ const meta = preview.meta({
     const [currentFavorited, setFavorited] = useState(props.favorited);
 
     const handleClick = () => {
-      setFavoritedCount((state) => (currentFavorited ? state - 1 : state + 1));
-      setFavorited((state) => !state);
+      setFavoritedCount((count) => (currentFavorited ? count - 1 : count + 1));
+      setFavorited((value) => !value);
+      props.handleFavorite();
     };
 
     return (

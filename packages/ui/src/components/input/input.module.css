@@ -1,21 +1,40 @@
 .input {
-  box-sizing: border-box;
-  padding: 12px 24px;
-  font-family: "Lora", sans-serif;
-  font-size: 16px;
-  line-height: 24px;
-  border-radius: 8px;
-  width: 100%;
-  color: #333;
-  border: 1px solid #aaa;
+    display: block;
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    font-size: 1rem;
+    line-height: 1.25;
+    color: #55595c;
+    background-color: #fff;
+    background-image: none;
+    background-clip: padding-box;
+    border: 1px solid #eee;
+    border-radius: 0.5rem;
+    transition: border-color 0.15s ease;
 }
 
-.input:focus-visible,
-.input:focus-within,
-.input:active {
-  outline: 2px solid #aaa;
+.input:focus {
+    border-color: var(--input-focus);
+    outline: none;
 }
 
 .input::placeholder {
-  color: #aaa;
+    color: var(--text-muted);
+    opacity: 1;
+}
+
+.input:disabled,
+.input[readonly] {
+    background-color: #eceeef;
+    opacity: 1;
+}
+
+.input:disabled {
+    cursor: not-allowed;
+}
+
+.large {
+    padding: 0.75rem 1.5rem;
+    font-size: 1.25rem;
+    border-radius: 0.625rem;
 }

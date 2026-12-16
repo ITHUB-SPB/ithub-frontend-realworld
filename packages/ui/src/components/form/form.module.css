@@ -1,2 +1,7 @@
 .form {
+    width: 100%;
+}
+
+.formGroup {
+    margin-bottom: 1rem;
 }
