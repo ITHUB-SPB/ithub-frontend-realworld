@@ -1,10 +1,11 @@
-import { createFileRoute, redirect, useNavigate, Link } from "@tanstack/react-router";
+import { createFileRoute, redirect, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 
 import { useAuth } from "#/auth";
 import apiClient from "#/api/client";
 
 import * as types from "@repo/contract";
+import { Navbar, TagList, Tag, ArticleCard } from "@repo/ui";
 
 export const Route = createFileRoute("/")({
   component: Home,
@@ -50,81 +51,38 @@ function Home() {
 
   return (
     <div className="p-8">
-      <nav>
-        {auth.user?.username && (
-          <Link to="/profile/$username" params={{ username: auth.user?.username }}>
-            {auth.user?.username}
-          </Link>
-        )}
+      <Navbar
+        user={auth.user}
+        logoutFn={() => {
+          auth.logout();
+          navigate({ to: "/login" });
+        }}
+      ></Navbar>
 
-        <Link to="/settings">settings</Link>
-        <Link to="/editor">new article</Link>
-
-        <a
-          href="#"
-          onClick={(event) => {
-            event.preventDefault();
-
-            auth.logout();
-            navigate({ to: "/login" });
-          }}
-        >
-          Logout
-        </a>
-      </nav>
-
-      <h1 className="text-4xl font-bold">FastAPI Integration</h1>
-
-      {tagsPending ? (
-        <div className="p-8">
-          <p>Загрузка...</p>
-        </div>
-      ) : (
-        <div className="">
-          {tagsData?.tags?.map((tag) => (
+      {!tagsPending && (
+        <TagList>
+          {tagsData.tags.map((tag) => (
             <Link to="/tag/$tag" params={{ tag }}>
-              {tag}
+              <Tag label={tag} />
             </Link>
           ))}
-        </div>
+        </TagList>
       )}
 
-      {articlesPending ? (
-        <div className="p-8">
-          <p>Загрузка...</p>
-        </div>
-      ) : (
-        <table>
-          <thead>
-            <tr>
-              <td>ID</td>
-              <td>Название</td>
-              <td>Actions</td>
-            </tr>
-          </thead>
-          <tbody>
-            {!articlesData.articles?.length ? (
-              <tr>
-                <td colSpan={3}>Записей пока нет</td>
-              </tr>
-            ) : (
-              articlesData.articles.map(({ slug, title, author }) => (
-                <tr>
-                  <td>{slug}</td>
-                  <td>{title}</td>
-                  <td>
-                    {author.username === auth.user?.username && (
-                      <Link to="/editor/$slug" params={{ slug }}>
-                        edit
-                      </Link>
-                    )}
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      )}
+      {!articlesPending &&
+        articlesData.articles.map((article) => (
+          <ArticleCard
+            slug={article.slug}
+            title={article.title}
+            description={article.description}
+            tags={article.tagList}
+            author={article.author}
+            favorited={article.favorited}
+            favoriteCount={article.favoritesCount}
+            handleFavorite={() => {}}
+            editable={article.author.username === auth.user?.username}
+          />
+        ))}
     </div>
   );
 }
