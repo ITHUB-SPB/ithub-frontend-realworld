@@ -40,7 +40,7 @@ function UserProfile() {
     <>
       <Navbar user={auth.user} />
 
-      {data?.profile.image && <img height="200" width="200" src={data.profile.image} />}
+      {data?.profile.image && <img style={{marginBottom: "10px"}} height="200" width="200" src={data.profile.image} />}
 
       <section style={{ display: "flex", flexDirection: "column", gap: "25px" }}>
         <div style={{ display: "flex", gap: "10px" }}>

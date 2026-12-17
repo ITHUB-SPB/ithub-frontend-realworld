@@ -1,8 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
+
+import * as types from "@repo/contract";
+import { Navbar, ArticleCard } from "@repo/ui";
 
 import apiClient from "#/api/client";
-import * as types from "@repo/contract";
+import { useAuth } from "#/auth";
 
 export const Route = createFileRoute("/profile/$username_/favorites")({
   component: RouteComponent,
@@ -16,6 +19,8 @@ export const Route = createFileRoute("/profile/$username_/favorites")({
 });
 
 function RouteComponent() {
+  const auth = useAuth();
+  const navigate = useNavigate();
   const { username } = Route.useParams();
 
   const { data, isPending, error } = useQuery<types.MultipleArticlesResponse>({
@@ -33,15 +38,30 @@ function RouteComponent() {
   }
 
   return (
-    <div>
+    <>
+      <Navbar
+        user={auth.user}
+        logoutFn={() => {
+          auth.logout();
+          navigate({ to: "/login" });
+        }}
+      />
+
       {data.articlesCount === 0 && <i>User is not following any articles</i>}
 
       {data.articles.map((article) => (
-        <section key={article.slug}>
-          <h1>{article.title}</h1>
-          <p>{article.body}</p>
-        </section>
+        <ArticleCard
+          slug={article.slug}
+          title={article.title}
+          description={article.description}
+          tags={article.tagList}
+          author={article.author}
+          favoriteCount={article.favoritesCount}
+          favorited={article.favorited}
+          handleFavorite={() => {}}
+          editable={article.author.username === auth.user?.username}
+        />
       ))}
-    </div>
+    </>
   );
 }
