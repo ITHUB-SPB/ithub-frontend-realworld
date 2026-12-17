@@ -7,6 +7,7 @@ import apiClient from "#/api/client";
 import { useAuth } from "#/auth";
 
 import * as types from "@repo/contract";
+import { Form, Input, Typography } from "@repo/ui";
 
 export const Route = createFileRoute("/login")({
   component: Login,
@@ -42,8 +43,8 @@ function Login() {
   return isPending ? (
     <p>Загрузка...</p>
   ) : (
-    <form
-      method="post"
+    <Form
+      header={<Typography text="Sign in" variant="h2" />}
       onSubmit={handleSubmit((data) => {
         console.log(data);
         mutate({
@@ -54,17 +55,15 @@ function Login() {
     >
       {error ? <p>Ошибка: {error.detail?.at(0)?.msg}</p> : null}
 
-      <input type="email" placeholder="Почта" {...register("email")} />
+      <Input type="email" placeholder="Почта" {...register("email")} />
       <p>{formState.errors.email?.message ?? ""}</p>
 
-      <input type="password" placeholder="Пароль" {...register("password")} />
+      <Input type="password" placeholder="Пароль" {...register("password")} />
       <p>{formState.errors.password?.message ?? ""}</p>
-
-      <button type="submit">Войти</button>
 
       <p>
         <Link to="/register">Еще не зарегистрирован</Link>
       </p>
-    </form>
+    </Form>
   );
 }

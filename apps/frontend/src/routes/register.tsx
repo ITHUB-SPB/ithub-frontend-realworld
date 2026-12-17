@@ -5,7 +5,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 
 import apiClient from "#/api/client";
 import { useAuth } from "#/auth";
+
 import * as types from "@repo/contract";
+import { Form, Input, Typography } from "@repo/ui";
 
 export const Route = createFileRoute("/register")({
   component: Register,
@@ -41,32 +43,31 @@ function Register() {
   return isPending ? (
     <p>Загрузка...</p>
   ) : (
-    <form
-      method="post"
+    <Form
+      header={<Typography text="Register" variant="h2" />}
       onSubmit={handleSubmit((data) => {
+        console.log(data);
         mutate({
-          username: data.username,
           email: data.email,
+          username: data.username,
           password: data.password,
         });
       })}
     >
       {error ? <p>Ошибка: {error.detail?.at(0)?.msg}</p> : null}
 
-      <input type="text" placeholder="Логин" {...register("username")} />
+      <Input type="text" placeholder="Логин" {...register("username")} />
       <p>{formState.errors.username?.message ?? ""}</p>
 
-      <input type="password" placeholder="Пароль" {...register("password")} />
+      <Input type="password" placeholder="Пароль" {...register("password")} />
       <p>{formState.errors.password?.message ?? ""}</p>
 
-      <input type="email" placeholder="Почта" {...register("email")} />
+      <Input type="email" placeholder="Почта" {...register("email")} />
       <p>{formState.errors.email?.message ?? ""}</p>
-
-      <button type="submit">Зарегистрироваться</button>
 
       <p>
         <Link to="/login">Уже есть аккаунт</Link>
       </p>
-    </form>
+    </Form>
   );
 }
