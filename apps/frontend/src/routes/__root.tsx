@@ -1,12 +1,11 @@
 import { Outlet, createRootRouteWithContext, HeadContent } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { TanStackDevtools } from "@tanstack/react-devtools";
-import type { QueryClient } from "@tanstack/react-query";
 
 import type { AuthState } from "#/auth";
 
 import "../styles.css";
-import picoCss from "../styles/pico.classless.css?url";
+import globalCss from "../styles.css?url"
 
 type RouterContext = {
   auth: AuthState;
