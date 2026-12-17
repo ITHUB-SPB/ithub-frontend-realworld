@@ -1,8 +1,11 @@
 import { createFileRoute, redirect, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 
-import apiClient from "#/api/client";
 import * as types from "@repo/contract";
+import { Navbar, Typography } from "@repo/ui";
+
+import apiClient from "#/api/client";
+import { useAuth } from "#/auth";
 
 export const Route = createFileRoute("/profile/$username")({
   component: UserProfile,
@@ -16,6 +19,7 @@ export const Route = createFileRoute("/profile/$username")({
 });
 
 function UserProfile() {
+  const auth = useAuth();
   const { username } = Route.useParams();
 
   const { data, isPending, error } = useQuery<types.ProfileResponse>({
@@ -33,22 +37,23 @@ function UserProfile() {
   }
 
   return (
-    <div>
-      {data?.profile.image ? (
-        <img height="300" width="300" src={data.profile.image} />
-      ) : (
-        <p>
-          <i>user image is missing</i>
-        </p>
-      )}
+    <>
+      <Navbar user={auth.user} />
 
-      <p>{data?.profile.username}</p>
-      <p>bio: {data?.profile.bio ?? <i>none</i>}</p>
-      <p>following: {data?.profile.following ? "yeah" : "nah"}</p>
+      {data?.profile.image && <img height="200" width="200" src={data.profile.image} />}
 
-      <Link to="/profile/$username/favorites" params={{ username }}>
-        user favorites
-      </Link>
-    </div>
+      <section style={{ display: "flex", flexDirection: "column", gap: "25px" }}>
+        <Typography text={data.profile.username} variant="h1" />
+
+        <div>
+          <Typography text="Bio" variant="h2" />
+          <Typography text={data.profile.bio || "Null"} variant="regular" />
+        </div>
+
+        <Link to="/profile/$username/favorites" params={{ username }}>
+          <Typography text="User favorites" variant="h2" />
+        </Link>
+      </section>
+    </>
   );
 }

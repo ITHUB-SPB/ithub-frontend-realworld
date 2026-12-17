@@ -5,7 +5,9 @@ import { useForm } from "react-hook-form";
 
 import { useAuth } from "#/auth";
 import apiClient from "#/api/client";
+
 import * as types from "@repo/contract";
+import { Navbar, Form, Input, Typography } from "@repo/ui";
 
 export const Route = createFileRoute("/settings")({
   component: RouteComponent,
@@ -20,6 +22,7 @@ export const Route = createFileRoute("/settings")({
 
 function RouteComponent() {
   const auth = useAuth();
+  const navigate = Route.useNavigate();
 
   const {
     data,
@@ -54,44 +57,51 @@ function RouteComponent() {
       : undefined,
   });
 
-  if (queryPending) {
+  if (queryPending || mutatePending) {
     return <p>Loading...</p>;
   }
 
   return (
-    <form
-      action="put"
-      onSubmit={handleSubmit((data: types.User) => {
-        console.log(data);
-        mutate({
-          username: data.username,
-          email: data.email,
-          bio: data.bio,
-          image: data.image,
-          token: data.token,
-        });
-      })}
-    >
-      <input
-        type="text"
-        placeholder="Username"
-        disabled={mutatePending}
-        {...register("username")}
+    <>
+      <Navbar
+        user={auth.user}
+        logoutFn={() => {
+          auth.logout();
+          navigate({ to: "/login" });
+        }}
       />
-      <p>{formState.errors.username?.message}</p>
 
-      <input type="email" placeholder="Email" disabled={mutatePending} {...register("email")} />
-      <p>{formState.errors.email?.message}</p>
+      {data?.user.image && <img src={data.user.image} height={200} width={200} />}
 
-      <input type="text" placeholder="Bio" disabled={mutatePending} {...register("bio")} />
-      <p>{formState.errors.bio?.message}</p>
+      <Form
+        header={<Typography text="Настройки" variant="h2" />}
+        onSubmit={handleSubmit((data: types.User) => {
+          mutate({
+            username: data.username,
+            email: data.email,
+            bio: data.bio,
+            image: data.image,
+            token: data.token,
+          });
+        })}
+      >
+        <Input
+          type="text"
+          placeholder="Username"
+          disabled={mutatePending}
+          {...register("username")}
+        />
+        <p>{formState.errors.username?.message}</p>
 
-      <input type="url" placeholder="Image" disabled={mutatePending} {...register("image")} />
-      <p>{formState.errors.image?.message}</p>
+        <Input type="email" placeholder="Email" disabled={mutatePending} {...register("email")} />
+        <p>{formState.errors.email?.message}</p>
 
-      <button type="submit" disabled={mutatePending}>
-        Save
-      </button>
-    </form>
+        <Input type="text" placeholder="Bio" disabled={mutatePending} {...register("bio")} />
+        <p>{formState.errors.bio?.message}</p>
+
+        <Input type="url" placeholder="Image" disabled={mutatePending} {...register("image")} />
+        <p>{formState.errors.image?.message}</p>
+      </Form>
+    </>
   );
 }
