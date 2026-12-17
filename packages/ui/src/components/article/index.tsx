@@ -6,6 +6,7 @@ import TagList from "../tagList";
 import classes from "./article.module.css";
 
 export interface ArticleCardProps {
+  slug: string;
   title: string;
   description: string;
   /** Список тэгов поста */
@@ -16,16 +17,19 @@ export interface ArticleCardProps {
   };
   favoriteCount: number;
   favorited: boolean;
+  editable: boolean;
   handleFavorite: () => void;
 }
 
 export default function ArticleCard({
+  slug,
   title,
   description,
   tags,
   author,
   favorited,
   favoriteCount,
+  editable = true,
   handleFavorite,
 }: ArticleCardProps) {
   const profileUrl = `/profile/${encodeURIComponent(author.username)}`;
@@ -45,6 +49,14 @@ export default function ArticleCard({
         </div>
 
         <div className={classes.favoriteButton}>
+          {editable && (
+            <a href={`/editor/${slug}`}>
+              <Button size="sm" kind="primary">
+                Edit
+              </Button>
+            </a>
+          )}
+
           <Button
             onClick={handleFavorite}
             size="sm"
@@ -59,7 +71,7 @@ export default function ArticleCard({
         </div>
       </div>
 
-      <a href="/article/how-to-build-webapps-that-scale" className={classes["preview-link"]}>
+      <a href={`/article/${slug}`} className={classes["preview-link"]}>
         <Typography variant="h1" text={title} />
         <Typography variant="regular-gray" text={description} />
 
