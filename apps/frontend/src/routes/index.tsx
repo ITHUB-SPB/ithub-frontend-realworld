@@ -73,9 +73,7 @@ function Home() {
         </a>
       </nav>
 
-      <Banner heading="Realworld">
-        <p>A place to share your knowledge.</p>
-      </Banner>
+      <h1 className="text-4xl font-bold">FastAPI Integration</h1>
 
       {tagsPending ? (
         <div className="p-8">
@@ -124,14 +122,9 @@ function Home() {
                 </tr>
               ))
             )}
-          </div>
-          <div className="col-md-3">
-            <div className="sidebar">
-              <p>Popular Tags</p>
-            </div>
-          </div>
-        </div>
-      </div>
+          </tbody>
+        </table>
+      )}
     </div>
   );
 }
