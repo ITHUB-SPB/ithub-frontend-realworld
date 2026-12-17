@@ -38,7 +38,7 @@ export default function ArticleCard({
     <div className={classes["article-preview"]}>
       <div className={classes["article-meta"]}>
         <a href={profileUrl}>
-          <img src={author.image || "http://i.imgur.com/Qr71crq.jpg"} alt={author.username} />
+          <img src={author.image || "/avatars/default-avatar.jpg"} alt={author.username} />
         </a>
 
         <div className={classes.info}>
