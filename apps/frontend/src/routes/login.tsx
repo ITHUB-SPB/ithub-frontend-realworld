@@ -5,6 +5,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import apiClient from "#/api/client";
 import * as types from "@repo/contract";
 
+import { Form } from "@repo/ui";
+
 export const Route = createFileRoute("/login")({
   component: Login,
 });
@@ -32,21 +34,20 @@ function Login() {
   return isPending ? (
     <p>Загрузка...</p>
   ) : (
-    <form
-      method="post"
-      onSubmit={handleSubmit((data) => {
-        mutate(data);
-      })}
+    <Form
+    // method="post"
+    // onSubmit={handleSubmit((data) => {
+    //   mutate(data);
+    // })}
     >
-      {error ? <p>Ошибка {error.detail?.at(0)?.msg ?? ""}</p> : null}
-
-      <input type="email" placeholder="Email" {...register("email")} />
-      <p>{formState.errors.email?.message ?? ""}</p>
-
-      <input type="password" placeholder="Пароль" {...register("password")} />
-      <p>{formState.errors.password?.message ?? ""}</p>
-
-      <button type="submit">Войти</button>
-    </form>
+      {/* {error ? <p>Ошибка {error.detail?.at(0)?.msg ?? ""}</p> : null} */}
+      <section>
+        <input type="email" placeholder="Email" {...register("email")} />
+        <p>{formState.errors.email?.message ?? ""}</p>
+        <input type="password" placeholder="Пароль" {...register("password")} />
+        <p>{formState.errors.password?.message ?? ""}</p>
+        <button type="submit">Войти</button>
+      </section>
+    </Form>
   );
 }

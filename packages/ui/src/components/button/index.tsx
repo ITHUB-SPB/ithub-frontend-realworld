@@ -4,7 +4,7 @@ import classes from "./button.module.css";
 
 export interface ButtonProps {
   /** Назначение кнопки */
-  kind: "primary" | "secondary" | "danger";
+  kind: "primary" | "secondary" | "danger" | "outlined";
   /** Оформление кнопки (заливка)*/
   filled?: boolean;
   /** Иконка кнопки*/

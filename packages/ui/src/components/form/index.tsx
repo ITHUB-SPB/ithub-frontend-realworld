@@ -9,7 +9,7 @@ export interface FormProps extends PropsWithChildren<{
 function DefaultFooter() {
   return (
     <section>
-      <Button kind="primary" label="Submit" type="submit" />
+      <Button kind="primary" children="Submit" type="submit" />
     </section>
   );
 }

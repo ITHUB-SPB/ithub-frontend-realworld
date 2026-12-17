@@ -7,3 +7,4 @@ export { default as Typography } from "./typography";
 export { Button } from "./button";
 export { Footer } from "./footer";
 export { Tags } from "./tag";
+export { default as Form } from "./form";

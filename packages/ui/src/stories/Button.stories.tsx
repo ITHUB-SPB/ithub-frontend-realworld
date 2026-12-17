@@ -13,7 +13,7 @@ const meta = preview.meta({
   argTypes: {},
   args: {
     onClick: fn(),
-    label: "Button",
+    children: "Button",
   },
 });
 
@@ -26,7 +26,7 @@ export const Primary = meta.story({
 export const PrimaryLarge = meta.story({
   args: {
     kind: "primary",
-    size: "large",
+    size: "lg",
   },
 });
 
@@ -39,7 +39,7 @@ export const Outlined = meta.story({
 export const OutlinedLarge = meta.story({
   args: {
     kind: "outlined",
-    size: "large",
+    size: "lg",
   },
 });
 
