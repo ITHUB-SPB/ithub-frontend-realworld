@@ -2,17 +2,18 @@ import cn from "classnames";
 import classes from "./nav.module.css";
 
 type NavItemProps = {
-  href: `/${string}`;
+  href?: `/${string}`;
+  onClick?: () => void;
   label: React.ReactElement | string;
   isActive?: boolean;
 };
 
-export function NavItem({ href, label, isActive }: NavItemProps) {
+export function NavItem({ href, label, isActive, onClick }: NavItemProps) {
   const linkClasses = cn(classes["nav-link"], { [classes.active]: isActive });
 
   return (
     <li className={classes["nav-item"]}>
-      <a className={linkClasses} href={href}>
+      <a onClick={onClick} className={linkClasses} href={href}>
         {label}
       </a>
     </li>
@@ -24,9 +25,10 @@ type NavbarProps = {
     username: string;
     image?: string | null;
   } | null;
+  logoutFn?: () => void;
 };
 
-export default function Navbar({ user }: NavbarProps) {
+export default function Navbar({ user, logoutFn }: NavbarProps) {
   return (
     <nav className={`${classes.navbar} ${classes["navbar-light"]}`}>
       <div className="container">
@@ -59,6 +61,7 @@ export default function Navbar({ user }: NavbarProps) {
                   </>
                 }
               />
+              <NavItem onClick={logoutFn} label="Logout" />
               <NavItem
                 href={`/profile/${user.username}`}
                 label={
