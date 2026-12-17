@@ -12,7 +12,7 @@ export interface ButtonProps {
   /** Размер кнопки*/
   size?: "sm" | "md" | "lg";
   /** Содержимое кнопки */
-  children: React.ReactElement;
+  children: React.ReactElement | string | Array<React.ReactElement | string>;
   /** Обработчик кликов */
   onClick?: () => void;
   /** CSS-стили */

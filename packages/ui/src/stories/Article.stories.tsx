@@ -2,11 +2,10 @@ import { useState } from "react";
 import { fn } from "storybook/test";
 
 import preview from "../../.storybook/preview";
-
 import ArticleCard from "../components/article";
 
 const meta = preview.meta({
-  title: "UI/Aricle",
+  title: "UI/ArticleCard",
   component: ArticleCard,
   parameters: {
     layout: "centered",
@@ -15,8 +14,8 @@ const meta = preview.meta({
   argTypes: {},
   args: {
     author: {
-      avatar: "/images/default.png",
-      fullname: "John Lobster",
+      image: "/images/default.png",
+      username: "John Lobster",
     },
     title: "This is text",
     description: "This is text",

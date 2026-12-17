@@ -1,5 +1,4 @@
 import preview from "../../.storybook/preview";
-
 import BannerComponent from "../components/banner";
 
 const meta = preview.meta({
@@ -13,7 +12,6 @@ export const Main = meta.story({
     children: <p>A place to share your knowledge.</p>,
   },
 });
-
 
 export const Detail = meta.story({
   args: {
