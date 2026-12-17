@@ -4,7 +4,14 @@ import * as z from "zod";
 
 import apiClient from "#/api/client";
 import * as types from "@repo/contract";
-import { ArticleCard, Banner, Navbar, Typography, Footer} from "@repo/ui";
+import {
+  ArticleCard,
+  Banner,
+  Navbar,
+  Typography,
+  Footer,
+  Tags,
+} from "@repo/ui";
 
 const homeSearchSchema = z.object({
   feed: z.literal("following").optional(),
@@ -28,10 +35,23 @@ function Home() {
   const { data, error, isPending } = useQuery<types.MultipleArticlesResponse>({
     queryFn: () =>
       searchParams.feed
-        ? apiClient.articles.feed({ page: searchParams.page, token: user!.token })
+        ? apiClient.articles.feed({
+            page: searchParams.page,
+            token: user!.token,
+          })
         : apiClient.articles.all({ page: searchParams.page }),
-    queryKey: ["article", searchParams.feed ? "feed" : "all", { page: searchParams.page }],
+    queryKey: [
+      "article",
+      searchParams.feed ? "feed" : "all",
+      { page: searchParams.page },
+    ],
   });
+
+  // function getTags(){
+  //   const {} = useQuery<types.TagsResponse>({
+  //     tags
+  //   })
+  // }
 
   if (error) {
     return (
@@ -79,11 +99,12 @@ function Home() {
                       <ArticleCard
                         title={props.title}
                         description={props.description}
+                        date={new Date(props.updatedAt).toLocaleString()}
                         tags={props.tagList}
                         author={props.author}
                         favoriteCount={props.favoritesCount}
                         favorited={props.favorited}
-                        handleFavorite={() => { }}
+                        handleFavorite={() => {}}
                       />
                     </Link>
                   ))
@@ -98,13 +119,14 @@ function Home() {
                     </Link>
                   ))}
                 </section>
-                <Footer></Footer>
+                <Footer />
               </>
             )}
           </div>
           <div className="col-md-3">
             <div className="sidebar">
               <p>Popular Tags</p>
+              <Tags tagList={["1", "a"]} />
             </div>
           </div>
         </div>

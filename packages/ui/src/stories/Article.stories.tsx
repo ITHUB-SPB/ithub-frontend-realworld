@@ -19,6 +19,7 @@ const meta = preview.meta({
     },
     title: "This is text",
     description: "This is text",
+    date: "date",
     tags: ["tag", "tag"],
     favoriteCount: 64,
     favorited: false,

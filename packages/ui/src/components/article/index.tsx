@@ -1,12 +1,12 @@
 import { Button } from "../button";
 import Typography from "../typography";
-
+import { Tags } from "../tag";
 import classes from "./article.module.css";
 
 export interface ArticleCardProps {
   title: string;
   description: string;
-  /** Список тэгов поста */
+  date: string;
   tags: string[];
   author: {
     username: string;
@@ -20,8 +20,10 @@ export interface ArticleCardProps {
 export default function ArticleCard({
   title,
   description,
+  date,
   author,
   favorited,
+  tags,
   favoriteCount,
   handleFavorite,
 }: ArticleCardProps) {
@@ -29,13 +31,13 @@ export default function ArticleCard({
     <div className={classes["article-preview"]}>
       <div className={classes["article-meta"]}>
         <a href="/profile/$username">
-          <img src={author.image} />
+          <img src={author.image ?? "/avatars/johnpersonaavatar.jpg"} />
         </a>
         <div className={classes.info}>
           <a href="/profile/$username" className={classes.author}>
             {author.username}
-          </a>  
-          <span className={classes.date}>{}</span>
+          </a>
+          <span className={classes.date}>{date}</span>
         </div>
         <Button
           onClick={handleFavorite}
@@ -58,10 +60,7 @@ export default function ArticleCard({
         <Typography variant="regular-gray" text={description} />
 
         <span>Read more...</span>
-        <ul className="tag-list">
-          <li className="tag-default tag-pill tag-outline">realworld</li>
-          <li className="tag-default tag-pill tag-outline">implementations</li>
-        </ul>
+        <Tags tagList={tags} />
       </a>
     </div>
   );
