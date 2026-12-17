@@ -62,7 +62,7 @@ function Home() {
       {!tagsPending && (
         <TagList>
           {tagsData.tags.map((tag) => (
-            <Link to="/tag/$tag" params={{ tag }}>
+            <Link key={tag} to="/tag/$tag" params={{ tag }}>
               <Tag label={tag} />
             </Link>
           ))}
@@ -72,6 +72,7 @@ function Home() {
       {!articlesPending &&
         articlesData.articles.map((article) => (
           <ArticleCard
+            key={article.slug}
             slug={article.slug}
             title={article.title}
             description={article.description}

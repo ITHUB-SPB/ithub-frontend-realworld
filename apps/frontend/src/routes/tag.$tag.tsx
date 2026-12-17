@@ -2,8 +2,11 @@ import { createFileRoute, redirect, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import * as z from "zod";
 
+import { useAuth } from "#/auth";
 import apiClient from "#/api/client";
 import * as types from "@repo/contract";
+
+import { Navbar, ArticleCard, Button } from "@repo/ui";
 
 export const Route = createFileRoute("/tag/$tag")({
   component: RouteComponent,
@@ -18,6 +21,7 @@ export const Route = createFileRoute("/tag/$tag")({
 });
 
 function RouteComponent() {
+  const auth = useAuth();
   const { tag } = Route.useParams();
   const searchParams = Route.useSearch();
 
@@ -36,38 +40,31 @@ function RouteComponent() {
 
   return (
     <>
-      <table>
-        <thead>
-          <tr>
-            <td>ID</td>
-            <td>Название</td>
-            <td>Taglsit</td>
-          </tr>
-        </thead>
-        <tbody>
-          {!data?.articlesCount ? (
-            <tr>
-              <td colSpan={3}>Записей пока нет</td>
-            </tr>
-          ) : (
-            data.articles.map(({ slug, title, tagList }) => (
-              <tr>
-                <td>{slug}</td>
-                <td>{title}</td>
-                <td>{tagList.join(", ")}</td>
-              </tr>
-            ))
-          )}
-        </tbody>
-      </table>
+      <Navbar user={auth.user}></Navbar>
 
-      <section>
+      {data.articles.map((article) => (
+        <ArticleCard
+          slug={article.slug}
+          title={article.title}
+          description={article.description}
+          tags={article.tagList}
+          author={article.author}
+          favorited={article.favorited}
+          favoriteCount={article.favoritesCount}
+          handleFavorite={() => {}}
+          editable={article.author.username === auth.user?.username}
+        />
+      ))}
+
+      <section style={{ display: "flex", gap: "10px" }}>
         {Array.from(
           { length: Math.ceil(data.articlesCount / 5) },
           (_value, index) => index + 1,
         ).map((value) => (
           <Link to="." key={value} search={{ page: value }}>
-            {value}
+            <Button kind="primary" filled={searchParams.page === value}>
+              {value}
+            </Button>
           </Link>
         ))}
       </section>
