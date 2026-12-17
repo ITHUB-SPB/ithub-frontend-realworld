@@ -7,6 +7,7 @@ import apiClient from "#/api/client";
 import { useAuth } from "#/auth";
 
 import * as types from "@repo/contract";
+import { Navbar, Form, Input, Select, Typography, Textarea } from "@repo/ui";
 
 export const Route = createFileRoute("/editor")({
   component: Editor,
@@ -68,43 +69,46 @@ function Editor() {
   }
 
   return (
-    <div className="p-8">
-      <h1>Новая статья</h1>
+    <>
+      <Navbar
+        logoutFn={() => {
+          auth.logout();
+          navigate({ to: "/login" });
+        }}
+        user={auth.user}
+      />
 
-      {isPending ? (
-        <p>Создание статьи...</p>
+      {isPending || tagsPending ? (
+        <p>Loading...</p>
       ) : (
-        <form method="post" onSubmit={handleSubmit(onSubmit)}>
+        <Form
+          header={<Typography text="Создание статьи" variant="h2" />}
+          onSubmit={handleSubmit(onSubmit)}
+        >
           {error ? <p>Ошибка: {error.detail?.at(0)?.msg}</p> : null}
 
-          <input type="text" placeholder="Название" {...register("title")} />
+          <Input type="text" placeholder="Название" {...register("title")} />
           <p>{formState.errors.title?.message ?? ""}</p>
 
-          <input type="text" placeholder="Краткое описание" {...register("description")} />
+          <Input type="text" placeholder="Краткое описание" {...register("description")} />
           <p>{formState.errors.description?.message ?? ""}</p>
 
-          <textarea rows={8} placeholder="Текст статьи" {...register("body")} />
+          <Textarea rows={5} placeholder="Текст статьи" {...register("body")} />
           <p>{formState.errors.body?.message ?? ""}</p>
 
           <label>
-            Теги (Удерживайте Ctrl для выбора нескольких):
-            {tagsPending ? (
-              <p>Загрузка тегов...</p>
-            ) : (
-              <select multiple size={6} {...register("tagList")}>
-                {tagsData?.tags?.map((tag) => (
-                  <option key={tag} value={tag}>
-                    {tag}
-                  </option>
-                ))}
-              </select>
-            )}
+            Теги
+            <Select multiple size={6} {...register("tagList")}>
+              {tagsData?.tags?.map((tag) => (
+                <option key={tag} value={tag}>
+                  {tag}
+                </option>
+              ))}
+            </Select>
           </label>
           <p>{formState.errors.tagList?.message ?? ""}</p>
-
-          <button type="submit">Опубликовать статью</button>
-        </form>
+        </Form>
       )}
-    </div>
+    </>
   );
 }
