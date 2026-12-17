@@ -4,6 +4,7 @@ import BannerComponent from "../components/banner";
 const meta = preview.meta({
   component: BannerComponent,
   title: "UI/Banner",
+  tags: ["autodocs"],
 });
 
 export const Main = meta.story({

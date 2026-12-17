@@ -20,6 +20,7 @@ export interface ArticleCardProps {
 export default function ArticleCard({
   title,
   description,
+  author,
   favorited,
   favoriteCount,
   handleFavorite,
@@ -27,14 +28,14 @@ export default function ArticleCard({
   return (
     <div className={classes["article-preview"]}>
       <div className={classes["article-meta"]}>
-        <a href="/profile/eric-simons">
-          <img src="http://i.imgur.com/Qr71crq.jpg" />
+        <a href="/profile/$username">
+          <img src={author.image} />
         </a>
         <div className={classes.info}>
-          <a href="/profile/eric-simons" className={classes.author}>
-            Eric Simons
-          </a>
-          <span className={classes.date}>January 20th</span>
+          <a href="/profile/$username" className={classes.author}>
+            {author.username}
+          </a>  
+          <span className={classes.date}>{}</span>
         </div>
         <Button
           onClick={handleFavorite}
@@ -49,7 +50,10 @@ export default function ArticleCard({
         </Button>
       </div>
 
-      <a href="/article/how-to-build-webapps-that-scale" className={classes["preview-link"]}>
+      <a
+        href="/article/how-to-build-webapps-that-scale"
+        className={classes["preview-link"]}
+      >
         <Typography variant="h1" text={title} />
         <Typography variant="regular-gray" text={description} />
 

@@ -4,7 +4,7 @@ import * as z from "zod";
 
 import apiClient from "#/api/client";
 import * as types from "@repo/contract";
-import { ArticleCard, Banner, Navbar, Typography } from "@repo/ui";
+import { ArticleCard, Banner, Navbar, Typography, Footer} from "@repo/ui";
 
 const homeSearchSchema = z.object({
   feed: z.literal("following").optional(),
@@ -98,6 +98,7 @@ function Home() {
                     </Link>
                   ))}
                 </section>
+                <Footer></Footer>
               </>
             )}
           </div>

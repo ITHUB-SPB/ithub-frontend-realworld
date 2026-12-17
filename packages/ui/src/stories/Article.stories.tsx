@@ -14,8 +14,8 @@ const meta = preview.meta({
   argTypes: {},
   args: {
     author: {
-      image: "/images/default.png",
-      username: "John Lobster",
+      image: "/avatars/johnpersonaavatar.jpg",
+      username: "John Persona",
     },
     title: "This is text",
     description: "This is text",
