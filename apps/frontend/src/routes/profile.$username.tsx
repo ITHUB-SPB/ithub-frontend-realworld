@@ -2,7 +2,7 @@ import { createFileRoute, redirect, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 
 import * as types from "@repo/contract";
-import { Navbar, Typography } from "@repo/ui";
+import { Navbar, Typography, Button } from "@repo/ui";
 
 import apiClient from "#/api/client";
 import { useAuth } from "#/auth";
@@ -43,7 +43,12 @@ function UserProfile() {
       {data?.profile.image && <img height="200" width="200" src={data.profile.image} />}
 
       <section style={{ display: "flex", flexDirection: "column", gap: "25px" }}>
-        <Typography text={data.profile.username} variant="h1" />
+        <div style={{ display: "flex", gap: "10px" }}>
+          <Typography text={data.profile.username} variant="h1" />
+          <Button kind="primary" filled={data.profile.following}>
+            {data.profile.following ? "Unfollow" : "Follow"}
+          </Button>
+        </div>
 
         <div>
           <Typography text="Bio" variant="h2" />
