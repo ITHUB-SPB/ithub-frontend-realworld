@@ -23,26 +23,19 @@
   transition: background 300ms ease;
 }
 
-.tag-default:hover {
-  text-decoration: none;
-  background-color: #eee;
-}
-
-.tag-default[href]:focus,
-.tag-default[href]:hover {
-  background-color: #eee;
-}
-
 .tag-default.tag-outline {
   border: 1px solid var(--border);
   color: var(--text-lighter);
   background: none;
 }
 
-ul.tag-list {
-  display: inline-block;
+a.tag-default:focus,
+a.tag-default:hover {
+  text-decoration: none;
+  background-color: #eee;
 }
 
-ul.tag-list li {
-  display: inline-block;
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
 }

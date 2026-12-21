@@ -1,4 +1,10 @@
-import { Outlet, createRootRouteWithContext, HeadContent } from "@tanstack/react-router";
+import {
+  Outlet,
+  createRootRouteWithContext,
+  HeadContent,
+  useLocation,
+} from "@tanstack/react-router";
+import { Button, Footer, Navbar, NavItem } from "@repo/ui";
 
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { TanStackDevtools } from "@tanstack/react-devtools";
@@ -6,13 +12,17 @@ import type { QueryClient } from "@tanstack/react-query";
 
 import type { User } from "@repo/contract";
 import apiClient from "../api/client";
+import { canModerate } from "#/moderation";
 import globalCss from "../styles.css?url";
+
+export type AuthState = "authenticated" | "unauthenticated" | "unavailable" | "loading";
 
 type UserContext = {
   accessToken: string | null;
-  setAccessToken: (token: string | null) => void;
   user: User | null;
-  setUser: (user: User | null) => void;
+  authState: AuthState;
+  setSession: (user: User | null) => void;
+  retrySession: () => void;
 };
 
 type ProviderContext = {
@@ -41,10 +51,37 @@ export const Route = createRootRouteWithContext<UserContext & ProviderContext>()
 });
 
 function RootComponent() {
+  const { user, authState, retrySession } = Route.useRouteContext();
+  const pathname = useLocation({ select: (location) => location.pathname });
+  const activeHref = pathname.startsWith("/editor/")
+    ? "/editor"
+    : pathname.replace(/(\/profile\/[^/]+)\/(?:favorites|drafts)\/?$/, "$1");
+
   return (
     <>
       <HeadContent />
-      <Outlet />
+      <Navbar user={user} activeHref={activeHref}>
+        {canModerate(user?.role) && (
+          <NavItem href="/moderation" label="Moderation" isActive={activeHref === "/moderation"} />
+        )}
+      </Navbar>
+      {authState === "loading" && (
+        <p className="container" role="status">
+          Connecting to your account…
+        </p>
+      )}
+      {authState === "unavailable" && (
+        <p className="container" role="status">
+          Connecting to your account failed.{" "}
+          <Button kind="secondary" size="sm" onClick={retrySession}>
+            Retry
+          </Button>
+        </p>
+      )}
+      <main className="site-content">
+        <Outlet />
+      </main>
+      <Footer />
       <TanStackDevtools
         config={{
           position: "bottom-right",

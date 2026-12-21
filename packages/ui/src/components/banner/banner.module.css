@@ -15,10 +15,26 @@
   margin-bottom: 0;
 }
 
-.container.page {
-  margin-top: 1.5rem;
+.home {
+  text-align: center;
 }
 
-.banner-logo {
-  height: 3rem;
+.home h1 {
+  font-size: 3.5rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.home p {
+  margin-bottom: 0;
+  color: var(--text-muted);
+}
+
+.article > :global(.container) {
+  max-width: var(--content-width);
+}
+
+.article h1 {
+  font-weight: 600;
+  margin-bottom: 1rem;
 }

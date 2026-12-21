@@ -1,29 +1,15 @@
-import React from "react";
+import cn from "classnames";
+import type { ComponentPropsWithoutRef, ReactElement } from "react";
 
 import classes from "./button.module.css";
 
-export interface ButtonProps {
-  /** Назначение кнопки */
+export interface ButtonProps extends ComponentPropsWithoutRef<"button"> {
   kind: "primary" | "secondary" | "danger";
-  /** Оформление кнопки (заливка)*/
   filled?: boolean;
-  /** Иконка кнопки*/
-  icon?: React.ReactElement;
-  /** Размер кнопки*/
+  icon?: ReactElement;
   size?: "sm" | "md" | "lg";
-  /** Содержимое кнопки */
-  children: React.ReactElement | string | Array<React.ReactElement | string>;
-  /** Обработчик кликов */
-  onClick?: () => void;
-  /** CSS-стили */
-  style?: React.CSSProperties;
-  /** Тип (обычная или для отправки форм) */
-  type?: "button" | "submit";
-  /** Состояние */
-  disabled?: boolean;
 }
 
-/** Основной UI-компонент для пользовательских взаимодействий */
 export const Button = ({
   kind,
   filled = false,
@@ -31,20 +17,25 @@ export const Button = ({
   type = "button",
   size = "md",
   children,
-  disabled = false,
-  onClick,
-  style = {},
+  className,
+  ...props
 }: ButtonProps) => {
-  // https://github.com/Jedwatson/classnames
+  const variant = filled ? `btn-${kind}` : `btn-outline-${kind}`;
 
   return (
     <button
-      className={[classes.btn, classes[`btn-${size}`], classes[`btn-${kind}`]].join(" ")}
-      style={style}
+      {...props}
+      className={cn(
+        "btn",
+        variant,
+        classes.btn,
+        classes[`btn-${size}`],
+        classes[variant],
+        className,
+      )}
       type={type}
-      disabled={disabled}
-      onClick={onClick}
     >
+      {icon && <>{icon} </>}
       {children}
     </button>
   );

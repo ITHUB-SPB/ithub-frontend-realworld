@@ -1,170 +1,189 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Button, Typography, Banner } from '@repo/ui'
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import Markdown from "markdown-to-jsx";
+import type { Article } from "@repo/contract";
+import { Banner, Button, Tag, TagList, defaultAvatar } from "@repo/ui";
+import apiClient from "#/api/client";
+import { ApiError } from "#/api/fetcher";
+import { canModerate } from "#/moderation";
+import { ArticleComments } from "#/components/article-comments";
+import { FollowButton } from "#/components/follow-button";
+import { FormErrors } from "#/components/form-layout";
+import { useFavorite } from "#/hooks/use-favorite";
 
-export const Route = createFileRoute("/article/$slug")({
-  loader: async ({ context, params }) => {
-    return await context.queryClient.query({
-      queryFn: () => context.apiClient.articles.one({ slug: params.slug }),
-      queryKey: ["article", "one", params.slug],
-    });
-  },
-  component: ArticleDetails,
-});
+export const Route = createFileRoute("/article/$slug")({ component: ArticleDetails });
 
 function ArticleDetails() {
-  const data = Route.useLoaderData();
+  const { slug } = Route.useParams();
+  const { user, authState } = Route.useRouteContext();
+  const token = user?.token ?? null;
+  const article = useQuery({
+    queryKey: ["article", token, slug],
+    enabled: authState !== "loading",
+    queryFn: () => apiClient.articles.one({ slug, token, role: user?.role }),
+  });
+
+  if (article.isPending)
+    return (
+      <p className="container page" role="status">
+        Loading article...
+      </p>
+    );
+  if (article.isError)
+    return (
+      <div className="container page">
+        <FormErrors messages={[article.error.message]} />
+      </div>
+    );
+  return <ArticlePage key={slug} article={article.data.article} />;
+}
+
+function ArticleMeta({ article, children }: { article: Article; children: React.ReactNode }) {
+  const params = { username: article.author.username };
 
   return (
-    <div className="article-page">
-      <Banner heading={data.article.title}>
-        <div className="article-meta">
-          <Link to="/profile/$username" params={{ username: data.article.author.username }}>
-            <img src={data.article.author.image ?? "/avatars/default-avatar.jpg"} alt="avatar" />
-          </Link>
-          <div className="info">
-            <Link to="/profile/$username" params={{ username: data.article.author.username }}>
-              {data.article.author.username}
-            </Link>
-            <span className="date">{new Date(data.article.updatedAt).toLocaleString()}</span>
-          </div>
-          <Button kind="primary">
-            <i className="ion-plus-round"></i>
-            &nbsp; Follow {data.article.author.username}
-            <span className="counter">({data.article.favoritesCount})</span>
-          </Button>
-        </div>
-      </Banner>
-
-      <p>{data?.article.description}</p>
-      <p>{data?.article.body}</p>
+    <div className="article-meta">
+      <Link to="/profile/$username" params={params}>
+        <img src={article.author.image || defaultAvatar} alt={article.author.username} />
+      </Link>
+      <div className="info">
+        <Link className="author" to="/profile/$username" params={params}>
+          {article.author.username}
+        </Link>
+        <time className="date" dateTime={article.createdAt}>
+          {new Date(article.createdAt).toLocaleDateString("en-US", { dateStyle: "medium" })}
+        </time>
+      </div>
+      <div className="article-buttons">{children}</div>
     </div>
   );
 }
 
-/*
-<div class="article-page">
-  <div class="banner">
-    <div class="container">
-      <h1>How to build webapps that scale</h1>
+function ArticlePage({ article }: { article: Article }) {
+  const { user } = Route.useRouteContext();
+  const navigate = Route.useNavigate();
+  const queryClient = useQueryClient();
+  const favorite = useFavorite(article);
+  const isDraft = article.isPublished === false;
 
-      <div class="article-meta">
-        <a href="/profile/eric-simons">
-          <img src="http://i.imgur.com/Qr71crq.jpg" />
-        </a>
-        <div class="info">
-          <a href="/profile/eric-simons" class="author">Eric Simons</a>
-          <span class="date">January 20th</span>
-        </div>
-        <button class="btn btn-sm btn-outline-secondary">
-          <i class="ion-plus-round"></i>
-          &nbsp; Follow Eric Simons <span class="counter">(10)</span>
-        </button>
-        &nbsp;&nbsp;
-        <button class="btn btn-sm btn-outline-primary">
-          <i class="ion-heart"></i>
-          &nbsp; Favorite Post <span class="counter">(29)</span>
-        </button>
-        <button class="btn btn-sm btn-outline-secondary">
-          <i class="ion-edit"></i> Edit Article
-        </button>
-        <button class="btn btn-sm btn-outline-danger">
-          <i class="ion-trash-a"></i> Delete Article
-        </button>
-      </div>
-    </div>
-  </div>
+  const approve = useMutation({
+    mutationFn: (token: string) =>
+      apiClient.moderation.approve(article.slug, article.updatedAt, token),
+    onSuccess: async (result, token) => {
+      queryClient.setQueryData(["article", token, article.slug], result);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["articles"] }),
+        queryClient.invalidateQueries({ queryKey: ["tags"] }),
+      ]);
+    },
+    onError: (error, token) => {
+      if (error instanceof ApiError && error.status === 409) {
+        return queryClient.invalidateQueries({ queryKey: ["article", token, article.slug] });
+      }
+    },
+  });
 
-  <div class="container page">
-    <div class="row article-content">
-      <div class="col-md-12">
-        <p>
-          Web development technologies have evolved at an incredible clip over the past few years.
-        </p>
-        <h2 id="introducing-ionic">Introducing RealWorld.</h2>
-        <p>It's a great solution for learning how other frameworks work.</p>
-        <ul class="tag-list">
-          <li class="tag-default tag-pill tag-outline">realworld</li>
-          <li class="tag-default tag-pill tag-outline">implementations</li>
-        </ul>
-      </div>
-    </div>
+  const remove = useMutation({
+    mutationFn: (token: string) => apiClient.articles.delete(article.slug, token),
+    onSuccess: async () => {
+      await navigate({ to: "/" });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["articles"] }),
+        queryClient.invalidateQueries({ queryKey: ["tags"] }),
+      ]);
+      queryClient.removeQueries({ queryKey: ["article", user?.token, article.slug] });
+    },
+  });
 
-    <hr />
+  const controls =
+    user?.username === article.author.username ? (
+      <>
+        <Link to="/editor/$slug" params={{ slug: article.slug }} className="action-link">
+          <i className="ion-edit" aria-hidden="true" /> Edit Article
+        </Link>
+        <Button
+          kind="danger"
+          size="sm"
+          disabled={remove.isPending}
+          onClick={() => remove.mutate(user.token)}
+          icon={<i className="ion-trash-a" aria-hidden="true" />}
+        >
+          Delete Article
+        </Button>
+      </>
+    ) : !isDraft ? (
+      <>
+        <FollowButton profile={article.author} />
+        <Button
+          kind="primary"
+          size="sm"
+          filled={article.favorited}
+          disabled={favorite.pending}
+          aria-pressed={article.favorited}
+          onClick={favorite.toggle}
+          icon={<i className="ion-heart" aria-hidden="true" />}
+        >
+          {article.favorited ? "Unfavorite Article" : "Favorite Article"} ({article.favoritesCount})
+        </Button>
+      </>
+    ) : null;
 
-    <div class="article-actions">
-      <div class="article-meta">
-        <a href="profile.html"><img src="http://i.imgur.com/Qr71crq.jpg" /></a>
-        <div class="info">
-          <a href="" class="author">Eric Simons</a>
-          <span class="date">January 20th</span>
-        </div>
-
-        <button class="btn btn-sm btn-outline-secondary">
-          <i class="ion-plus-round"></i>
-          &nbsp; Follow Eric Simons
-        </button>
-        &nbsp;
-        <button class="btn btn-sm btn-outline-primary">
-          <i class="ion-heart"></i>
-          &nbsp; Favorite Article <span class="counter">(29)</span>
-        </button>
-        <button class="btn btn-sm btn-outline-secondary">
-          <i class="ion-edit"></i> Edit Article
-        </button>
-        <button class="btn btn-sm btn-outline-danger">
-          <i class="ion-trash-a"></i> Delete Article
-        </button>
-      </div>
-    </div>
-
-    <div class="row">
-      <div class="col-xs-12 col-md-8 offset-md-2">
-        <form class="card comment-form">
-          <div class="card-block">
-            <textarea class="form-control" placeholder="Write a comment..." rows="3"></textarea>
+  return (
+    <div className="article-page">
+      <Banner heading={article.title} variant="article">
+        <ArticleMeta article={article}>{controls}</ArticleMeta>
+        {isDraft && (
+          <div className="draft-notice">
+            <span>Awaiting moderation</span>
+            {user && canModerate(user.role) && (
+              <Button
+                kind="primary"
+                size="sm"
+                filled
+                disabled={approve.isPending}
+                onClick={() => approve.mutate(user.token)}
+              >
+                Approve Article
+              </Button>
+            )}
           </div>
-          <div class="card-footer">
-            <img src="http://i.imgur.com/Qr71crq.jpg" class="comment-author-img" />
-            <button class="btn btn-sm btn-primary">Post Comment</button>
-          </div>
-        </form>
-
-        <div class="card">
-          <div class="card-block">
-            <p class="card-text">
-              With supporting text below as a natural lead-in to additional content.
-            </p>
-          </div>
-          <div class="card-footer">
-            <a href="/profile/author" class="comment-author">
-              <img src="http://i.imgur.com/Qr71crq.jpg" class="comment-author-img" />
-            </a>
-            &nbsp;
-            <a href="/profile/jacob-schmidt" class="comment-author">Jacob Schmidt</a>
-            <span class="date-posted">Dec 29th</span>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-block">
-            <p class="card-text">
-              With supporting text below as a natural lead-in to additional content.
-            </p>
-          </div>
-          <div class="card-footer">
-            <a href="/profile/author" class="comment-author">
-              <img src="http://i.imgur.com/Qr71crq.jpg" class="comment-author-img" />
-            </a>
-            &nbsp;
-            <a href="/profile/jacob-schmidt" class="comment-author">Jacob Schmidt</a>
-            <span class="date-posted">Dec 29th</span>
-            <span class="mod-options">
-              <i class="ion-trash-a"></i>
-            </span>
+        )}
+        <FormErrors
+          messages={[favorite.error?.message, remove.error?.message, approve.error?.message]}
+        />
+      </Banner>
+      <div className="container page">
+        <div className="row article-content">
+          <div className="col-xs-12 col-md-12">
+            <Markdown options={{ disableParsingRawHTML: true, forceBlock: true }}>
+              {article.body}
+            </Markdown>
+            <TagList>
+              {article.tagList.map((tag) => (
+                <Tag
+                  key={tag}
+                  outline
+                  label={tag}
+                  href={isDraft ? undefined : "/tag/" + encodeURIComponent(tag)}
+                />
+              ))}
+            </TagList>
           </div>
         </div>
+        {!isDraft && (
+          <>
+            <div className="article-actions">
+              <hr />
+              <ArticleMeta article={article}>{controls}</ArticleMeta>
+            </div>
+            <div className="row article-comments">
+              <div className="col-xs-12">
+                <ArticleComments slug={article.slug} />
+              </div>
+            </div>
+          </>
+        )}
       </div>
     </div>
-  </div>
-</div>
-*/
+  );
+}

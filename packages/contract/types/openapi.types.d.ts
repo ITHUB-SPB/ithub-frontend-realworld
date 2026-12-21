@@ -15,7 +15,9 @@ export namespace Schemas {
     author: Profile;
     favorited: boolean;
     favoritesCount: number;
+    isPublished?: boolean;
   } & Record<string, unknown>;
+  export type BanResponse = { message: string } & Record<string, unknown>;
   export type Comment = { id: number; body: string; createdAt: string; updatedAt: string; author: Profile } & Record<
     string,
     unknown
@@ -30,6 +32,14 @@ export namespace Schemas {
   export type HTTPValidationError = Partial<{ detail: Array<ValidationError> }> & Record<string, unknown>;
   export type LoginUser = { email: string; password: string } & Record<string, unknown>;
   export type LoginUserRequest = { user: LoginUser } & Record<string, unknown>;
+  export type ModerateArticle = { isPublished: boolean; updatedAt?: string | null } & Record<string, unknown>;
+  export type ModerateArticleRequest = { article: ModerateArticle } & Record<string, unknown>;
+  export type UserRole = "author" | "moderator" | "superadmin";
+  export type ModerationUser = { username: string; email: string; role: UserRole; is_banned: boolean } & Record<
+    string,
+    unknown
+  >;
+  export type ModerationUsersResponse = { users: Array<ModerationUser> } & Record<string, unknown>;
   export type MultipleArticlesResponse = { articles: Array<Article>; articlesCount: number } & Record<string, unknown>;
   export type MultipleCommentsResponse = { comments: Array<Comment> } & Record<string, unknown>;
   export type NewArticle = { title: string; description: string; body: string; tagList: Array<string> } & Record<
@@ -45,7 +55,12 @@ export namespace Schemas {
   export type SingleArticleResponse = { article: Article } & Record<string, unknown>;
   export type SingleCommentResponse = { comment: Comment } & Record<string, unknown>;
   export type TagsResponse = { tags: Array<string> } & Record<string, unknown>;
-  export type UpdateArticle = Partial<{ title: string | null; description: string | null; body: string | null }> &
+  export type UpdateArticle = Partial<{
+    title: string | null;
+    description: string | null;
+    body: string | null;
+    tagList: Array<string> | null;
+  }> &
     Record<string, unknown>;
   export type UpdateArticleRequest = { article: UpdateArticle } & Record<string, unknown>;
   export type UpdateUser = Partial<{
@@ -53,6 +68,7 @@ export namespace Schemas {
     email: string | null;
     bio: string | null;
     image: string | null;
+    password: string | null;
   }> &
     Record<string, unknown>;
   export type UpdateUserRequest = { user: UpdateUser } & Record<string, unknown>;
@@ -62,6 +78,7 @@ export namespace Schemas {
     bio?: string | null;
     image?: string | null;
     token: string;
+    role?: UserRole;
   } & Record<string, unknown>;
   export type UserResponse = { user: User } & Record<string, unknown>;
 
@@ -91,7 +108,7 @@ export namespace Endpoints {
     responses: { 200: Schemas.MultipleArticlesResponse; 422: Schemas.HTTPValidationError };
   };
   /**
-   * Create an article. Auth is required
+   * Create an article for moderation. Auth is required
    */
   export type post_CreateArticle = {
     method: "POST";
@@ -117,7 +134,7 @@ export namespace Endpoints {
     responses: { 200: Schemas.MultipleArticlesResponse; 422: Schemas.HTTPValidationError };
   };
   /**
-   * Get an article. Auth not required
+   * Get a published article by an author who is not banned. Auth is optional
    */
   export type get_GetArticle = {
     method: "GET";
@@ -156,6 +173,48 @@ export namespace Endpoints {
       path: { slug: string };
     };
     responses: { 200: unknown; 422: Schemas.HTTPValidationError };
+  };
+  export type get_GetModerationDrafts = {
+    method: "GET";
+    path: "/articles/moderation/drafts";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      query?: Partial<{ limit: number; offset: number }>;
+    };
+    responses: { 200: Schemas.MultipleArticlesResponse; 422: Schemas.HTTPValidationError };
+  };
+  export type get_GetOwnDraft = {
+    method: "GET";
+    path: "/articles/{slug}/draft";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      path: { slug: string };
+    };
+    responses: { 200: Schemas.SingleArticleResponse; 422: Schemas.HTTPValidationError };
+  };
+  export type get_GetArticleForModeration = {
+    method: "GET";
+    path: "/articles/{slug}/moderation";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      path: { slug: string };
+    };
+    responses: { 200: Schemas.SingleArticleResponse; 422: Schemas.HTTPValidationError };
+  };
+  export type patch_ModerateArticle = {
+    method: "PATCH";
+    path: "/articles/{slug}/moderation";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      path: { slug: string };
+
+      body: Schemas.ModerateArticleRequest;
+    };
+    responses: { 200: Schemas.SingleArticleResponse; 422: Schemas.HTTPValidationError };
   };
   /**
    * Get the comments for an article. Auth is optional
@@ -289,6 +348,14 @@ export namespace Endpoints {
     parameters: never;
     responses: { 200: Schemas.TagsResponse };
   };
+  export type get_GetModerationUsers = {
+    method: "GET";
+    path: "/users";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: never;
+    responses: { 200: Schemas.ModerationUsersResponse };
+  };
   /**
    * Register a new user
    */
@@ -315,6 +382,26 @@ export namespace Endpoints {
     };
     responses: { 200: Schemas.UserResponse; 422: Schemas.HTTPValidationError };
   };
+  export type patch_BanUser = {
+    method: "PATCH";
+    path: "/users/{email}/ban";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      path: { email: string };
+    };
+    responses: { 200: Schemas.BanResponse; 422: Schemas.HTTPValidationError };
+  };
+  export type patch_UnbanUser = {
+    method: "PATCH";
+    path: "/users/{email}/unban";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      path: { email: string };
+    };
+    responses: { 200: Schemas.BanResponse; 422: Schemas.HTTPValidationError };
+  };
   /**
    * Gets the currently logged-in user
    */
@@ -339,6 +426,16 @@ export namespace Endpoints {
     };
     responses: { 200: Schemas.UserResponse; 422: Schemas.HTTPValidationError };
   };
+  export type get_GetOwnDrafts = {
+    method: "GET";
+    path: "/user/drafts";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      query?: Partial<{ limit: number; offset: number }>;
+    };
+    responses: { 200: Schemas.MultipleArticlesResponse; 422: Schemas.HTTPValidationError };
+  };
 
   // </Endpoints>
 }
@@ -349,10 +446,15 @@ export type EndpointByMethod = {
     "/articles": Endpoints.get_GetArticles;
     "/articles/feed": Endpoints.get_GetArticlesFeed;
     "/articles/{slug}": Endpoints.get_GetArticle;
+    "/articles/moderation/drafts": Endpoints.get_GetModerationDrafts;
+    "/articles/{slug}/draft": Endpoints.get_GetOwnDraft;
+    "/articles/{slug}/moderation": Endpoints.get_GetArticleForModeration;
     "/articles/{slug}/comments": Endpoints.get_GetArticleComments;
     "/profiles/{username}": Endpoints.get_GetProfileByUsername;
     "/tags": Endpoints.get_GetTags;
+    "/users": Endpoints.get_GetModerationUsers;
     "/user": Endpoints.get_GetCurrentUser;
+    "/user/drafts": Endpoints.get_GetOwnDrafts;
   };
   post: {
     "/articles": Endpoints.post_CreateArticle;
@@ -372,6 +474,11 @@ export type EndpointByMethod = {
     "/articles/{slug}/favorite": Endpoints.delete_DeleteArticleFavorite;
     "/profiles/{username}/follow": Endpoints.delete_UnfollowUserByUsername;
   };
+  patch: {
+    "/articles/{slug}/moderation": Endpoints.patch_ModerateArticle;
+    "/users/{email}/ban": Endpoints.patch_BanUser;
+    "/users/{email}/unban": Endpoints.patch_UnbanUser;
+  };
 };
 
 // </EndpointByMethod>
@@ -381,4 +488,5 @@ export type GetEndpoints = EndpointByMethod["get"];
 export type PostEndpoints = EndpointByMethod["post"];
 export type PutEndpoints = EndpointByMethod["put"];
 export type DeleteEndpoints = EndpointByMethod["delete"];
+export type PatchEndpoints = EndpointByMethod["patch"];
 // </EndpointByMethod.Shorthands>

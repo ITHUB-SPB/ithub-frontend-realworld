@@ -22,3 +22,20 @@ uv run uvicorn app.main:app --reload # run uvicorn
 ```
 
 And that's all, go to <http://localhost:8000/api> to view the Open API documentation
+
+## Модерация в RealWorld
+
+Запусти бэкенд из корня проекта через `docker compose up -d --build`.
+Зарегистрируй обычную учётную запись в приложении и выполни в PowerShell:
+
+```powershell
+docker compose exec backend uv run python -m app.set_role "EMAIL_УЧЁТНОЙ_ЗАПИСИ" moderator
+```
+
+Обнови сайт. В шапке появится `Moderation`. Доступные роли — `author`, `moderator` и `superadmin`.
+Автор видит свои черновики во вкладке `My Drafts` профиля. Утверждение на странице статьи открывает доступ к ней в ленте.
+При установке миграции уже опубликованные статьи сохраняют свой статус.
+
+Для локальных E2E-тестов укажи `API_BASE=http://127.0.0.1:8000/api`,
+`MODERATION_TEST_EMAIL` и `MODERATION_TEST_PASSWORD` тестового модератора.
+С этими переменными тесты утверждают статьи, которые создают для проверки публичной ленты.

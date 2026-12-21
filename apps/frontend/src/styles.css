@@ -8,6 +8,16 @@ body,
   min-height: 100%;
 }
 
+#app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.site-content {
+  flex: 1;
+}
+
 body {
   margin: 0;
 }
@@ -418,6 +428,16 @@ fieldset {
   margin-bottom: 1rem;
 }
 
+.container.page {
+  padding-top: 1rem;
+}
+
+.settings-form,
+.auth-page form,
+.editor-page form {
+  display: flow-root;
+}
+
 /* ============================================================================
  * UTILITIES
  * ============================================================================ */
@@ -471,6 +491,29 @@ fieldset {
   margin-bottom: -1px;
 }
 
+.feed-tabs {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.feed-tabs .nav-link {
+  display: block;
+  padding: 0.5rem 1rem;
+  color: var(--text-muted);
+  border-bottom: 2px solid transparent;
+}
+
+.feed-tabs .nav-link.active {
+  color: var(--brand-dark);
+  border-bottom-color: var(--brand);
+}
+
+.empty-feed-message,
+.edit-preview {
+  display: block;
+  margin: 0.5rem 0;
+}
+
 .home-page .sidebar {
   margin-left: 10px;
   padding-left: 20px;
@@ -480,6 +523,14 @@ fieldset {
 
 .home-page .sidebar p {
   margin-bottom: 0.2rem;
+}
+
+@media (max-width: 767px) {
+  .home-page .sidebar {
+    margin: 1rem 0;
+    padding-left: 0;
+    border-left: 0;
+  }
 }
 
 /* ============================================================================
@@ -511,6 +562,75 @@ fieldset {
 
 .article-page .banner .article-meta .author {
   color: var(--text);
+}
+
+.article-page .article-meta,
+.article-buttons {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.article-page .article-meta img {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.article-page .article-meta .date {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.draft-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.moderation-page section + section {
+  margin-top: 1.5rem;
+}
+
+.moderation-page input {
+  max-width: 24rem;
+  margin: 0.75rem 0;
+}
+
+.moderation-table {
+  overflow-x: auto;
+}
+
+.moderation-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.moderation-table th,
+.moderation-table td {
+  padding: 0.5rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+.action-link {
+  display: inline-block;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.25;
+  border: 1px solid var(--secondary);
+  border-radius: 0.375rem;
+  color: var(--text);
+}
+
+.action-link:hover {
+  background-color: var(--bg-light);
+  text-decoration: none;
 }
 
 .article-page .banner > .container,
@@ -550,6 +670,22 @@ footer > .container {
   font-size: 1.2rem;
   line-height: 1.8rem;
   margin-bottom: 2rem;
+}
+
+.article-content {
+  overflow-wrap: anywhere;
+}
+
+.article-content pre {
+  overflow: auto;
+  padding: 0.75rem;
+  margin-bottom: 1rem;
+  background: var(--bg-light);
+}
+
+.article-content img {
+  max-width: 100%;
+  height: auto;
 }
 
 .article-page .article-content h1,
@@ -676,6 +812,22 @@ footer > .container {
   opacity: 1;
 }
 
+.article-comments .card-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.remove-tag {
+  background: transparent;
+  border: 0;
+  margin-right: 0.25rem;
+  cursor: pointer;
+}
+
+.remove-tag i::before {
+  content: none;
+}
+
 /* ============================================================================
  * PROFILE PAGE
  * ============================================================================ */
@@ -704,6 +856,10 @@ footer > .container {
   color: var(--text-lighter);
   max-width: 450px;
   font-weight: 300;
+}
+
+.profile-page .user-info p:empty {
+  display: none;
 }
 
 .profile-page .user-info .action-btn {

@@ -1,5 +1,5 @@
-import { APIRequestContext } from "@playwright/test";
-import { API_BASE } from "./config";
+import type { APIRequestContext } from "@playwright/test";
+import { API_BASE, MODERATION_TEST_ACCOUNT } from "./config";
 
 export interface UserCredentials {
   email: string;
@@ -47,6 +47,30 @@ export async function loginUserViaAPI(
   return data.user.token;
 }
 
+let moderatorToken: Promise<string> | undefined;
+
+export async function approveArticleFixture(
+  request: APIRequestContext,
+  slug: string,
+): Promise<boolean> {
+  if (!MODERATION_TEST_ACCOUNT) return false;
+
+  moderatorToken ??= loginUserViaAPI(
+    request,
+    MODERATION_TEST_ACCOUNT.email,
+    MODERATION_TEST_ACCOUNT.password,
+  );
+  const response = await request.patch(
+    `${API_BASE}/articles/${encodeURIComponent(slug)}/moderation`,
+    {
+      headers: { Authorization: `Bearer ${await moderatorToken}` },
+      data: { article: { isPublished: true } },
+    },
+  );
+  if (!response.ok()) throw new Error(`Failed to approve article fixture: ${response.status()}`);
+  return true;
+}
+
 export async function createArticleViaAPI(
   request: APIRequestContext,
   token: string,
@@ -69,7 +93,9 @@ export async function createArticleViaAPI(
     throw new Error(`Failed to create article: ${response.status()}`);
   }
   const data = await response.json();
-  return data.article.slug;
+  const slug = data.article.slug as string;
+  await approveArticleFixture(request, slug);
+  return slug;
 }
 
 export async function updateUserViaAPI(

@@ -1,4 +1,4 @@
-import { Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
 
 export async function register(page: Page, username: string, email: string, password: string) {
   await page.goto("/register", { waitUntil: "load" });
@@ -52,10 +52,10 @@ export async function logout(page: Page) {
 }
 
 export function generateUniqueUser() {
-  const timestamp = Date.now();
+  const suffix = Date.now() + Math.random().toString(36).slice(2, 8);
   return {
-    username: `testuser${timestamp}`,
-    email: `test${timestamp}@example.com`,
+    username: `testuser${suffix}`,
+    email: `test${suffix}@example.com`,
     password: "password123",
   };
 }

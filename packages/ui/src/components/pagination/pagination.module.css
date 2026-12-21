@@ -3,15 +3,17 @@
  * ============================================================================ */
 
 .pagination {
-  display: inline-block;
+  display: inline-flex;
+  flex-wrap: wrap;
   padding-left: 0;
+  list-style: none;
   margin-top: 1rem;
   margin-bottom: 1rem;
   border-radius: 0.5rem;
 }
 
 .page-item {
-  display: inline;
+  display: flex;
 }
 
 .page-item:first-child .page-link {
@@ -26,8 +28,7 @@
 }
 
 .page-item.active .page-link,
-.page-item.active .page-link:focus,
-.page-item.active .page-link:hover {
+.page-link[aria-current="page"] {
   z-index: 2;
   color: #222;
   cursor: default;
@@ -35,11 +36,8 @@
   border-color: #eee;
 }
 
-.page-item.disabled .page-link,
-.page-item.disabled .page-link:focus,
-.page-item.disabled .page-link:hover {
+.page-link.disabled {
   color: var(--text-disabled);
-  pointer-events: none;
   cursor: not-allowed;
   background-color: #fff;
   border-color: var(--border);
@@ -47,7 +45,6 @@
 
 .page-link {
   position: relative;
-  float: left;
   padding: 0.5rem 0.75rem;
   margin-left: -1px;
   color: var(--brand);
@@ -59,8 +56,8 @@
     background-color 0.15s ease;
 }
 
-.page-link:focus,
-.page-link:hover {
+a.page-link:not([aria-current]):focus,
+a.page-link:not([aria-current]):hover {
   color: var(--brand-dark);
   background-color: #eceeef;
   border-color: var(--border);

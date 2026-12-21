@@ -1,12 +1,12 @@
-import { useState } from "react";
+import { useArgs } from "storybook/preview-api";
 import { fn } from "storybook/test";
 
 import preview from "../../.storybook/preview";
-import ArticleCard from "../components/article";
+import ArticlePreview from "../components/article";
 
 const meta = preview.meta({
-  title: "UI/ArticleCard",
-  component: ArticleCard,
+  title: "UI/ArticlePreview",
+  component: ArticlePreview,
   parameters: {
     layout: "centered",
   },
@@ -14,31 +14,31 @@ const meta = preview.meta({
   argTypes: {},
   args: {
     author: {
-      avatar: "/images/default.png",
-      fullname: "John Lobster",
+      image: "/avatars/john-avatar.jpg",
+      username: "John Doe",
     },
-    title: "This is text",
-    description: "This is text",
-    tags: ["tag", "tag"],
+    href: "/article/how-to-build-webapps-that-scale",
+    createdAt: "2026-01-20",
+    title: "How to build webapps that scale",
+    description: "A few tips for building web applications.",
+    tags: ["realworld", "webdev"],
     favoriteCount: 64,
     favorited: false,
     handleFavorite: fn(),
   },
-  render: (props) => {
-    const [currentFavoritedCount, setFavoritedCount] = useState(props.favoriteCount);
-    const [currentFavorited, setFavorited] = useState(props.favorited);
-
-    const handleClick = () => {
-      setFavoritedCount((state) => (currentFavorited ? state - 1 : state + 1));
-      setFavorited((state) => !state);
-    };
+  render: function Render(props) {
+    const [, updateArgs] = useArgs();
 
     return (
-      <ArticleCard
+      <ArticlePreview
         {...props}
-        favoriteCount={currentFavoritedCount}
-        favorited={currentFavorited}
-        handleFavorite={handleClick}
+        handleFavorite={() => {
+          props.handleFavorite?.();
+          updateArgs({
+            favorited: !props.favorited,
+            favoriteCount: props.favoriteCount + (props.favorited ? -1 : 1),
+          });
+        }}
       />
     );
   },
@@ -50,4 +50,14 @@ export const Favorited = meta.story({
   args: {
     favorited: true,
   },
+});
+
+export const WithoutTags = meta.story({
+  args: {
+    tags: [],
+  },
+});
+
+export const Draft = meta.story({
+  render: (props) => <ArticlePreview {...props} handleFavorite={undefined} />,
 });

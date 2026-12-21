@@ -13,34 +13,42 @@ const meta = preview.meta({
   argTypes: {},
   args: {
     onClick: fn(),
-    label: "Button",
+    kind: "primary",
+    children: "Publish Article",
   },
 });
 
 export const Primary = meta.story({
   args: {
-    kind: "primary",
+    filled: true,
   },
 });
 
 export const PrimaryLarge = meta.story({
   args: {
-    kind: "primary",
-    size: "large",
+    filled: true,
+    size: "lg",
   },
 });
 
 export const Outlined = meta.story({
   args: {
-    kind: "outlined",
+    size: "sm",
+    children: "Favorite Article",
+    icon: <i className="ion-heart" aria-hidden="true"></i>,
   },
 });
 
-export const OutlinedLarge = meta.story({
+export const Danger = meta.story({
   args: {
-    kind: "outlined",
-    size: "large",
+    kind: "danger",
+    children: "Delete Article",
   },
 });
 
-/** Danger и DangerLarge оставляю на КТ */
+export const Disabled = meta.story({
+  args: {
+    filled: true,
+    disabled: true,
+  },
+});

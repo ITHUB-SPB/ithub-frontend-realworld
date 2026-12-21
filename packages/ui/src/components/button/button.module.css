@@ -162,6 +162,16 @@ fieldset[disabled] a.btn {
   border-color: var(--secondary);
 }
 
+.btn-danger {
+  color: #fff;
+  background-color: var(--danger);
+  border-color: var(--danger);
+}
+
+.btn-danger:not(:disabled):hover {
+  filter: brightness(0.9);
+}
+
 /* btn-outline-primary */
 .btn-outline-primary {
   color: var(--brand);

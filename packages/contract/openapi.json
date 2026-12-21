@@ -124,8 +124,8 @@
                 "tags": [
                     "Articles"
                 ],
-                "summary": "Create an article",
-                "description": "Create an article. Auth is required",
+                "summary": "Create an article draft",
+                "description": "Create an article for moderation. Auth is required",
                 "operationId": "CreateArticle",
                 "security": [
                     {
@@ -231,7 +231,7 @@
                     "Articles"
                 ],
                 "summary": "Get an article",
-                "description": "Get an article. Auth not required",
+                "description": "Get a published article by an author who is not banned. Auth is optional",
                 "operationId": "GetArticle",
                 "parameters": [
                     {
@@ -352,6 +352,216 @@
                         "content": {
                             "application/json": {
                                 "schema": {}
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/articles/moderation/drafts": {
+            "get": {
+                "tags": [
+                    "Articles"
+                ],
+                "summary": "List drafts for moderation",
+                "operationId": "GetModerationDrafts",
+                "security": [
+                    {
+                        "APIKeyHeader": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "maximum": 20,
+                            "minimum": 1,
+                            "default": 20,
+                            "title": "Limit"
+                        }
+                    },
+                    {
+                        "name": "offset",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "default": 0,
+                            "title": "Offset"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MultipleArticlesResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/articles/{slug}/draft": {
+            "get": {
+                "tags": [
+                    "Articles"
+                ],
+                "summary": "Get the author's article for editing",
+                "operationId": "GetOwnDraft",
+                "security": [
+                    {
+                        "APIKeyHeader": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "slug",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "Slug"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SingleArticleResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/articles/{slug}/moderation": {
+            "get": {
+                "tags": [
+                    "Articles"
+                ],
+                "summary": "Read an article for moderation",
+                "operationId": "GetArticleForModeration",
+                "security": [
+                    {
+                        "APIKeyHeader": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "slug",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "Slug"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SingleArticleResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "patch": {
+                "tags": [
+                    "Articles"
+                ],
+                "summary": "Change article publication status",
+                "operationId": "ModerateArticle",
+                "security": [
+                    {
+                        "APIKeyHeader": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "slug",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "Slug"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ModerateArticleRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SingleArticleResponse"
+                                }
                             }
                         }
                     },
@@ -782,6 +992,30 @@
             }
         },
         "/users": {
+            "get": {
+                "tags": [
+                    "User and Authentication"
+                ],
+                "summary": "List users for moderation",
+                "operationId": "GetModerationUsers",
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ModerationUsersResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "APIKeyHeader": []
+                    }
+                ]
+            },
             "post": {
                 "tags": [
                     "User and Authentication"
@@ -848,6 +1082,100 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/UserResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/users/{email}/ban": {
+            "patch": {
+                "tags": [
+                    "User and Authentication"
+                ],
+                "summary": "Ban a user",
+                "operationId": "BanUser",
+                "security": [
+                    {
+                        "APIKeyHeader": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "email",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "Email"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BanResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/users/{email}/unban": {
+            "patch": {
+                "tags": [
+                    "User and Authentication"
+                ],
+                "summary": "Unban a user",
+                "operationId": "UnbanUser",
+                "security": [
+                    {
+                        "APIKeyHeader": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "email",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "Email"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BanResponse"
                                 }
                             }
                         }
@@ -936,6 +1264,67 @@
                     }
                 ]
             }
+        },
+        "/user/drafts": {
+            "get": {
+                "tags": [
+                    "User and Authentication"
+                ],
+                "summary": "List the current user's drafts",
+                "operationId": "GetOwnDrafts",
+                "security": [
+                    {
+                        "APIKeyHeader": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "maximum": 20,
+                            "minimum": 1,
+                            "default": 20,
+                            "title": "Limit"
+                        }
+                    },
+                    {
+                        "name": "offset",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "default": 0,
+                            "title": "Offset"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MultipleArticlesResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     },
     "components": {
@@ -983,6 +1372,11 @@
                     "favoritesCount": {
                         "type": "integer",
                         "title": "Favoritescount"
+                    },
+                    "isPublished": {
+                        "type": "boolean",
+                        "title": "Ispublished",
+                        "default": true
                     }
                 },
                 "type": "object",
@@ -999,6 +1393,19 @@
                     "favoritesCount"
                 ],
                 "title": "Article"
+            },
+            "BanResponse": {
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "title": "Message"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "message"
+                ],
+                "title": "BanResponse"
             },
             "Comment": {
                 "properties": {
@@ -1075,6 +1482,85 @@
                     "user"
                 ],
                 "title": "LoginUserRequest"
+            },
+            "ModerateArticle": {
+                "properties": {
+                    "isPublished": {
+                        "type": "boolean",
+                        "title": "Ispublished"
+                    },
+                    "updatedAt": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Updatedat"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "isPublished"
+                ],
+                "title": "ModerateArticle"
+            },
+            "ModerateArticleRequest": {
+                "properties": {
+                    "article": {
+                        "$ref": "#/components/schemas/ModerateArticle"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "article"
+                ],
+                "title": "ModerateArticleRequest"
+            },
+            "ModerationUser": {
+                "properties": {
+                    "username": {
+                        "type": "string",
+                        "title": "Username"
+                    },
+                    "email": {
+                        "type": "string",
+                        "title": "Email"
+                    },
+                    "role": {
+                        "$ref": "#/components/schemas/UserRole"
+                    },
+                    "is_banned": {
+                        "type": "boolean",
+                        "title": "Is Banned"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "username",
+                    "email",
+                    "role",
+                    "is_banned"
+                ],
+                "title": "ModerationUser"
+            },
+            "ModerationUsersResponse": {
+                "properties": {
+                    "users": {
+                        "items": {
+                            "$ref": "#/components/schemas/ModerationUser"
+                        },
+                        "type": "array",
+                        "title": "Users"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "users"
+                ],
+                "title": "ModerationUsersResponse"
             },
             "MultipleArticlesResponse": {
                 "properties": {
@@ -1349,6 +1835,20 @@
                             }
                         ],
                         "title": "Body"
+                    },
+                    "tagList": {
+                        "anyOf": [
+                            {
+                                "items": {
+                                    "type": "string"
+                                },
+                                "type": "array"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Taglist"
                     }
                 },
                 "type": "object",
@@ -1412,6 +1912,18 @@
                             }
                         ],
                         "title": "Image"
+                    },
+                    "password": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "minLength": 8
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Password"
                     }
                 },
                 "type": "object",
@@ -1464,6 +1976,10 @@
                     "token": {
                         "type": "string",
                         "title": "Token"
+                    },
+                    "role": {
+                        "$ref": "#/components/schemas/UserRole",
+                        "default": "author"
                     }
                 },
                 "type": "object",
@@ -1485,6 +2001,15 @@
                     "user"
                 ],
                 "title": "UserResponse"
+            },
+            "UserRole": {
+                "type": "string",
+                "enum": [
+                    "author",
+                    "moderator",
+                    "superadmin"
+                ],
+                "title": "UserRole"
             },
             "ValidationError": {
                 "properties": {

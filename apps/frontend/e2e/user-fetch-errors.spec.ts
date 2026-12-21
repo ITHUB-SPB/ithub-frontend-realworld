@@ -1,12 +1,10 @@
 import { test, expect } from "@playwright/test";
 import { getToken, getAuthState } from "./helpers/debug";
-import { BROWSER_API } from "./helpers/config";
+import { API_BASE, BROWSER_API } from "./helpers/config";
 
 test.beforeEach(({}, testInfo) => {
   testInfo.skip(!BROWSER_API, "SPA-only: all tests use page.route() + localStorage");
 });
-
-const API_BASE = "https://api.realworld.show/api";
 
 /**
  * Tests for error handling when the app tries to fetch the current user on initialization.

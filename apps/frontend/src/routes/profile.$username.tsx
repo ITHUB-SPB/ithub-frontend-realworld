@@ -1,75 +1,102 @@
-import { useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Outlet, createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { Typography, defaultAvatar } from "@repo/ui";
 import apiClient from "#/api/client";
+import { FollowButton } from "#/components/follow-button";
+import { FormErrors } from "#/components/form-layout";
 
 export const Route = createFileRoute("/profile/$username")({ component: Profile });
 
 function Profile() {
   const { username } = Route.useParams();
-
-  const { accessToken, user } = Route.useRouteContext();
-
-  const [favorite, setFavorite] = useState(false);
-
-  const queryClient = useQueryClient();
+  const { user } = Route.useRouteContext();
+  const token = user?.token ?? null;
 
   const profile = useQuery({
-    queryKey: ["profile", username, accessToken],
-    queryFn: () => apiClient.profiles.get(username, accessToken),
+    queryKey: ["profile", token, username],
+    queryFn: () => apiClient.profiles.get(username, token),
   });
 
-  const articles = useQuery({
-    queryKey: ["profile-articles", username, favorite, accessToken],
-    queryFn: () => apiClient.articles.byProfile(username, favorite, accessToken),
-  });
-
-  const follow = useMutation({
-    mutationFn: () =>
-      apiClient.profiles.follow(username, accessToken!, profile.data!.profile.following),
-    onSuccess: (data) => queryClient.setQueryData(["profile", username, accessToken], data),
-  });
-  if (profile.isPending) return <p>Загрузка...</p>;
-
-  if (profile.error) return <p>Ошибка: {profile.error.message}</p>;
+  if (profile.isPending)
+    return (
+      <p className="container page" role="status">
+        Loading profile...
+      </p>
+    );
+  if (profile.isError)
+    return (
+      <div className="container page">
+        <FormErrors messages={[profile.error.message]} />
+      </div>
+    );
 
   const info = profile.data.profile;
+  const isOwnProfile = user?.username === info.username;
 
   return (
     <div className="profile-page">
       <div className="user-info">
         <div className="container">
-          {info.image && <img src={info.image} className="user-img" alt="" />}
-          <h1>{info.username}</h1>
-          <p>{info.bio}</p>
-
-          {user?.username === username ? (
-            <Link to="/settings">Edit Profile Settings</Link>
-          ) : accessToken ? (
-            <button disabled={follow.isPending} onClick={() => follow.mutate()}>
-              {info.following ? "Unfollow" : "Follow"} {info.username}
-            </button>
-          ) : (
-            <Link to="/login">Sign in to follow</Link>
-          )}
-          {follow.error && <p>Ошибка: {follow.error.message}</p>}
+          <div className="row">
+            <div className="col-xs-12 col-md-10 offset-md-1">
+              <img src={info.image || defaultAvatar} className="user-img" alt="" />
+              <Typography variant="h4" text={info.username} />
+              <p>{info.bio}</p>
+              <div className="profile-actions">
+                {isOwnProfile ? (
+                  <Link to="/settings" className="action-link">
+                    Edit Profile Settings
+                  </Link>
+                ) : (
+                  <FollowButton profile={info} />
+                )}
+              </div>
+            </div>
+          </div>
         </div>
       </div>
       <div className="container page">
-        <button onClick={() => setFavorite(false)}>My Articles</button>{" "}
-        <button onClick={() => setFavorite(true)}>Favorited Articles</button>
-        {articles.isPending && <p>Загрузка...</p>}
-        {articles.error && <p>Ошибка: {articles.error.message}</p>}
-        {articles.data?.articles.length === 0 && <p>Статей пока нет</p>}
-        {articles.data?.articles.map((article) => (
-          <div className="article-preview" key={article.slug}>
-            <h2>{article.title}</h2>
-            <p>{article.description}</p>
-            <p>
-              {article.author.username} · {article.favoritesCount} ♥
-            </p>
+        <div className="row">
+          <div className="col-xs-12 col-md-10 offset-md-1">
+            <div className="articles-toggle">
+              <ul className="feed-tabs nav nav-pills outline-active">
+                <li>
+                  <Link
+                    to="/profile/$username"
+                    params={{ username }}
+                    className="nav-link"
+                    activeOptions={{ exact: true, includeSearch: false }}
+                  >
+                    My Articles
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/profile/$username/favorites"
+                    params={{ username }}
+                    className="nav-link"
+                    activeOptions={{ exact: true, includeSearch: false }}
+                  >
+                    Favorited Articles
+                  </Link>
+                </li>
+                {isOwnProfile && (
+                  <li>
+                    <Link
+                      to="/profile/$username/drafts"
+                      params={{ username }}
+                      className="nav-link"
+                      activeOptions={{ exact: true, includeSearch: false }}
+                    >
+                      My Drafts
+                    </Link>
+                  </li>
+                )}
+              </ul>
+            </div>
+            <Outlet />
           </div>
-        ))}
+        </div>
       </div>
     </div>
   );

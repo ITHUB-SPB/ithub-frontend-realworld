@@ -1,10 +1,13 @@
 import preview from "../../.storybook/preview";
-import { NavItem } from "../components/nav";
+import { NavLink } from "../components/nav";
 
 const meta = preview.meta({
-  component: NavItem,
-  title: "UI/NavItem",
+  component: NavLink,
+  title: "UI/NavLink",
   tags: ["autodocs"],
+  parameters: {
+    layout: "centered",
+  },
 });
 
 export const Basic = meta.story({

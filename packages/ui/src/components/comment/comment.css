@@ -44,3 +44,26 @@
 .card-footer:last-child {
   border-radius: 0 0 0.75rem 0.75rem;
 }
+
+.card .comment-author-img {
+  width: 20px;
+  height: 20px;
+  margin-right: 0.35rem;
+  border-radius: 50%;
+  vertical-align: middle;
+}
+
+.card .date-posted {
+  margin-left: 0.5rem;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.card .mod-options {
+  float: right;
+}
+
+.mod-options .ion-trash-a::before {
+  content: "\1f5d1\fe0e";
+  font-family: system-ui, sans-serif;
+}

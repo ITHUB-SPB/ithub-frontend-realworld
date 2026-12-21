@@ -1,6 +1,14 @@
+from enum import StrEnum
+
 from pydantic import EmailStr, Field
 
 from app.schemas.base import BaseModel
+
+
+class UserRole(StrEnum):
+    AUTHOR = "author"
+    MODERATOR = "moderator"
+    SUPERADMIN = "superadmin"
 
 
 class LoginUser(BaseModel):
@@ -27,6 +35,7 @@ class UpdateUser(BaseModel):
     email: EmailStr | None = None
     bio: str | None = None
     image: str | None = None
+    password: str | None = Field(default=None, min_length=8)
 
 
 class UpdateUserRequest(BaseModel):
@@ -39,7 +48,23 @@ class User(BaseModel):
     bio: str | None = None
     image: str | None = None
     token: str
+    role: UserRole = UserRole.AUTHOR
 
 
 class UserResponse(BaseModel):
     user: User
+
+
+class ModerationUser(BaseModel):
+    username: str
+    email: str
+    role: UserRole
+    is_banned: bool = Field(alias="is_banned")
+
+
+class ModerationUsersResponse(BaseModel):
+    users: list[ModerationUser]
+
+
+class BanResponse(BaseModel):
+    message: str

@@ -19,10 +19,20 @@ class UpdateArticle(BaseModel):
     title: str | None = None
     description: str | None = None
     body: str | None = None
+    tag_list: list[str] | None = None
 
 
 class UpdateArticleRequest(BaseModel):
     article: UpdateArticle
+
+
+class ModerateArticle(BaseModel):
+    is_published: bool
+    updated_at: str | None = None
+
+
+class ModerateArticleRequest(BaseModel):
+    article: ModerateArticle
 
 
 class Article(BaseModel):
@@ -36,6 +46,7 @@ class Article(BaseModel):
     author: Profile
     favorited: bool
     favorites_count: int
+    is_published: bool = True
 
 
 class SingleArticleResponse(BaseModel):

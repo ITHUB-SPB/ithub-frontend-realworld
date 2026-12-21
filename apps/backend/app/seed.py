@@ -83,6 +83,7 @@ async def main() -> None:
             slug=slugify(title),
             description=fake.paragraph(),
             body=" ".join(fake.paragraphs(3)),
+            is_published=True,
         )
         article.author = choice(users)
 

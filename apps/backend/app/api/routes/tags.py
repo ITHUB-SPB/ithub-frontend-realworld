@@ -1,6 +1,7 @@
 from fastapi import APIRouter
-from sqlalchemy import select
+from sqlalchemy import and_, select
 
+from app.crud.crud_article import public_article_conditions
 from app.db.session import SessionLocalRo
 from app.models.tag import Tag
 from app.schemas.tags import TagsResponse
@@ -17,5 +18,6 @@ router = APIRouter()
 )
 async def get_list() -> TagsResponse:
     async with SessionLocalRo() as db:
-        tags = await db.scalars(select(Tag).order_by(Tag.name))
+        published = Tag.articles.any(and_(*public_article_conditions()))
+        tags = await db.scalars(select(Tag).where(published).order_by(Tag.name))
         return TagsResponse(tags=[tag.name for tag in tags])

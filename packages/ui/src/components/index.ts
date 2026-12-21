@@ -1,7 +1,12 @@
-import Navbar, { NavItem } from "./nav";
-export { Navbar, NavItem };
-
-export { default as ArticleCard } from './article'
+export { default as Navbar, NavItem, NavLink, NavbarBrand } from "./nav";
+export { default as ArticleCard, default as ArticlePreview } from "./article";
 export { default as Banner } from "./banner";
 export { default as Typography } from "./typography";
 export { Button } from "./button";
+export { Tag, TagList } from "./tag";
+export { Pagination, PageItem, PageLink } from "./pagination";
+export { Comment } from "./comment";
+export { Footer } from "./footer";
+export { default as Input } from "./input";
+export { default as Form } from "./form";
+export { default as defaultAvatar } from "./default-avatar.svg?no-inline";

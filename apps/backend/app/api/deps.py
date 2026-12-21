@@ -13,6 +13,7 @@ from app.crud.crud_comment import CommentsRepository
 from app.crud.crud_user import UsersRepository
 from app.db.session import SessionLocal, SessionLocalRo
 from app.models.user import User
+from app.schemas.users import UserRole
 
 
 async def _get_db() -> AsyncGenerator:
@@ -88,7 +89,10 @@ async def _get_current_user(
     token: Annotated[str, Depends(_get_authorization_header)],
     users: Annotated[UsersRepository, Depends(get_users_service)],
 ) -> User:
-    return await _get_current_user_from_token(token, users)
+    user = await _get_current_user_from_token(token, users)
+    if user.is_banned:
+        raise HTTPException(status_code=403, detail="Account is banned")
+    return user
 
 
 async def _get_optional_current_user(
@@ -96,10 +100,20 @@ async def _get_optional_current_user(
     users: Annotated[UsersRepository, Depends(get_users_service)],
 ) -> User | None:
     if token:
-        return await _get_current_user_from_token(token, users)
+        user = await _get_current_user_from_token(token, users)
+        return None if user.is_banned else user
 
     return None
 
 
 CurrentUser = Annotated[User, Depends(_get_current_user)]
 OptionalCurrentUser = Annotated[User, Depends(_get_optional_current_user)]
+
+
+def _require_moderator(user: CurrentUser) -> User:
+    if user.role not in (UserRole.MODERATOR, UserRole.SUPERADMIN):
+        raise HTTPException(status_code=403, detail="Moderation access is required")
+    return user
+
+
+ModeratorUser = Annotated[User, Depends(_require_moderator)]

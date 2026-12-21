@@ -14,6 +14,10 @@ import { baseConfig } from "./e2e/playwright.base";
  */
 export default defineConfig({
   ...baseConfig,
+  use: {
+    ...baseConfig.use,
+    baseURL: process.env.FRONTEND_URL || "http://localhost:3000",
+  },
   /* Run tests in files in parallel */
   fullyParallel: true,
   /* Configure projects for major browsers */

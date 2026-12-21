@@ -26,6 +26,18 @@ export const Heading2 = meta.story({
   },
 });
 
+export const Regular = meta.story({
+  args: {
+    variant: "regular",
+  },
+});
+
+export const RegularBold = meta.story({
+  args: {
+    variant: "regular-bold",
+  },
+});
+
 export const RegularGray = meta.story({
   args: {
     variant: "regular-gray",

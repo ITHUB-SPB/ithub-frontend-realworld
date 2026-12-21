@@ -69,3 +69,10 @@ export const EXTERNAL_API = TEST_MODE !== "fullstack";
 export const API_MODE = BROWSER_API;
 
 export const API_BASE = process.env.API_BASE || "https://api.realworld.show/api";
+
+const moderatorEmail = process.env.MODERATION_TEST_EMAIL;
+const moderatorPassword = process.env.MODERATION_TEST_PASSWORD;
+export const MODERATION_TEST_ACCOUNT =
+  process.env.API_BASE && moderatorEmail && moderatorPassword
+    ? { email: moderatorEmail, password: moderatorPassword }
+    : undefined;

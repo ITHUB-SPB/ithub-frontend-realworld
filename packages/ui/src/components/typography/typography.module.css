@@ -36,8 +36,10 @@
   font-family: "Lora", serif;
 }
 
+.typography--regular-bold {
+  font-weight: 700;
+}
+
 .typography--regular-gray {
-  /* line-height: 24px;
-  font-size: 16px;
-  font-weight: 400; */
+  color: var(--text-muted);
 }

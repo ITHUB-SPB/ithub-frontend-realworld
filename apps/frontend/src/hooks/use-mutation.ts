@@ -2,7 +2,7 @@ import { useState } from "react";
 
 type UseMutation<ResultData, MutationParams> = {
   mutationFn: (props: MutationParams) => Promise<{ data: ResultData }>;
-  onSuccess?: (params: Awaited<ResultData>) => void;
+  onSuccess?: (params: ResultData) => void;
 };
 
 export default function useMutation<ResultData, MutationParams>({

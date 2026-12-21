@@ -1,52 +1,75 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { LoginUser } from "@repo/contract";
+import { Button, Form, Input } from "@repo/ui";
 import apiClient from "#/api/client";
-import * as types from "@repo/contract";
+import { FormErrors, FormLayout } from "#/components/form-layout";
 
-export const Route = createFileRoute("/login")({
-  component: Login,
-});
+export const Route = createFileRoute("/login")({ component: Login });
 
 function Login() {
-  const { register, formState, handleSubmit } = useForm({
-    resolver: zodResolver(types.LoginUser),
-  });
-
-  const { setAccessToken } = Route.useRouteContext();
+  const {
+    register,
+    formState: { errors },
+    handleSubmit,
+  } = useForm({ resolver: zodResolver(LoginUser) });
+  const { setSession } = Route.useRouteContext();
   const navigate = Route.useNavigate();
-
-  const { error, isPending, mutate } = useMutation<
-    types.UserResponse,
-    types.HTTPValidationError,
-    types.LoginUser
-  >({
+  const login = useMutation({
     mutationFn: apiClient.auth.login,
-    onSuccess: (result) => {
-      setAccessToken(result.user.token);
-      navigate({ to: "/" });
+    onSuccess: ({ user }) => {
+      setSession(user);
+      void navigate({ to: "/" });
     },
   });
 
-  return isPending ? (
-    <p>Загрузка...</p>
-  ) : (
-    <form
-      method="post"
-      onSubmit={handleSubmit((data) => {
-        mutate(data);
-      })}
-    >
-      {error ? <p>Ошибка {error.detail?.at(0)?.msg ?? ""}</p> : null}
-
-      <input type="email" placeholder="Email" {...register("email")} />
-      <p>{formState.errors.email?.message ?? ""}</p>
-
-      <input type="password" placeholder="Пароль" {...register("password")} />
-      <p>{formState.errors.password?.message ?? ""}</p>
-
-      <button type="submit">Войти</button>
-    </form>
+  return (
+    <FormLayout page="auth" title="Sign in">
+      <p className="text-xs-center">
+        <Link to="/register">Need an account?</Link>
+      </p>
+      <FormErrors
+        messages={[login.error?.message, errors.email?.message, errors.password?.message]}
+      />
+      <Form
+        noValidate
+        onSubmit={handleSubmit((data) => login.mutate(data))}
+        footer={
+          <Button
+            className="pull-xs-right"
+            kind="primary"
+            filled
+            size="lg"
+            type="submit"
+            disabled={login.isPending}
+          >
+            Sign in
+          </Button>
+        }
+      >
+        <fieldset className="form-group">
+          <Input
+            className="form-control form-control-lg"
+            type="email"
+            autoComplete="email"
+            placeholder="Email"
+            aria-label="Email"
+            {...register("email")}
+          />
+        </fieldset>
+        <fieldset className="form-group">
+          <Input
+            className="form-control form-control-lg"
+            type="password"
+            autoComplete="current-password"
+            placeholder="Password"
+            aria-label="Password"
+            {...register("password")}
+          />
+        </fieldset>
+      </Form>
+    </FormLayout>
   );
 }

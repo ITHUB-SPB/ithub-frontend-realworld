@@ -3,6 +3,7 @@
  * ============================================================================ */
 
 .preview-link {
+  display: block;
   color: inherit;
 }
 
@@ -77,25 +78,18 @@
   line-height: 1.3rem;
 }
 
-.article-preview .preview-link span {
-  max-width: 30%;
+.preview-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.read-more {
   font-size: 0.8rem;
   font-weight: 300;
   color: var(--text-light);
-  vertical-align: middle;
-}
-
-.article-preview .preview-link ul {
-  float: right;
-  max-width: 50%;
-  vertical-align: top;
-}
-
-.article-preview .preview-link ul li {
-  font-weight: 300;
-  font-size: 0.8rem;
-  padding-top: 0;
-  padding-bottom: 0;
+  flex-shrink: 0;
 }
 
 .btn .counter {

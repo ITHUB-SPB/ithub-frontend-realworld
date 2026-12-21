@@ -1,4 +1,6 @@
 .nav {
+  display: flex;
+  flex-wrap: wrap;
   padding-left: 0;
   margin-bottom: 0;
   list-style: none;
@@ -6,9 +8,15 @@
 
 .nav-link {
   display: inline-block;
+  color: var(--text-muted);
   transition:
     color 0.15s ease,
     background-color 0.15s ease;
+}
+
+.nav-link.active {
+  color: #222;
+  font-weight: 600;
 }
 
 .nav-link:focus,

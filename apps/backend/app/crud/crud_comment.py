@@ -1,7 +1,7 @@
 from collections.abc import Sequence
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
 from sqlalchemy.sql.expression import desc
@@ -28,11 +28,11 @@ class CommentsRepository:
         return (
             await self.dbro.scalars(
                 select(Comment)
-                .options(joinedload(Comment.author))
-                .filter_by(article=article)
+                .options(joinedload(Comment.author).joinedload(User.followers))
+                .where(Comment.article_id == article.id, Comment.author.has(User.is_banned.is_(False)))
                 .order_by(desc(Comment.id))
             )
-        ).all()
+        ).unique().all()
 
     async def create(self, *, obj_in: NewComment, article: Article, author: User) -> Comment:
         db_obj = Comment(
@@ -48,6 +48,5 @@ class CommentsRepository:
         return comment or db_obj
 
     async def delete(self, *, db_obj: Comment) -> None:
-        db_obj = await self.db.merge(db_obj)
-        await self.db.delete(db_obj)
+        await self.db.execute(delete(Comment).where(Comment.id == db_obj.id))
         await self.db.commit()

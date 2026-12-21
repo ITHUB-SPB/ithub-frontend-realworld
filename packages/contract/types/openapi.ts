@@ -27,8 +27,12 @@ export const Article = z
     author: Profile,
     favorited: z.boolean(),
     favoritesCount: z.number().int(),
+    isPublished: z.boolean().default(true),
   })
   .catchall(z.unknown());
+
+export type BanResponse = __TypedOpenapi.Schemas.BanResponse;
+export const BanResponse = z.object({ message: z.string() }).catchall(z.unknown());
 
 export type Comment = __TypedOpenapi.Schemas.Comment;
 export const Comment = z
@@ -57,6 +61,25 @@ export const LoginUser = z.object({ email: z.email(), password: z.string() }).ca
 
 export type LoginUserRequest = __TypedOpenapi.Schemas.LoginUserRequest;
 export const LoginUserRequest = z.object({ user: LoginUser }).catchall(z.unknown());
+
+export type ModerateArticle = __TypedOpenapi.Schemas.ModerateArticle;
+export const ModerateArticle = z
+  .object({ isPublished: z.boolean(), updatedAt: z.string().nullable().optional() })
+  .catchall(z.unknown());
+
+export type ModerateArticleRequest = __TypedOpenapi.Schemas.ModerateArticleRequest;
+export const ModerateArticleRequest = z.object({ article: ModerateArticle }).catchall(z.unknown());
+
+export type UserRole = __TypedOpenapi.Schemas.UserRole;
+export const UserRole = z.enum(["author", "moderator", "superadmin"]);
+
+export type ModerationUser = __TypedOpenapi.Schemas.ModerationUser;
+export const ModerationUser = z
+  .object({ username: z.string(), email: z.string(), role: UserRole, is_banned: z.boolean() })
+  .catchall(z.unknown());
+
+export type ModerationUsersResponse = __TypedOpenapi.Schemas.ModerationUsersResponse;
+export const ModerationUsersResponse = z.object({ users: z.array(ModerationUser) }).catchall(z.unknown());
 
 export type MultipleArticlesResponse = __TypedOpenapi.Schemas.MultipleArticlesResponse;
 export const MultipleArticlesResponse = z
@@ -107,7 +130,12 @@ export const TagsResponse = z.object({ tags: z.array(z.string()) }).catchall(z.u
 
 export type UpdateArticle = __TypedOpenapi.Schemas.UpdateArticle;
 export const UpdateArticle = z
-  .object({ title: z.string().nullable(), description: z.string().nullable(), body: z.string().nullable() })
+  .object({
+    title: z.string().nullable(),
+    description: z.string().nullable(),
+    body: z.string().nullable(),
+    tagList: z.array(z.string()).nullable(),
+  })
   .partial()
   .catchall(z.unknown());
 
@@ -121,6 +149,7 @@ export const UpdateUser = z
     email: z.email().nullable(),
     bio: z.string().nullable(),
     image: z.string().nullable(),
+    password: z.string().min(8).nullable(),
   })
   .partial()
   .catchall(z.unknown());
@@ -136,6 +165,7 @@ export const User = z
     bio: z.string().nullable().optional(),
     image: z.string().nullable().optional(),
     token: z.string(),
+    role: UserRole.optional(),
   })
   .catchall(z.unknown());
 
