@@ -1,33 +1,58 @@
-import { Outlet, createRootRouteWithContext, HeadContent } from "@tanstack/react-router";
-
-import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
-import { TanStackDevtools } from "@tanstack/react-devtools";
+import type { ReactNode } from "react";
+import { useEffect } from "react";
+import {
+  createRootRouteWithContext,
+  HeadContent,
+  Outlet,
+  Scripts,
+  useRouter,
+} from "@tanstack/react-router";
 import type { QueryClient } from "@tanstack/react-query";
-
 import type { User } from "@repo/contract";
-import apiClient from "../api/client";
+import { Footer, Navbar } from "@repo/ui";
+import { getCurrentUser } from "#/api/auth";
+import { storageKey, userKey } from "#/auth";
 import globalCss from "../styles.css?url";
 
-type UserContext = {
-  accessToken: string | null;
-  setAccessToken: (token: string | null) => void;
-  user: User | null;
-  setUser: (user: User | null) => void;
-};
+declare global {
+  interface Window {
+    __conduit_debug__?: {
+      getToken: () => string | null;
+      getAuthState: () => "authenticated" | "unauthenticated" | "unavailable" | "loading";
+      getCurrentUser: () => (User & { bio: string | null; image: string | null }) | null;
+    };
+  }
+}
 
-type ProviderContext = {
-  queryClient: QueryClient;
-  apiClient: typeof apiClient;
-};
+export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  beforeLoad: async ({ context }) => {
+    const token = localStorage.getItem(storageKey);
+    if (!token) return { user: null, accessToken: null, unavailable: false };
 
-export const Route = createRootRouteWithContext<UserContext & ProviderContext>()({
+    try {
+      const result = await context.queryClient.ensureQueryData({
+        queryKey: userKey(token),
+        queryFn: () => getCurrentUser({ data: token }),
+        retry: false,
+      });
+      if (result) return { user: result.user, accessToken: token, unavailable: false };
+      if (localStorage.getItem(storageKey) === token) localStorage.removeItem(storageKey);
+      context.queryClient.removeQueries({ queryKey: userKey(token) });
+      return { user: null, accessToken: null, unavailable: false };
+    } catch {
+      return { user: null, accessToken: null, unavailable: true };
+    }
+  },
   component: RootComponent,
+  shellComponent: RootDocument,
   head: () => ({
+    meta: [
+      { charSet: "utf-8" },
+      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { title: "Realworld" },
+    ],
     links: [
-      {
-        rel: "stylesheet",
-        href: globalCss,
-      },
+      { rel: "stylesheet", href: globalCss },
       {
         rel: "stylesheet",
         href: "https://cdnjs.cloudflare.com/ajax/libs/ionicons/2.0.1/css/ionicons.min.css",
@@ -41,21 +66,45 @@ export const Route = createRootRouteWithContext<UserContext & ProviderContext>()
 });
 
 function RootComponent() {
+  const { user, unavailable } = Route.useRouteContext();
+  const router = useRouter();
+
+  useEffect(() => {
+    window.__conduit_debug__ = {
+      getToken: () => localStorage.getItem(storageKey),
+      getAuthState: () =>
+        unavailable ? "unavailable" : user ? "authenticated" : "unauthenticated",
+      getCurrentUser: () => user && { ...user, bio: user.bio ?? null, image: user.image ?? null },
+    };
+  }, [user, unavailable]);
+
   return (
     <>
-      <HeadContent />
-      <Outlet />
-      <TanStackDevtools
-        config={{
-          position: "bottom-right",
-        }}
-        plugins={[
-          {
-            name: "TanStack Router",
-            render: <TanStackRouterDevtoolsPanel />,
-          },
-        ]}
-      />
+      <Navbar user={user} />
+      <main>
+        {unavailable && (
+          <p className="container">
+            Connecting to your account.{" "}
+            <button onClick={() => router.invalidate()}>Reconnect</button>
+          </p>
+        )}
+        <Outlet />
+      </main>
+      <Footer />
     </>
+  );
+}
+
+function RootDocument({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en">
+      <head>
+        <HeadContent />
+      </head>
+      <body>
+        {children}
+        <Scripts />
+      </body>
+    </html>
   );
 }

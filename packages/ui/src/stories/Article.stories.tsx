@@ -2,7 +2,7 @@ import { useState } from "react";
 import { fn } from "storybook/test";
 
 import preview from "../../.storybook/preview";
-import ArticleCard from "../components/article";
+import ArticleCard, { type ArticleCardProps } from "../components/article";
 
 const meta = preview.meta({
   title: "UI/ArticleCard",
@@ -14,21 +14,24 @@ const meta = preview.meta({
   argTypes: {},
   args: {
     author: {
-      avatar: "/images/default.png",
-      fullname: "John Lobster",
+      image: "/avatars/john-avatar.jpg",
+      username: "John Lobster",
     },
-    title: "This is text",
-    description: "This is text",
-    tags: ["tag", "tag"],
+    title: "How to build webapps that scale",
+    description: "A few lessons from building your first app.",
+    href: "/article/how-to-build-webapps-that-scale",
+    date: "2026-01-20T12:00:00Z",
+    tags: ["realworld", "javascript"],
     favoriteCount: 64,
     favorited: false,
     handleFavorite: fn(),
   },
-  render: (props) => {
+  render: function ArticleStory(props: ArticleCardProps) {
     const [currentFavoritedCount, setFavoritedCount] = useState(props.favoriteCount);
     const [currentFavorited, setFavorited] = useState(props.favorited);
 
     const handleClick = () => {
+      props.handleFavorite();
       setFavoritedCount((state) => (currentFavorited ? state - 1 : state + 1));
       setFavorited((state) => !state);
     };

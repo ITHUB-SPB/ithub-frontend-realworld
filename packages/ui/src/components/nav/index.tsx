@@ -8,10 +8,13 @@ type NavItemProps = {
 };
 
 export function NavItem({ href, label, isActive }: NavItemProps) {
-  const linkClasses = cn(classes["nav-link"], { [classes.active]: isActive });
+  const linkClasses = cn("nav-link", classes["nav-link"], {
+    active: isActive,
+    [classes.active]: isActive,
+  });
 
   return (
-    <li className={classes["nav-item"]}>
+    <li className={`nav-item ${classes["nav-item"]}`}>
       <a className={linkClasses} href={href}>
         {label}
       </a>
@@ -28,9 +31,9 @@ type NavbarProps = {
 
 export default function Navbar({ user }: NavbarProps) {
   return (
-    <nav className={`${classes.navbar} ${classes["navbar-light"]}`}>
+    <nav className={`navbar ${classes.navbar} ${classes["navbar-light"]}`}>
       <div className="container">
-        <a className={classes["navbar-brand"]} href="/">
+        <a className={`navbar-brand ${classes["navbar-brand"]}`} href="/">
           Realworld
         </a>
         <ul className={`${classes.nav} ${classes["navbar-nav"]} pull-xs-right`}>
@@ -60,12 +63,13 @@ export default function Navbar({ user }: NavbarProps) {
                 }
               />
               <NavItem
-                href={`/profile/${user.username}`}
+                href={`/profile/${encodeURIComponent(user.username)}`}
                 label={
                   <>
                     <img
-                      src={user.image ?? "/avatars/default-avatar.jpg"}
-                      className={classes["user-pic"]}
+                      src={user.image || "/avatars/default-avatar.svg"}
+                      alt=""
+                      className={`user-pic ${classes["user-pic"]}`}
                     />
                     {user.username}
                   </>

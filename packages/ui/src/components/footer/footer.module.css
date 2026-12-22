@@ -2,7 +2,7 @@
  * FOOTER
  * ============================================================================ */
 
-footer {
+.footer {
   background: #fff;
   border-top: 1px solid #eee;
   margin-top: 42px;
@@ -10,15 +10,15 @@ footer {
   width: 100%;
 }
 
-footer .logo-font {
+.footer :global(.logo-font) {
   color: #222;
 }
 
-footer a {
+.footer a {
   color: #222;
 }
 
-footer .attribution {
+.footer .attribution {
   margin-left: 10px;
   font-size: 0.8rem;
   color: var(--text-light);

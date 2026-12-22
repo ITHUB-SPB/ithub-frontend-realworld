@@ -1,112 +1,86 @@
 import fetcher from "./fetcher";
-import * as types from "@repo/contract";
+import type * as types from "@repo/contract";
 
-const allArticlesFn = async ({ page }: { page: number }) => {
-  return fetcher<types.MultipleArticlesResponse>({
-    path: "/articles",
-    headers: {} as const,
-    method: "get",
-    searchParams: { offset: 20 * (page - 1) },
-  });
+export const pageSize = 20;
+
+type ArticleList = {
+  page: number;
+  token: string | null;
+  feed?: "following";
+  tag?: string;
+  author?: string;
+  favorited?: string;
 };
 
-const feedFn = async ({ page, token }: { page: number; token: string }) => {
-  return fetcher<types.MultipleArticlesResponse>({
-    path: "/articles/feed",
-    headers: {
-      Authorization: `Bearer ${token}`,
-    } as const,
-    method: "get",
-    searchParams: { offset: 20 * (page - 1) },
-  });
-};
-
-const articleBySlugFn = async ({ slug }: { slug: string }) => {
-  return fetcher<types.SingleArticleResponse>({
-    path: `/articles/${slug}`,
-    headers: {} as const,
-    method: "get",
-  });
-};
-
-const registerFn = async ({ email, username, password }: types.NewUser) => {
-  return fetcher<types.UserResponse>({
-    path: "/users",
-    headers: {} as const,
-    body: JSON.stringify({
-      user: { email, username, password },
-    }),
-    method: "post",
-  });
-};
-
-const getMeFn = async ({
-  accessToken,
-}: {
-  accessToken: string | null;
-}): Promise<types.UserResponse> => {
-  return fetcher<types.UserResponse>({
-    path: "/user",
-    headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
-    method: "get",
-  });
-};
-
-const loginFn = async ({ email, password }: types.LoginUser): Promise<types.UserResponse> => {
-  return fetcher<types.UserResponse>({
-    path: "/users/login",
-    method: "post",
-    headers: {} as const,
-    body: JSON.stringify({
-      user: { email, password },
-    }),
-  });
-};
+const articlePath = (slug: string) => `/articles/${encodeURIComponent(slug)}` as const;
+const profilePath = (username: string) => `/profiles/${encodeURIComponent(username)}` as const;
 
 export default {
   articles: {
-    all: allArticlesFn,
-    one: articleBySlugFn,
-    feed: feedFn,
+    list: ({ page, token, feed, tag, author, favorited }: ArticleList) =>
+      fetcher<types.MultipleArticlesResponse>({
+        path: feed === "following" ? "/articles/feed" : "/articles",
+        method: "get",
+        token,
+        searchParams: {
+          limit: pageSize,
+          offset: pageSize * (page - 1),
+          ...(tag && { tag }),
+          ...(author && { author }),
+          ...(favorited && { favorited }),
+        },
+      }),
+    one: (slug: string, token: string | null) =>
+      fetcher<types.SingleArticleResponse>({ path: articlePath(slug), method: "get", token }),
     create: (article: types.NewArticle, token: string) =>
       fetcher<types.SingleArticleResponse>({
         path: "/articles",
         method: "post",
-        headers: { Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ article }),
+        token,
+        body: { article },
       }),
-    byProfile: (username: string, favorite: boolean, token: string | null) =>
-      fetcher<types.MultipleArticlesResponse>({
-        path: "/articles",
-        method: "get",
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-        searchParams: favorite ? { favorited: username } : { author: username },
+    update: (slug: string, article: types.UpdateArticle, token: string) =>
+      fetcher<types.SingleArticleResponse>({
+        path: articlePath(slug),
+        method: "put",
+        token,
+        body: { article },
+      }),
+    remove: (slug: string, token: string) =>
+      fetcher({ path: articlePath(slug), method: "delete", token }),
+    favorite: (slug: string, token: string, favorited: boolean) =>
+      fetcher<types.SingleArticleResponse>({
+        path: `${articlePath(slug)}/favorite`,
+        method: favorited ? "delete" : "post",
+        token,
       }),
   },
   profiles: {
     get: (username: string, token: string | null) =>
-      fetcher<types.ProfileResponse>({
-        path: `/profiles/${encodeURIComponent(username)}`,
-        method: "get",
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      }),
+      fetcher<types.ProfileResponse>({ path: profilePath(username), method: "get", token }),
     follow: (username: string, token: string, following: boolean) =>
       fetcher<types.ProfileResponse>({
-        path: `/profiles/${encodeURIComponent(username)}/follow`,
+        path: `${profilePath(username)}/follow`,
         method: following ? "delete" : "post",
-        headers: { Authorization: `Bearer ${token}` },
+        token,
       }),
   },
-  auth: {
-    update: (user: types.UpdateUser, token: string) =>
-      fetcher<types.UserResponse>({
-        path: "/user",
-        method: "put",
-        headers: { Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ user }),
+  comments: {
+    list: (slug: string, token: string | null) =>
+      fetcher<types.MultipleCommentsResponse>({
+        path: `${articlePath(slug)}/comments`,
+        method: "get",
+        token,
       }),
-    login: loginFn,
-    register: registerFn,
-    me: getMeFn,
+    create: (slug: string, comment: types.NewComment, token: string) =>
+      fetcher<types.SingleCommentResponse>({
+        path: `${articlePath(slug)}/comments`,
+        method: "post",
+        token,
+        body: { comment },
+      }),
+    remove: (slug: string, id: number, token: string) =>
+      fetcher({ path: `${articlePath(slug)}/comments/${id}`, method: "delete", token }),
   },
+  tags: () => fetcher<types.TagsResponse>({ path: "/tags", method: "get" }),
 };

@@ -1,4 +1,5 @@
 import preview from "../../.storybook/preview";
+import { ArticleMeta } from "../components/article";
 import BannerComponent from "../components/banner";
 
 const meta = preview.meta({
@@ -16,6 +17,11 @@ export const Main = meta.story({
 export const Detail = meta.story({
   args: {
     heading: "How to build webapps that scale",
-    children: <p>TODO</p>,
+    children: (
+      <ArticleMeta
+        author={{ username: "John Doe", image: "/avatars/john-avatar.jpg" }}
+        date="2026-01-20T12:00:00Z"
+      />
+    ),
   },
 });

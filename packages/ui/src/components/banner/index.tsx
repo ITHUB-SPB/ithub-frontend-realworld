@@ -9,7 +9,7 @@ type BannerProps = PropsWithChildren<{
 
 export default function Banner({ heading, children }: BannerProps) {
   return (
-    <div className={classes.banner}>
+    <div className={`banner ${classes.banner}`}>
       <div className="container">
         <Typography variant="h1" text={heading} />
         {children}
