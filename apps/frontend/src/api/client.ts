@@ -1,112 +1,93 @@
-import fetcher from "./fetcher";
-import * as types from "@repo/contract";
+import type * as C from "@repo/contract";
+import request from "./fetcher";
 
-const allArticlesFn = async ({ page }: { page: number }) => {
-  return fetcher<types.MultipleArticlesResponse>({
-    path: "/articles",
-    headers: {} as const,
-    method: "get",
-    searchParams: { offset: 20 * (page - 1) },
-  });
+export const PAGE_SIZE = 10;
+const articlePath = (slug: string) => "/articles/" + encodeURIComponent(slug);
+const profilePath = (username: string) => "/profiles/" + encodeURIComponent(username);
+export type ArticleFilters = {
+  tag?: string;
+  author?: string;
+  favorited?: string;
+  following?: boolean;
 };
-
-const feedFn = async ({ page, token }: { page: number; token: string }) => {
-  return fetcher<types.MultipleArticlesResponse>({
-    path: "/articles/feed",
-    headers: {
-      Authorization: `Bearer ${token}`,
-    } as const,
-    method: "get",
-    searchParams: { offset: 20 * (page - 1) },
-  });
-};
-
-const articleBySlugFn = async ({ slug }: { slug: string }) => {
-  return fetcher<types.SingleArticleResponse>({
-    path: `/articles/${slug}`,
-    headers: {} as const,
-    method: "get",
-  });
-};
-
-const registerFn = async ({ email, username, password }: types.NewUser) => {
-  return fetcher<types.UserResponse>({
-    path: "/users",
-    headers: {} as const,
-    body: JSON.stringify({
-      user: { email, username, password },
-    }),
-    method: "post",
-  });
-};
-
-const getMeFn = async ({
-  accessToken,
-}: {
-  accessToken: string | null;
-}): Promise<types.UserResponse> => {
-  return fetcher<types.UserResponse>({
-    path: "/user",
-    headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
-    method: "get",
-  });
-};
-
-const loginFn = async ({ email, password }: types.LoginUser): Promise<types.UserResponse> => {
-  return fetcher<types.UserResponse>({
-    path: "/users/login",
-    method: "post",
-    headers: {} as const,
-    body: JSON.stringify({
-      user: { email, password },
-    }),
-  });
-};
-
-export default {
-  articles: {
-    all: allArticlesFn,
-    one: articleBySlugFn,
-    feed: feedFn,
-    create: (article: types.NewArticle, token: string) =>
-      fetcher<types.SingleArticleResponse>({
-        path: "/articles",
-        method: "post",
-        headers: { Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ article }),
-      }),
-    byProfile: (username: string, favorite: boolean, token: string | null) =>
-      fetcher<types.MultipleArticlesResponse>({
-        path: "/articles",
-        method: "get",
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-        searchParams: favorite ? { favorited: username } : { author: username },
-      }),
+const api = {
+  auth: {
+    login: (user: C.LoginUser) =>
+      request<C.UserResponse>("/users/login", { method: "POST", body: { user } }),
+    register: (user: C.NewUser) =>
+      request<C.UserResponse>("/users", { method: "POST", body: { user } }),
+    me: (token: string) => request<C.UserResponse>("/user", { token }),
+    update: (user: C.UpdateUser, token: string) =>
+      request<C.UserResponse>("/user", { method: "PUT", token, body: { user } }),
   },
   profiles: {
-    get: (username: string, token: string | null) =>
-      fetcher<types.ProfileResponse>({
-        path: `/profiles/${encodeURIComponent(username)}`,
-        method: "get",
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      }),
-    follow: (username: string, token: string, following: boolean) =>
-      fetcher<types.ProfileResponse>({
-        path: `/profiles/${encodeURIComponent(username)}/follow`,
-        method: following ? "delete" : "post",
-        headers: { Authorization: `Bearer ${token}` },
+    get: (name: string, token: string | null) =>
+      request<C.ProfileResponse>(profilePath(name), { token }),
+    follow: (name: string, following: boolean, token: string) =>
+      request<C.ProfileResponse>(profilePath(name) + "/follow", {
+        method: following ? "DELETE" : "POST",
+        token,
       }),
   },
-  auth: {
-    update: (user: types.UpdateUser, token: string) =>
-      fetcher<types.UserResponse>({
-        path: "/user",
-        method: "put",
-        headers: { Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ user }),
+  articles: {
+    list: ({ following, ...filters }: ArticleFilters, page: number, token: string | null) =>
+      request<C.MultipleArticlesResponse>(following ? "/articles/feed" : "/articles", {
+        token,
+        params: { ...filters, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE },
       }),
-    login: loginFn,
-    register: registerFn,
-    me: getMeFn,
+    one: (slug: string, token: string | null) =>
+      request<C.SingleArticleResponse>(articlePath(slug), { token }),
+    create: (article: C.NewArticle, token: string) =>
+      request<C.SingleArticleResponse>("/articles", { method: "POST", token, body: { article } }),
+    update: (slug: string, article: C.UpdateArticle, token: string) =>
+      request<C.SingleArticleResponse>(articlePath(slug), {
+        method: "PUT",
+        token,
+        body: { article },
+      }),
+    delete: (slug: string, token: string) =>
+      request(articlePath(slug), { method: "DELETE", token }),
+    favorite: (slug: string, favorited: boolean, token: string) =>
+      request<C.SingleArticleResponse>(articlePath(slug) + "/favorite", {
+        method: favorited ? "DELETE" : "POST",
+        token,
+      }),
+  },
+  tags: () => request<C.TagsResponse>("/tags"),
+  comments: {
+    list: (slug: string, token: string | null) =>
+      request<C.MultipleCommentsResponse>(articlePath(slug) + "/comments", { token }),
+    create: (slug: string, body: string, token: string) =>
+      request<C.SingleCommentResponse>(articlePath(slug) + "/comments", {
+        method: "POST",
+        token,
+        body: { comment: { body } },
+      }),
+    delete: (slug: string, id: number, token: string) =>
+      request(articlePath(slug) + "/comments/" + encodeURIComponent(id), {
+        method: "DELETE",
+        token,
+      }),
+  },
+  moderation: {
+    drafts: (page: number, token: string) =>
+      request<C.MultipleArticlesResponse>("/articles/moderation/drafts", {
+        token,
+        params: { limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE },
+      }),
+    review: (slug: string, token: string) =>
+      request<C.SingleArticleResponse>(articlePath(slug) + "/moderation", { token }),
+    publish: (slug: string, isPublished: boolean, token: string) =>
+      request<C.SingleArticleResponse>(articlePath(slug) + "/moderation", {
+        method: "PATCH",
+        token,
+        body: { article: { isPublished } },
+      }),
+    ban: (email: string, ban: boolean, token: string) =>
+      request("/users/" + encodeURIComponent(email) + (ban ? "/ban" : "/unban"), {
+        method: "PATCH",
+        token,
+      }),
   },
 };
+export default api;

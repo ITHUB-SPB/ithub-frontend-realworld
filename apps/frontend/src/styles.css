@@ -89,7 +89,7 @@ body {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  font-family: "Source Sans Pro", sans-serif;
+  font-family: "Source Sans 3 Variable", sans-serif;
   font-size: 1rem;
   line-height: 1.5;
   color: var(--text);
@@ -168,7 +168,7 @@ p {
 }
 
 .logo-font {
-  font-family: "Lora", serif;
+  font-family: "Lora Variable", serif;
 }
 
 .navbar-logo {
@@ -546,7 +546,7 @@ footer > .container {
 }
 
 .article-page .article-content p {
-  font-family: "Lora", serif;
+  font-family: "Lora Variable", serif;
   font-size: 1.2rem;
   line-height: 1.8rem;
   margin-bottom: 2rem;
@@ -724,4 +724,119 @@ footer > .container {
   font-size: 0.6rem;
   margin-right: 5px;
   cursor: pointer;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+main {
+  flex: 1;
+}
+.container.page {
+  margin-top: 1.5rem;
+}
+form:not(.comment-form) {
+  display: grid;
+  gap: 1rem;
+}
+form .btn {
+  justify-self: end;
+}
+.form-control,
+.article-content,
+.article-preview,
+.card-text,
+.banner h1 {
+  overflow-wrap: anywhere;
+}
+.home-page .banner {
+  background: #eaf3e9;
+  padding: 3rem 1rem;
+}
+.home-page .banner h1,
+.navbar-brand {
+  font-family: "Lora Variable", Georgia, serif;
+  color: #236239;
+}
+.home-page .banner p {
+  color: #45634e;
+}
+.article-extras,
+.article-page .container.page > [role="status"],
+.moderation-page {
+  max-width: 720px;
+  margin-inline: auto;
+}
+.article-content {
+  margin-bottom: 1rem;
+}
+.article-content img {
+  max-width: 100%;
+}
+.article-content pre {
+  overflow-x: auto;
+}
+.article-preview > .tag-list {
+  margin-top: 0.5rem;
+}
+.empty-feed-message {
+  padding: 1.5rem 0;
+  border-top: 1px solid var(--border);
+}
+.navbar .navbar-brand {
+  font-weight: 700;
+  color: #236239;
+}
+.navbar.navbar-light .nav-link {
+  color: #526457;
+}
+.btn-outline-secondary {
+  color: #536258;
+  border-color: #9baa9c;
+}
+.moderation-page section {
+  padding-block: 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+.moderation-page form,
+.moderation-page article {
+  margin-block: 1rem;
+}
+.mod-options button,
+.tag-pill button {
+  background: transparent;
+  color: inherit;
+  border: 0;
+  padding: 0.2rem;
+}
+.mod-options i,
+.tag-pill i {
+  font-style: normal;
+}
+.editor-page .tag-list i {
+  font-size: 1rem;
+}
+.article-meta > .btn,
+.article-meta > a:last-child {
+  margin-inline-end: 0.4rem;
+}
+@media (max-width: 767px) {
+  .navbar > .container,
+  .navbar-nav {
+    flex-wrap: wrap;
+  }
+  .navbar {
+    padding-inline: 0;
+  }
+  .home-page .sidebar {
+    margin: 1rem 0;
+    padding: 1rem 0;
+    border: 0;
+    border-top: 1px solid var(--border);
+  }
+  .article-page .banner h1 {
+    font-size: 2rem;
+  }
 }

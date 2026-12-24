@@ -10,7 +10,7 @@ from app.api.deps import (
 )
 from app.crud.crud_article import ArticlesRepository
 from app.crud.crud_comment import CommentsRepository
-from app.models.article import Article
+from app.api.routes.articles import _get_article_from_slug
 from app.models.comment import Comment
 from app.schemas.comments import (
     MultipleCommentsResponse,
@@ -19,16 +19,6 @@ from app.schemas.comments import (
 )
 
 router = APIRouter()
-
-
-async def _get_article_from_slug(
-    slug: str,
-    articles: ArticlesRepository,
-) -> Article:
-    db_article = await articles.get_by_slug(slug=slug)
-    if not db_article:
-        raise HTTPException(status_code=404, detail="No article found")
-    return db_article
 
 
 async def _get_comment_from_id(
@@ -54,7 +44,7 @@ async def get_list(
     articles: Annotated[ArticlesRepository, Depends(get_articles_service)],
     comments: Annotated[CommentsRepository, Depends(get_comments_service)],
 ) -> MultipleCommentsResponse:
-    article = await _get_article_from_slug(slug, articles)
+    article = await _get_article_from_slug(slug, articles, current_user)
     return MultipleCommentsResponse(
         comments=[comment.schema(current_user) for comment in await comments.get_list(article=article)]
     )
@@ -74,7 +64,7 @@ async def create(
     articles: Annotated[ArticlesRepository, Depends(get_articles_service)],
     comments: Annotated[CommentsRepository, Depends(get_comments_service)],
 ) -> SingleCommentResponse:
-    article = await _get_article_from_slug(slug, articles)
+    article = await _get_article_from_slug(slug, articles, current_user)
     comment = await comments.create(obj_in=new_comment.comment, article=article, author=current_user)
     return SingleCommentResponse(comment=comment.schema(current_user))
 
@@ -92,13 +82,13 @@ async def delete(
     articles: Annotated[ArticlesRepository, Depends(get_articles_service)],
     comments: Annotated[CommentsRepository, Depends(get_comments_service)],
 ) -> None:
-    article = await _get_article_from_slug(slug, articles)
+    article = await _get_article_from_slug(slug, articles, current_user)
     comment = await _get_comment_from_id(comment_id, comments)
 
     if comment.article != article:
         raise HTTPException(status_code=400, detail="Comment does not belong to this article")
 
-    if comment.author != current_user and article.author != current_user:
+    if comment.author != current_user:
         raise HTTPException(status_code=400, detail="Comment does not belong to this user")
 
     await comments.delete(db_obj=comment)

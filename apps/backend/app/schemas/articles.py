@@ -15,7 +15,16 @@ class NewArticleRequest(BaseModel):
     article: NewArticle
 
 
+class Publication(BaseModel):
+    is_published: bool
+
+
+class ModerateArticleRequest(BaseModel):
+    article: Publication
+
+
 class UpdateArticle(BaseModel):
+    tag_list: list[str] | None = None
     title: str | None = None
     description: str | None = None
     body: str | None = None
@@ -26,6 +35,7 @@ class UpdateArticleRequest(BaseModel):
 
 
 class Article(BaseModel):
+    is_published: bool
     title: str
     slug: str
     description: str

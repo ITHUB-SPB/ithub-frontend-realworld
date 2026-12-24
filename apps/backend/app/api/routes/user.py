@@ -38,5 +38,10 @@ async def update(
     if db_user and db_user != current_user:
         raise HTTPException(status_code=400, detail="Email already registered")
 
+    if update_user.user.username:
+        existing = await users.get_by_name(name=update_user.user.username)
+        if existing and existing.id != current_user.id:
+            raise HTTPException(status_code=422, detail="Username already registered")
+
     db_user = await users.update(db_obj=current_user, obj_in=update_user.user)
     return UserResponse(user=db_user.schema())

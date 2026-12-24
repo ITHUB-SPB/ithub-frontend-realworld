@@ -1,15 +1,9 @@
 import type { PropsWithChildren } from "react";
-import classes from "./banner.module.css";
 import Typography from "../typography";
-
-type BannerProps = PropsWithChildren<{
-  /** Заголовок баннера */
-  heading: string;
-}>;
-
-export default function Banner({ heading, children }: BannerProps) {
+import "./banner.css";
+export default function Banner({ heading, children }: PropsWithChildren<{ heading: string }>) {
   return (
-    <div className={classes.banner}>
+    <div className="banner">
       <div className="container">
         <Typography variant="h1" text={heading} />
         {children}

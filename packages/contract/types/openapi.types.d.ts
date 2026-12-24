@@ -5,6 +5,7 @@ export namespace Schemas {
     unknown
   >;
   export type Article = {
+    isPublished: boolean;
     title: string;
     slug: string;
     description: string;
@@ -30,6 +31,8 @@ export namespace Schemas {
   export type HTTPValidationError = Partial<{ detail: Array<ValidationError> }> & Record<string, unknown>;
   export type LoginUser = { email: string; password: string } & Record<string, unknown>;
   export type LoginUserRequest = { user: LoginUser } & Record<string, unknown>;
+  export type Publication = { isPublished: boolean } & Record<string, unknown>;
+  export type ModerateArticleRequest = { article: Publication } & Record<string, unknown>;
   export type MultipleArticlesResponse = { articles: Array<Article>; articlesCount: number } & Record<string, unknown>;
   export type MultipleCommentsResponse = { comments: Array<Comment> } & Record<string, unknown>;
   export type NewArticle = { title: string; description: string; body: string; tagList: Array<string> } & Record<
@@ -45,10 +48,16 @@ export namespace Schemas {
   export type SingleArticleResponse = { article: Article } & Record<string, unknown>;
   export type SingleCommentResponse = { comment: Comment } & Record<string, unknown>;
   export type TagsResponse = { tags: Array<string> } & Record<string, unknown>;
-  export type UpdateArticle = Partial<{ title: string | null; description: string | null; body: string | null }> &
+  export type UpdateArticle = Partial<{
+    tagList: Array<string> | null;
+    title: string | null;
+    description: string | null;
+    body: string | null;
+  }> &
     Record<string, unknown>;
   export type UpdateArticleRequest = { article: UpdateArticle } & Record<string, unknown>;
   export type UpdateUser = Partial<{
+    password: string | null;
     username: string | null;
     email: string | null;
     bio: string | null;
@@ -57,6 +66,7 @@ export namespace Schemas {
     Record<string, unknown>;
   export type UpdateUserRequest = { user: UpdateUser } & Record<string, unknown>;
   export type User = {
+    role: string;
     username: string;
     email: string;
     bio?: string | null;
@@ -115,6 +125,38 @@ export namespace Endpoints {
       query?: Partial<{ limit: number; offset: number }>;
     };
     responses: { 200: Schemas.MultipleArticlesResponse; 422: Schemas.HTTPValidationError };
+  };
+  export type get_Drafts_articles_moderation_drafts_get = {
+    method: "GET";
+    path: "/articles/moderation/drafts";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      query?: Partial<{ limit: number; offset: number }>;
+    };
+    responses: { 200: Schemas.MultipleArticlesResponse; 422: Schemas.HTTPValidationError };
+  };
+  export type get_Review_articles__slug__moderation_get = {
+    method: "GET";
+    path: "/articles/{slug}/moderation";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      path: { slug: string };
+    };
+    responses: { 200: Schemas.SingleArticleResponse; 422: Schemas.HTTPValidationError };
+  };
+  export type patch_Moderate_articles__slug__moderation_patch = {
+    method: "PATCH";
+    path: "/articles/{slug}/moderation";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      path: { slug: string };
+
+      body: Schemas.ModerateArticleRequest;
+    };
+    responses: { 200: Schemas.SingleArticleResponse; 422: Schemas.HTTPValidationError };
   };
   /**
    * Get an article. Auth not required
@@ -315,6 +357,26 @@ export namespace Endpoints {
     };
     responses: { 200: Schemas.UserResponse; 422: Schemas.HTTPValidationError };
   };
+  export type patch_Ban_users__email__ban_patch = {
+    method: "PATCH";
+    path: "/users/{email}/ban";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      path: { email: string };
+    };
+    responses: { 204: unknown; 422: Schemas.HTTPValidationError };
+  };
+  export type patch_Unban_users__email__unban_patch = {
+    method: "PATCH";
+    path: "/users/{email}/unban";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      path: { email: string };
+    };
+    responses: { 204: unknown; 422: Schemas.HTTPValidationError };
+  };
   /**
    * Gets the currently logged-in user
    */
@@ -348,6 +410,8 @@ export type EndpointByMethod = {
   get: {
     "/articles": Endpoints.get_GetArticles;
     "/articles/feed": Endpoints.get_GetArticlesFeed;
+    "/articles/moderation/drafts": Endpoints.get_Drafts_articles_moderation_drafts_get;
+    "/articles/{slug}/moderation": Endpoints.get_Review_articles__slug__moderation_get;
     "/articles/{slug}": Endpoints.get_GetArticle;
     "/articles/{slug}/comments": Endpoints.get_GetArticleComments;
     "/profiles/{username}": Endpoints.get_GetProfileByUsername;
@@ -361,6 +425,11 @@ export type EndpointByMethod = {
     "/profiles/{username}/follow": Endpoints.post_FollowUserByUsername;
     "/users": Endpoints.post_CreateUser;
     "/users/login": Endpoints.post_Login;
+  };
+  patch: {
+    "/articles/{slug}/moderation": Endpoints.patch_Moderate_articles__slug__moderation_patch;
+    "/users/{email}/ban": Endpoints.patch_Ban_users__email__ban_patch;
+    "/users/{email}/unban": Endpoints.patch_Unban_users__email__unban_patch;
   };
   put: {
     "/articles/{slug}": Endpoints.put_UpdateArticle;
@@ -379,6 +448,7 @@ export type EndpointByMethod = {
 // <EndpointByMethod.Shorthands>
 export type GetEndpoints = EndpointByMethod["get"];
 export type PostEndpoints = EndpointByMethod["post"];
+export type PatchEndpoints = EndpointByMethod["patch"];
 export type PutEndpoints = EndpointByMethod["put"];
 export type DeleteEndpoints = EndpointByMethod["delete"];
 // </EndpointByMethod.Shorthands>

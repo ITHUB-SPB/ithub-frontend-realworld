@@ -132,7 +132,7 @@ test.describe("Comments", () => {
       timeout: 10000,
     });
     // Should see sign in/sign up links instead of comment form
-    await expect(page2.locator('a[href="/login"]')).toBeVisible();
+    await expect(page2.getByRole("region", {name:"Comments"}).getByRole("link", {name:"Sign in"})).toBeVisible();
     await expect(page2.locator('textarea[placeholder="Write a comment..."]')).not.toBeVisible();
     await context2.close();
   });

@@ -1,61 +1,39 @@
-import { Outlet, createRootRouteWithContext, HeadContent } from "@tanstack/react-router";
-
-import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
-import { TanStackDevtools } from "@tanstack/react-devtools";
+import {
+  Outlet,
+  createRootRouteWithContext,
+  Link,
+  useRouter,
+  useRouterState,
+} from "@tanstack/react-router";
 import type { QueryClient } from "@tanstack/react-query";
-
-import type { User } from "@repo/contract";
-import apiClient from "../api/client";
-import globalCss from "../styles.css?url";
-
-type UserContext = {
-  accessToken: string | null;
-  setAccessToken: (token: string | null) => void;
-  user: User | null;
-  setUser: (user: User | null) => void;
-};
-
-type ProviderContext = {
-  queryClient: QueryClient;
-  apiClient: typeof apiClient;
-};
-
-export const Route = createRootRouteWithContext<UserContext & ProviderContext>()({
-  component: RootComponent,
-  head: () => ({
-    links: [
-      {
-        rel: "stylesheet",
-        href: globalCss,
-      },
-      {
-        rel: "stylesheet",
-        href: "https://cdnjs.cloudflare.com/ajax/libs/ionicons/2.0.1/css/ionicons.min.css",
-      },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,600,700|Lora:400,700",
-      },
-    ],
-  }),
+import { Navbar, Footer } from "@repo/ui";
+import { restoreSession, canModerate } from "../auth";
+export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  beforeLoad: restoreSession,
+  component: Layout,
+  notFoundComponent: () => (
+    <div className="container page">
+      <h1>Page not found</h1>
+      <Link to="/">Home</Link>
+    </div>
+  ),
 });
-
-function RootComponent() {
+function Layout() {
+  const { user, authState } = Route.useRouteContext();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const router = useRouter();
   return (
     <>
-      <HeadContent />
-      <Outlet />
-      <TanStackDevtools
-        config={{
-          position: "bottom-right",
-        }}
-        plugins={[
-          {
-            name: "TanStack Router",
-            render: <TanStackRouterDevtoolsPanel />,
-          },
-        ]}
-      />
+      <Navbar user={user} pathname={pathname} moderator={canModerate(user)} />
+      {authState === "unavailable" && (
+        <div className="container" role="status">
+          Connecting to your account… <button onClick={() => router.invalidate()}>Retry</button>
+        </div>
+      )}
+      <main>
+        <Outlet />
+      </main>
+      <Footer />
     </>
   );
 }

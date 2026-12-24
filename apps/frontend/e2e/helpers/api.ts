@@ -1,4 +1,5 @@
-import { APIRequestContext } from "@playwright/test";
+import { type APIRequestContext } from "@playwright/test";
+import { publishFixture } from "./moderation";
 import { API_BASE } from "./config";
 
 export interface UserCredentials {
@@ -69,6 +70,7 @@ export async function createArticleViaAPI(
     throw new Error(`Failed to create article: ${response.status()}`);
   }
   const data = await response.json();
+  await publishFixture(request,data.article.slug);
   return data.article.slug;
 }
 

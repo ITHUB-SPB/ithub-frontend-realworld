@@ -1,46 +1,14 @@
 import { fn } from "storybook/test";
-
 import preview from "../../.storybook/preview";
 import { Button } from "../components/button";
-
 const meta = preview.meta({
   title: "UI/Button",
   component: Button,
-  parameters: {
-    layout: "centered",
-  },
   tags: ["autodocs"],
-  argTypes: {},
-  args: {
-    onClick: fn(),
-    label: "Button",
-  },
+  args: { kind: "primary", children: "Save", onClick: fn() },
 });
-
-export const Primary = meta.story({
-  args: {
-    kind: "primary",
-  },
-});
-
-export const PrimaryLarge = meta.story({
-  args: {
-    kind: "primary",
-    size: "large",
-  },
-});
-
-export const Outlined = meta.story({
-  args: {
-    kind: "outlined",
-  },
-});
-
-export const OutlinedLarge = meta.story({
-  args: {
-    kind: "outlined",
-    size: "large",
-  },
-});
-
-/** Danger и DangerLarge оставляю на КТ */
+export const Primary = meta.story({ args: { filled: true } });
+export const Outlined = meta.story();
+export const Large = meta.story({ args: { size: "lg", filled: true } });
+export const Danger = meta.story({ args: { kind: "danger", children: "Delete" } });
+export const Disabled = meta.story({ args: { disabled: true } });

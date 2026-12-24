@@ -40,6 +40,7 @@ class ArticlesRepository:
                 joinedload(Article.favorited_by),
             )
             .filter_by(slug=slug)
+            .execution_options(populate_existing=True)
         )
 
     async def get_list(
@@ -50,6 +51,7 @@ class ArticlesRepository:
         author: str | None = None,
         tag: str | None = None,
         favorited: str | None = None,
+        published: bool | None = True,
     ) -> tuple[Sequence[Article], int]:
         query = select(Article).options(
             joinedload(Article.author).joinedload(User.followers),
@@ -57,12 +59,16 @@ class ArticlesRepository:
             joinedload(Article.favorited_by),
         )
 
+        query = query.where(Article.author.has(User.is_banned.is_(False)))
+        if published is not None:
+            query = query.where(Article.is_published == published)
+
         if author:
-            query = query.filter(Article.author.has(User.name.ilike(f"%{author}%")))
+            query = query.filter(Article.author.has(User.name == author))
         if tag:
-            query = query.filter(Article.tags.any(Tag.name.ilike(f"%{tag}%")))
+            query = query.filter(Article.tags.any(Tag.name == tag))
         if favorited:
-            query = query.filter(Article.favorited_by.any(User.name.ilike(f"%{favorited}%")))
+            query = query.filter(Article.favorited_by.any(User.name == favorited))
 
         return await self.get_paginated_list(limit, offset, query)
 
@@ -74,6 +80,7 @@ class ArticlesRepository:
                 joinedload(Article.tags),
                 joinedload(Article.favorited_by),
             )
+            .where(Article.is_published.is_(True), Article.author.has(User.is_banned.is_(False)))
             .filter(Article.author.has(User.followers.any(id=user.id)))
         )
 
@@ -100,7 +107,7 @@ class ArticlesRepository:
             author_id=author.id,
         )
 
-        for tag in obj_in.tag_list:
+        for tag in dict.fromkeys(obj_in.tag_list):
             db_obj.tags.append(await self.db.scalar(select(Tag).filter_by(name=tag)) or Tag(name=tag))
 
         self.db.add(db_obj)
@@ -114,12 +121,20 @@ class ArticlesRepository:
         db_obj.title = obj_in.title or db_obj.title
         db_obj.description = obj_in.description or db_obj.description
         db_obj.body = obj_in.body or db_obj.body
+        db_obj.is_published = False
+        if obj_in.title:
+            db_obj.slug = slugify(obj_in.title)
+        if obj_in.tag_list is not None:
+            db_obj.tags = [
+                await self.db.scalar(select(Tag).filter_by(name=name)) or Tag(name=name)
+                for name in dict.fromkeys(obj_in.tag_list)
+            ]
 
         self.db.add(db_obj)
         await self.db.commit()
         await self.db.refresh(db_obj)
 
-        return db_obj
+        return await self.get_by_slug(slug=db_obj.slug) or db_obj
 
     async def delete(self, *, db_obj: Article) -> None:
         db_obj = await self.db.merge(db_obj)
@@ -127,6 +142,8 @@ class ArticlesRepository:
         await self.db.commit()
 
     async def favorite(self, *, db_obj: Article, user: User, favorite: bool = True) -> None:
+        if (user in db_obj.favorited_by) == favorite:
+            return
         if favorite:
             db_obj.favorited_by.append(user)
         else:

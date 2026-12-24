@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { EXTERNAL_API } from "./helpers/config";
+import { API_BASE, EXTERNAL_API } from "./helpers/config";
 
 test.describe("Health Checks", () => {
   test("app should load successfully", async ({ page }) => {
@@ -14,7 +14,7 @@ test.describe("Health Checks", () => {
 
   test("API should be accessible", async ({ request }) => {
     test.skip(!EXTERNAL_API, "needs an external API: direct API endpoint check");
-    const response = await request.get("https://api.realworld.show/api/tags");
+    const response = await request.get(API_BASE + "/tags");
     expect(response.ok()).toBeTruthy();
   });
 

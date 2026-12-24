@@ -68,4 +68,4 @@ export const EXTERNAL_API = TEST_MODE !== "fullstack";
 /** @deprecated gate on BROWSER_API (or EXTERNAL_API) instead */
 export const API_MODE = BROWSER_API;
 
-export const API_BASE = process.env.API_BASE || "https://api.realworld.show/api";
+export const API_BASE = process.env.API_BASE || process.env.VITE_API_BASE_URL || "http://127.0.0.1:8000/api";

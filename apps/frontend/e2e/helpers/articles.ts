@@ -1,4 +1,6 @@
-import { Page, expect } from "@playwright/test";
+import { type Page, expect } from "@playwright/test";
+
+import { publishFixture } from "./moderation";
 
 export interface ArticleData {
   title: string;
@@ -32,6 +34,8 @@ export async function createArticle(
     page.waitForURL(/\/article\/.+/),
     page.click('button:has-text("Publish Article")'),
   ]);
+
+  await publishFixture(page.request,decodeURIComponent(new URL(page.url()).pathname.split("/").pop()!));
 
   // Ensure Date.now() advances so the next generateUniqueArticle() gets a distinct timestamp
   if (sleepAfter > 0) {

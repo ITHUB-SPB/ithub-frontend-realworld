@@ -1,65 +1,80 @@
+import type { ReactNode } from "react";
+import { Avatar } from "./avatar";
 import { Button } from "../button";
+import { TagList } from "../tag";
 import Typography from "../typography";
+import "./article.css";
 
-import classes from "./article.module.css";
-
+type Author = { username: string; image?: string | null };
+export function ArticleMeta({
+  author,
+  createdAt,
+  children,
+}: {
+  author: Author;
+  createdAt: string;
+  children?: ReactNode;
+}) {
+  const url = "/profile/" + encodeURIComponent(author.username);
+  return (
+    <div className="article-meta">
+      <a href={url} aria-label={author.username}>
+        <Avatar image={author.image} />
+      </a>
+      <div className="info">
+        <a href={url} className="author">
+          {author.username}
+        </a>
+        <time className="date" dateTime={createdAt}>
+          {formatDate(createdAt)}
+        </time>
+      </div>
+      {children}
+    </div>
+  );
+}
+export const formatDate = (date: string) =>
+  new Date(date).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
 export interface ArticleCardProps {
+  slug: string;
+  createdAt: string;
   title: string;
   description: string;
-  /** Список тэгов поста */
   tags: string[];
-  author: {
-    username: string;
-    image?: string | null;
-  };
+  author: Author;
   favoriteCount: number;
   favorited: boolean;
   handleFavorite: () => void;
+  busy?: boolean;
+  editable?: boolean;
+  draft?: boolean;
 }
-
-export default function ArticleCard({
-  title,
-  description,
-  favorited,
-  favoriteCount,
-  handleFavorite,
-}: ArticleCardProps) {
+export default function ArticleCard(props: ArticleCardProps) {
+  const slug = encodeURIComponent(props.slug);
   return (
-    <div className={classes["article-preview"]}>
-      <div className={classes["article-meta"]}>
-        <a href="/profile/eric-simons">
-          <img src="http://i.imgur.com/Qr71crq.jpg" />
-        </a>
-        <div className={classes.info}>
-          <a href="/profile/eric-simons" className={classes.author}>
-            Eric Simons
-          </a>
-          <span className={classes.date}>January 20th</span>
-        </div>
-
+    <div className="article-preview">
+      <ArticleMeta author={props.author} createdAt={props.createdAt}>
         <Button
-          onClick={handleFavorite}
-          size="sm"
-          filled={!favorited}
+          className="pull-xs-right"
           kind="primary"
-          // убедиться, что применятся классы btn-outline-primary и pull-xs-right
+          size="sm"
+          filled={props.favorited}
+          aria-label={props.favorited ? "Unfavorite article" : "Favorite article"}
+          aria-pressed={props.favorited}
+          disabled={props.busy}
+          onClick={props.handleFavorite}
         >
-          <>
-            <i className="ion-heart"></i> {String(favoriteCount)}
-          </>
+          ♥ {props.favoriteCount}
         </Button>
-      </div>
-
-      <a href="/article/how-to-build-webapps-that-scale" className={classes["preview-link"]}>
-        <Typography variant="h1" text={title} />
-        <Typography variant="regular-gray" text={description} />
-
+        {props.draft && <span className="draft-status">Draft · </span>}
+        {props.editable && <a href={`/editor/${slug}`}>Edit Article</a>}
+      </ArticleMeta>
+      <a className="preview-link" href={`/article/${slug}`}>
+        <Typography variant="h1" text={props.title} />
+        <Typography variant="regular-gray" text={props.description} />
         <span>Read more...</span>
-        <ul className="tag-list">
-          <li className="tag-default tag-pill tag-outline">realworld</li>
-          <li className="tag-default tag-pill tag-outline">implementations</li>
-        </ul>
       </a>
+      <TagList tags={props.tags} />
     </div>
   );
 }

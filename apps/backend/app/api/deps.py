@@ -42,6 +42,8 @@ async def _get_current_user_from_token(token: str, users: UsersRepository) -> Us
     user = await users.get(id=int(payload["sub"]))
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
+    if user.is_banned:
+        raise HTTPException(status_code=403, detail="Account is banned")
     return user
 
 
@@ -102,4 +104,13 @@ async def _get_optional_current_user(
 
 
 CurrentUser = Annotated[User, Depends(_get_current_user)]
-OptionalCurrentUser = Annotated[User, Depends(_get_optional_current_user)]
+OptionalCurrentUser = Annotated[User | None, Depends(_get_optional_current_user)]
+
+
+def require_moderator(user: CurrentUser) -> User:
+    if user.role not in {"moderator", "superadmin"}:
+        raise HTTPException(status_code=403, detail="Moderator access required")
+    return user
+
+
+Moderator = Annotated[User, Depends(require_moderator)]

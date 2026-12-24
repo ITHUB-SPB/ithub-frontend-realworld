@@ -225,6 +225,169 @@
                 }
             }
         },
+        "/articles/moderation/drafts": {
+            "get": {
+                "tags": [
+                    "Articles"
+                ],
+                "summary": "Drafts",
+                "operationId": "drafts_articles_moderation_drafts_get",
+                "security": [
+                    {
+                        "APIKeyHeader": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "maximum": 20,
+                            "minimum": 1,
+                            "default": 10,
+                            "title": "Limit"
+                        }
+                    },
+                    {
+                        "name": "offset",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "default": 0,
+                            "title": "Offset"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MultipleArticlesResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/articles/{slug}/moderation": {
+            "get": {
+                "tags": [
+                    "Articles"
+                ],
+                "summary": "Review",
+                "operationId": "review_articles__slug__moderation_get",
+                "security": [
+                    {
+                        "APIKeyHeader": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "slug",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "Slug"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SingleArticleResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "patch": {
+                "tags": [
+                    "Articles"
+                ],
+                "summary": "Moderate",
+                "operationId": "moderate_articles__slug__moderation_patch",
+                "security": [
+                    {
+                        "APIKeyHeader": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "slug",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "Slug"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ModerateArticleRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SingleArticleResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/articles/{slug}": {
             "get": {
                 "tags": [
@@ -865,6 +1028,86 @@
                 }
             }
         },
+        "/users/{email}/ban": {
+            "patch": {
+                "tags": [
+                    "User and Authentication"
+                ],
+                "summary": "Ban",
+                "operationId": "ban_users__email__ban_patch",
+                "security": [
+                    {
+                        "APIKeyHeader": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "email",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "Email"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Successful Response"
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/users/{email}/unban": {
+            "patch": {
+                "tags": [
+                    "User and Authentication"
+                ],
+                "summary": "Unban",
+                "operationId": "unban_users__email__unban_patch",
+                "security": [
+                    {
+                        "APIKeyHeader": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "email",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "Email"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Successful Response"
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/user": {
             "get": {
                 "tags": [
@@ -942,6 +1185,10 @@
         "schemas": {
             "Article": {
                 "properties": {
+                    "isPublished": {
+                        "type": "boolean",
+                        "title": "Ispublished"
+                    },
                     "title": {
                         "type": "string",
                         "title": "Title"
@@ -987,6 +1234,7 @@
                 },
                 "type": "object",
                 "required": [
+                    "isPublished",
                     "title",
                     "slug",
                     "description",
@@ -1075,6 +1323,18 @@
                     "user"
                 ],
                 "title": "LoginUserRequest"
+            },
+            "ModerateArticleRequest": {
+                "properties": {
+                    "article": {
+                        "$ref": "#/components/schemas/Publication"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "article"
+                ],
+                "title": "ModerateArticleRequest"
             },
             "MultipleArticlesResponse": {
                 "properties": {
@@ -1275,6 +1535,19 @@
                 ],
                 "title": "ProfileResponse"
             },
+            "Publication": {
+                "properties": {
+                    "isPublished": {
+                        "type": "boolean",
+                        "title": "Ispublished"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "isPublished"
+                ],
+                "title": "Publication"
+            },
             "SingleArticleResponse": {
                 "properties": {
                     "article": {
@@ -1317,6 +1590,20 @@
             },
             "UpdateArticle": {
                 "properties": {
+                    "tagList": {
+                        "anyOf": [
+                            {
+                                "items": {
+                                    "type": "string"
+                                },
+                                "type": "array"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Taglist"
+                    },
                     "title": {
                         "anyOf": [
                             {
@@ -1368,6 +1655,18 @@
             },
             "UpdateUser": {
                 "properties": {
+                    "password": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "minLength": 8
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Password"
+                    },
                     "username": {
                         "anyOf": [
                             {
@@ -1431,6 +1730,10 @@
             },
             "User": {
                 "properties": {
+                    "role": {
+                        "type": "string",
+                        "title": "Role"
+                    },
                     "username": {
                         "type": "string",
                         "title": "Username"
@@ -1468,6 +1771,7 @@
                 },
                 "type": "object",
                 "required": [
+                    "role",
                     "username",
                     "email",
                     "token"

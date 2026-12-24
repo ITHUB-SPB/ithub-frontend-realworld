@@ -37,8 +37,12 @@ class UsersRepository:
 
         db_obj.name = obj_in.username or db_obj.name
         db_obj.email = obj_in.email or db_obj.email
-        db_obj.bio = obj_in.bio or db_obj.bio
-        db_obj.image = obj_in.image or db_obj.image
+        if "bio" in obj_in.model_fields_set:
+            db_obj.bio = obj_in.bio
+        if "image" in obj_in.model_fields_set:
+            db_obj.image = obj_in.image
+        if obj_in.password:
+            db_obj.password = get_password_hash(obj_in.password)
 
         self.db.add(db_obj)
         await self.db.commit()
@@ -55,6 +59,8 @@ class UsersRepository:
         return user
 
     async def follow(self, *, db_obj: User, follower: User, follow: bool = True) -> None:
+        if (follower in db_obj.followers) == follow:
+            return
         if follow:
             db_obj.followers.append(follower)
         else:

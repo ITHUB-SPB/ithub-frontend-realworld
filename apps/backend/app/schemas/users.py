@@ -23,6 +23,7 @@ class NewUserRequest(BaseModel):
 
 
 class UpdateUser(BaseModel):
+    password: str | None = Field(default=None, min_length=8)
     username: str | None = None
     email: EmailStr | None = None
     bio: str | None = None
@@ -34,6 +35,7 @@ class UpdateUserRequest(BaseModel):
 
 
 class User(BaseModel):
+    role: str
     username: str
     email: str
     bio: str | None = None

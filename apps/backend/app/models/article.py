@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Column, DateTime, ForeignKey, Integer, String, Table, Text
+from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, String, Table, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base_class import Base
@@ -48,13 +48,14 @@ class Article(Base):
     author_id: Mapped[int] = mapped_column(Integer, ForeignKey("users.id"), nullable=False)
     title: Mapped[str] = mapped_column(String, nullable=False)
     slug: Mapped[str] = mapped_column(String, unique=True, nullable=False, index=True)
+    is_published: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     description: Mapped[str] = mapped_column(Text, nullable=False)
     body: Mapped[str] = mapped_column(Text, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now, nullable=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now, nullable=False, onupdate=datetime.now)
 
     author: Mapped[User] = relationship("User", back_populates="articles")
-    comments: Mapped[list[Comment]] = relationship("Comment", back_populates="article", uselist=True)
+    comments: Mapped[list[Comment]] = relationship("Comment", back_populates="article", uselist=True, passive_deletes=True)
     tags: Mapped[list[Tag]] = relationship("Tag", back_populates="articles", secondary=article_tag, uselist=True)
     favorited_by: Mapped[list[User]] = relationship(
         "User",
@@ -69,6 +70,7 @@ class Article(Base):
 
         return ArticleDto(
             title=self.title,
+            is_published=self.is_published,
             slug=self.slug,
             description=self.description,
             body=self.body,

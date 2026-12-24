@@ -1,63 +1,20 @@
 import { defineConfig, devices } from "@playwright/test";
 import { baseConfig } from "./e2e/playwright.base";
-
-/**
- * Read environment variables from file.
- * https://github.com/motdotla/dotenv
- */
-// import dotenv from 'dotenv';
-// import path from 'path';
-// dotenv.config({ path: path.resolve(__dirname, '.env') });
-
-/**
- * See https://playwright.dev/docs/test-configuration.
- */
+import { API_BASE } from "./e2e/helpers/config";
+const baseURL = process.env.FRONTEND_URL || "http://localhost:3000";
 export default defineConfig({
   ...baseConfig,
-  /* Run tests in files in parallel */
   fullyParallel: true,
-  /* Configure projects for major browsers */
+  use: { ...baseConfig.use, baseURL },
+  webServer: {
+    command: "npm run dev -- --port " + (new URL(baseURL).port || "3000") + " --strictPort",
+    url: baseURL,
+    reuseExistingServer: !process.env.CI,
+    env: { VITE_API_BASE_URL: API_BASE },
+  },
   projects: [
-    {
-      name: "chromium",
-      use: { ...devices["Desktop Chrome"] },
-    },
-
-    {
-      name: "firefox",
-      use: { ...devices["Desktop Firefox"] },
-    },
-
-    {
-      name: "webkit",
-      use: { ...devices["Desktop Safari"] },
-    },
-
-    /* Test against mobile viewports. */
-    // {
-    //   name: 'Mobile Chrome',
-    //   use: { ...devices['Pixel 5'] },
-    // },
-    // {
-    //   name: 'Mobile Safari',
-    //   use: { ...devices['iPhone 12'] },
-    // },
-
-    /* Test against branded browsers. */
-    // {
-    //   name: 'Microsoft Edge',
-    //   use: { ...devices['Desktop Edge'], channel: 'msedge' },
-    // },
-    // {
-    //   name: 'Google Chrome',
-    //   use: { ...devices['Desktop Chrome'], channel: 'chrome' },
-    // },
+    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+    { name: "firefox", use: { ...devices["Desktop Firefox"] } },
+    { name: "webkit", use: { ...devices["Desktop Safari"] } },
   ],
-
-  /* Run your local dev server before starting the tests */
-  // webServer: {
-  //   command: 'npm run start',
-  //   url: 'http://localhost:3000',
-  //   reuseExistingServer: !process.env.CI,
-  // },
 });

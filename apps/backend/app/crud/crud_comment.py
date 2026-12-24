@@ -28,11 +28,12 @@ class CommentsRepository:
         return (
             await self.dbro.scalars(
                 select(Comment)
-                .options(joinedload(Comment.author))
+                .options(joinedload(Comment.author).joinedload(User.followers))
+                .where(Comment.author.has(User.is_banned.is_(False)))
                 .filter_by(article=article)
                 .order_by(desc(Comment.id))
             )
-        ).all()
+        ).unique().all()
 
     async def create(self, *, obj_in: NewComment, article: Article, author: User) -> Comment:
         db_obj = Comment(

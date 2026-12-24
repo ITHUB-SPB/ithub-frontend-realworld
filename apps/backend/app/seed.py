@@ -80,6 +80,7 @@ async def main() -> None:
 
         article = Article(
             title=title.capitalize(),
+            is_published=True,
             slug=slugify(title),
             description=fake.paragraph(),
             body=" ".join(fake.paragraphs(3)),

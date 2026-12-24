@@ -17,6 +17,7 @@ export const Profile = z
 export type Article = __TypedOpenapi.Schemas.Article;
 export const Article = z
   .object({
+    isPublished: z.boolean(),
     title: z.string(),
     slug: z.string(),
     description: z.string(),
@@ -57,6 +58,12 @@ export const LoginUser = z.object({ email: z.email(), password: z.string() }).ca
 
 export type LoginUserRequest = __TypedOpenapi.Schemas.LoginUserRequest;
 export const LoginUserRequest = z.object({ user: LoginUser }).catchall(z.unknown());
+
+export type Publication = __TypedOpenapi.Schemas.Publication;
+export const Publication = z.object({ isPublished: z.boolean() }).catchall(z.unknown());
+
+export type ModerateArticleRequest = __TypedOpenapi.Schemas.ModerateArticleRequest;
+export const ModerateArticleRequest = z.object({ article: Publication }).catchall(z.unknown());
 
 export type MultipleArticlesResponse = __TypedOpenapi.Schemas.MultipleArticlesResponse;
 export const MultipleArticlesResponse = z
@@ -107,7 +114,12 @@ export const TagsResponse = z.object({ tags: z.array(z.string()) }).catchall(z.u
 
 export type UpdateArticle = __TypedOpenapi.Schemas.UpdateArticle;
 export const UpdateArticle = z
-  .object({ title: z.string().nullable(), description: z.string().nullable(), body: z.string().nullable() })
+  .object({
+    tagList: z.array(z.string()).nullable(),
+    title: z.string().nullable(),
+    description: z.string().nullable(),
+    body: z.string().nullable(),
+  })
   .partial()
   .catchall(z.unknown());
 
@@ -117,6 +129,7 @@ export const UpdateArticleRequest = z.object({ article: UpdateArticle }).catchal
 export type UpdateUser = __TypedOpenapi.Schemas.UpdateUser;
 export const UpdateUser = z
   .object({
+    password: z.string().min(8).nullable(),
     username: z.string().nullable(),
     email: z.email().nullable(),
     bio: z.string().nullable(),
@@ -131,6 +144,7 @@ export const UpdateUserRequest = z.object({ user: UpdateUser }).catchall(z.unkno
 export type User = __TypedOpenapi.Schemas.User;
 export const User = z
   .object({
+    role: z.string(),
     username: z.string(),
     email: z.string(),
     bio: z.string().nullable().optional(),

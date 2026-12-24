@@ -1,3 +1,31 @@
+# Conduit · RealWorld
+
+## Запуск проекта
+
+Из корня репозитория выполните команды при запущенном Docker Desktop и установленном Node.js 22.19 или новее.
+
+```sh
+npm ci
+docker compose up -d --build
+npm run dev:frontend
+```
+
+Фронтенд открывается на http://localhost:3000. Документация FastAPI доступна на http://localhost:8000/api/. Команда `npm run dev:storybook` запускает каталог компонентов на http://localhost:6006.
+
+## Проверка модерации (часть 4, вариант 1)
+
+Зарегистрируйте автора и модератора через **Sign up**. Обе учётные записи получают роль автора. В консоли назначьте модератору роль, подставив email зарегистрированной учётной записи.
+
+```sh
+docker compose exec backend uv run python -m app.set_role EMAIL moderator
+```
+
+Для экземпляра, запущенного с именем `realworld-kt`, используйте `docker compose -p realworld-kt exec` вместо `docker compose exec`. После обновления страницы у модератора появится пункт **Moderation**. Автор отправляет статью через **Publish Article** и видит черновик в своём профиле. Модератор открывает его из очереди и нажимает **Approve article**. После этого статья доступна в общей ленте. Редактирование возвращает статью на проверку. В разделе **Account access** модератор может заблокировать и разблокировать пользователя по email.
+
+Порты Docker настраиваются через `REALWORLD_DB_PORT` и `REALWORLD_API_PORT`. Для другого адреса API задайте `VITE_API_BASE_URL` с суффиксом `/api` перед запуском фронтенда. Для тестов задайте тот же адрес в `API_BASE`. Если тестовые сценарии требуют опубликованных статей, задайте `E2E_MODERATOR_TOKEN` с токеном модератора тестовой базы. Тестовые статьи пройдут проверку через API.
+
+## Спецификация задания
+
 https://docs.realworld.show/introduction/
 
 https://www.figma.com/design/XsMtCsBgjaxrEkhqvFLfw7/Conduit--Community-?node-id=28-21&p=f&t=vnvwZ3X9x2aURBAs-0

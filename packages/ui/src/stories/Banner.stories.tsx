@@ -16,6 +16,6 @@ export const Main = meta.story({
 export const Detail = meta.story({
   args: {
     heading: "How to build webapps that scale",
-    children: <p>TODO</p>,
+    children: <p>By Morgan Lee · October 10, 2026</p>,
   },
 });

@@ -1,62 +1,65 @@
-const baseUrl = "http://127.0.0.1:8000";
+const baseUrl = (import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000/api").replace(
+  /\/$/,
+  "",
+);
 
-type ContentType = "x-www-form-urlencoded" | "json";
-
-type Headers = {
-  Authorization?: `Bearer ${string}`;
-  "Content-Type"?: `application/${ContentType}`;
-};
-
-type SearchParams = Record<string, string | number>;
-
-type FetcherOptions = {
-  path: `/${string}`;
-  headers: Headers;
-  method: "get" | "post" | "put" | "delete";
-  body?: string | URLSearchParams;
-  searchParams?: SearchParams;
-};
-
-export default async <ResultType = void>({
-  path,
-  method,
-  body,
-  headers = {},
-  searchParams = {},
-}: FetcherOptions): Promise<ResultType> => {
-  try {
-    const url = new URL(`/api${path}`, baseUrl);
-
-    console.log(path, baseUrl, url.toString());
-
-    for (const [param, value] of Object.entries(searchParams)) {
-      url.searchParams.append(param, String(value));
-    }
-
-    const headersMerged = {
-      "Content-Type": "application/json",
-      ...headers,
-    };
-
-    const requestInit = {
-      credentials: "include",
-      method,
-      headers: headersMerged,
-    } as RequestInit;
-
-    if (body) {
-      Object.assign(requestInit, { body });
-    }
-
-    const response = await fetch(url.toString(), requestInit);
-
-    if (!response.ok) {
-      throw new Error("Сетевая ошибка");
-    }
-
-    return await response.json();
-  } catch (error) {
-    console.error(error);
-    throw error;
+export class ApiError extends Error {
+  readonly status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
   }
+}
+type Options = {
+  method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+  token?: string | null;
+  body?: unknown;
+  params?: Record<string, string | number | undefined>;
 };
+function errorMessage(data: {
+  errors?: Record<string, string[]>;
+  detail?: string | { msg: string }[];
+  message?: string | string[];
+}) {
+  if (data.errors)
+    return Object.entries(data.errors)
+      .flatMap(([field, messages]) =>
+        (Array.isArray(messages) ? messages : [messages]).map((msg) => field + " " + msg),
+      )
+      .join("\n");
+  if (Array.isArray(data.detail)) return data.detail.map((item) => item.msg).join("\n");
+  if (Array.isArray(data.message)) return data.message.join("\n");
+  return data.detail || data.message;
+}
+export default async function request<T = void>(
+  path: string,
+  { method = "GET", token, params, body }: Options = {},
+): Promise<T> {
+  const url = new URL(baseUrl + path, window.location.origin);
+  for (const [key, value] of Object.entries(params || {}))
+    if (value !== undefined) url.searchParams.set(key, String(value));
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      method,
+      headers: {
+        ...(token ? { Authorization: "Bearer " + token } : {}),
+        ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  } catch {
+    throw new Error("Unable to connect to the server. Please try again.");
+  }
+  if (!response.ok) {
+    const data = await response.json().catch(() => null);
+    throw new ApiError(
+      response.status,
+      (data && errorMessage(data)) || `Request failed (${response.status})`,
+    );
+  }
+  const raw = await response.text();
+  if (!raw && (method === "DELETE" || method === "PATCH" || response.status === 204))
+    return undefined as T;
+  return JSON.parse(raw) as T;
+}

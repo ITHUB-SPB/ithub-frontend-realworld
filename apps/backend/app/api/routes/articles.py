@@ -5,12 +5,15 @@ from slugify import slugify
 
 from app.api.deps import (
     CurrentUser,
+    Moderator,
     OptionalCurrentUser,
     get_articles_service,
 )
 from app.crud.crud_article import ArticlesRepository
 from app.models.article import Article
+from app.models.user import User
 from app.schemas.articles import (
+    ModerateArticleRequest,
     MultipleArticlesResponse,
     NewArticleRequest,
     SingleArticleResponse,
@@ -25,9 +28,14 @@ max_limit: int = 20
 async def _get_article_from_slug(
     slug: str,
     articles: ArticlesRepository,
+    viewer: User | None = None,
+    *,
+    moderation: bool = False,
 ) -> Article:
     db_article = await articles.get_by_slug(slug=slug)
-    if not db_article:
+    if not db_article or db_article.author.is_banned or (
+        not db_article.is_published and not moderation and (not viewer or viewer.id != db_article.author_id)
+    ):
         raise HTTPException(status_code=404, detail="No article found")
     return db_article
 
@@ -51,6 +59,7 @@ async def get_list(
     result, count = await articles.get_list(
         min(limit, max_limit),
         offset,
+        published=None if current_user and author == current_user.name and not favorited else True,
         author=author,
         favorited=favorited,
         tag=tag,
@@ -101,6 +110,34 @@ async def create(
     return SingleArticleResponse(article=article.schema(current_user))
 
 
+@router.get("/moderation/drafts", response_model=MultipleArticlesResponse)
+async def drafts(
+    moderator: Moderator,
+    articles: Annotated[ArticlesRepository, Depends(get_articles_service)],
+    limit: Annotated[int, Query(ge=1, le=20)] = 10,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> MultipleArticlesResponse:
+    items, count = await articles.get_list(limit, offset, published=False)
+    return MultipleArticlesResponse(articles=[a.schema(moderator) for a in items], articles_count=count)
+
+
+@router.get("/{slug}/moderation", response_model=SingleArticleResponse)
+async def review(slug: str, moderator: Moderator, articles: Annotated[ArticlesRepository, Depends(get_articles_service)]):
+    article = await _get_article_from_slug(slug, articles, moderation=True)
+    return SingleArticleResponse(article=article.schema(moderator))
+
+
+@router.patch("/{slug}/moderation", response_model=SingleArticleResponse)
+async def moderate(slug: str, change: ModerateArticleRequest, moderator: Moderator,
+                   articles: Annotated[ArticlesRepository, Depends(get_articles_service)]):
+    article = await _get_article_from_slug(slug, articles, moderation=True)
+    updated = await articles.db.merge(article)
+    updated.is_published = change.article.is_published
+    await articles.db.commit()
+    article = await _get_article_from_slug(slug, articles, moderation=True)
+    return SingleArticleResponse(article=article.schema(moderator))
+
+
 @router.get(
     "/{slug}",
     operation_id="GetArticle",
@@ -113,7 +150,7 @@ async def get(
     slug: Annotated[str, Path(title="Slug of the article to get")],
     articles: Annotated[ArticlesRepository, Depends(get_articles_service)],
 ) -> SingleArticleResponse:
-    article = await _get_article_from_slug(slug, articles)
+    article = await _get_article_from_slug(slug, articles, current_user)
     return SingleArticleResponse(article=article.schema(current_user))
 
 
@@ -130,10 +167,14 @@ async def update(
     update_article: UpdateArticleRequest,
     articles: Annotated[ArticlesRepository, Depends(get_articles_service)],
 ) -> SingleArticleResponse:
-    article = await _get_article_from_slug(slug, articles)
+    article = await _get_article_from_slug(slug, articles, current_user)
 
     if article.author != current_user:
         raise HTTPException(status_code=400, detail="You are not the author of this article")
+    if update_article.article.title:
+        other = await articles.get_by_slug(slug=slugify(update_article.article.title))
+        if other and other.id != article.id:
+            raise HTTPException(status_code=422, detail="Article with this title already exists")
     article = await articles.update(db_obj=article, obj_in=update_article.article)
     return SingleArticleResponse(article=article.schema(current_user))
 
@@ -149,7 +190,7 @@ async def delete(
     slug: Annotated[str, Path(title="Slug of the article to delete")],
     articles: Annotated[ArticlesRepository, Depends(get_articles_service)],
 ) -> None:
-    article = await _get_article_from_slug(slug, articles)
+    article = await _get_article_from_slug(slug, articles, current_user)
 
     if article.author != current_user:
         raise HTTPException(status_code=400, detail="You are not the author of this article")

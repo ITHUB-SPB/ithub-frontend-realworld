@@ -3,6 +3,8 @@ from sqlalchemy import select
 
 from app.db.session import SessionLocalRo
 from app.models.tag import Tag
+from app.models.article import Article
+from app.models.user import User
 from app.schemas.tags import TagsResponse
 
 router = APIRouter()
@@ -17,5 +19,7 @@ router = APIRouter()
 )
 async def get_list() -> TagsResponse:
     async with SessionLocalRo() as db:
-        tags = await db.scalars(select(Tag).order_by(Tag.name))
+        tags = await db.scalars(select(Tag).where(
+            Tag.articles.any(Article.is_published.is_(True) & Article.author.has(User.is_banned.is_(False)))
+        ).order_by(Tag.name))
         return TagsResponse(tags=[tag.name for tag in tags])

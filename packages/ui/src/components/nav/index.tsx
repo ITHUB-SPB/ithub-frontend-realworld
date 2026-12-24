@@ -1,76 +1,83 @@
-import cn from "classnames";
-import classes from "./nav.module.css";
+import type { ReactNode, ComponentProps } from "react";
+import { Avatar } from "../article/avatar";
+import "./nav.css";
 
-type NavItemProps = {
-  href: `/${string}`;
-  label: React.ReactElement | string;
-  isActive?: boolean;
-};
-
-export function NavItem({ href, label, isActive }: NavItemProps) {
-  const linkClasses = cn(classes["nav-link"], { [classes.active]: isActive });
-
+export function NavLink({
+  active = false,
+  className = "",
+  ...props
+}: ComponentProps<"a"> & { active?: boolean }) {
   return (
-    <li className={classes["nav-item"]}>
-      <a className={linkClasses} href={href}>
+    <a
+      {...props}
+      aria-current={active ? "page" : undefined}
+      className={`nav-link ${active ? "active" : ""} ${className}`}
+    />
+  );
+}
+export function NavItem({
+  href,
+  label,
+  isActive,
+}: {
+  href: string;
+  label: ReactNode;
+  isActive?: boolean;
+}) {
+  return (
+    <li className="nav-item">
+      <NavLink href={href} active={isActive}>
         {label}
-      </a>
+      </NavLink>
     </li>
   );
 }
-
-type NavbarProps = {
-  user: {
-    username: string;
-    image?: string | null;
-  } | null;
-};
-
-export default function Navbar({ user }: NavbarProps) {
+export function NavbarBrand() {
   return (
-    <nav className={`${classes.navbar} ${classes["navbar-light"]}`}>
+    <a className="navbar-brand" href="/">
+      conduit
+    </a>
+  );
+}
+type NavbarProps = {
+  user: { username: string; image?: string | null } | null;
+  pathname?: string;
+  moderator?: boolean;
+};
+export default function Navbar({ user, pathname, moderator }: NavbarProps) {
+  const profile = user && "/profile/" + encodeURIComponent(user.username);
+  return (
+    <nav className="navbar navbar-light" aria-label="Main navigation">
       <div className="container">
-        <a className={classes["navbar-brand"]} href="/">
-          Realworld
-        </a>
-        <ul className={`${classes.nav} ${classes["navbar-nav"]} pull-xs-right`}>
-          {!user ? (
+        <NavbarBrand />
+        <ul className="nav navbar-nav">
+          <NavItem href="/" label="Home" isActive={pathname === "/"} />
+          {user && profile ? (
             <>
-              <NavItem href="/" label="Home" />
-              <NavItem href="/login" label="Sign in" />
-              <NavItem href="/register" label="Sign up" />
-            </>
-          ) : (
-            <>
-              <NavItem href="/" label="Home" />
+              <NavItem href="/editor" label="New Article" isActive={pathname === "/editor"} />
+              <NavItem href="/settings" label="Settings" isActive={pathname === "/settings"} />
+              {moderator && (
+                <NavItem
+                  href="/moderation"
+                  label="Moderation"
+                  isActive={pathname === "/moderation"}
+                />
+              )}
               <NavItem
-                href="/editor"
+                href={profile}
+                isActive={pathname === profile}
                 label={
                   <>
-                    <i className="ion-compose"></i> &nbsp;New Article
-                  </>
-                }
-              />
-              <NavItem
-                href="/settings"
-                label={
-                  <>
-                    <i className="ion-gear-a"></i> &nbsp;Settings
-                  </>
-                }
-              />
-              <NavItem
-                href={`/profile/${user.username}`}
-                label={
-                  <>
-                    <img
-                      src={user.image ?? "/avatars/default-avatar.jpg"}
-                      className={classes["user-pic"]}
-                    />
+                    <Avatar image={user.image} className="user-pic" />
                     {user.username}
                   </>
                 }
               />
+            </>
+          ) : (
+            <>
+              <NavItem href="/login" label="Sign in" isActive={pathname === "/login"} />
+              <NavItem href="/register" label="Sign up" isActive={pathname === "/register"} />
             </>
           )}
         </ul>
